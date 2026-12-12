@@ -34,6 +34,7 @@ Read this first in every session. It records how the owner wants work done, plus
 ## Saving (v268–v273)
 - The bottom-right 💾 (`#sv260`) opens the **Save & load** window (`#sl271`): 5 slots (Save game / Load game) plus "File on this device": Save to device (`globeExport()`), Import saved system, Delete. The old top 💾 (`#spBtn`) is retired. The orange dot on the bottom-right 💾 means unsaved changes.
 - `globeExport` uses `gxBusy` / `gxRun`: a user tap always takes over a stuck run, automatic runs wait or skip, and ✕ frees it. `nf()` and `blobOK` have timeouts so nothing hangs.
+- v279: every storage call inside `globeExport` goes through `gxLim` (time limit): `idbKeysLong` 45 s, `vKeys/cKeys/oKeys` and `vGet/cGet/oGet` 8 s, `idbGetLong` 30 s. Before this, a busy storage froze the save at "Building your saved globe 3%" forever (owner's 139 MB save, phone, Blogger). Automatic runs (`auto`/`watch`/`boot`, and the first Drive backup after sign-in via `window.__gxBg`) show only the small `#gxbg279` pill, never the full-screen cover.
 
 ## Google account and Drive (v276)
 - Sign-in uses only the `drive.appdata` scope. Account name, picture and Drive storage come from Drive `about` and are cached in `ls3d_gd_prof`. All `ls3d_gd_*` keys are device-only (`GP_PRIV`), never written into save files.
