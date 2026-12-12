@@ -14390,4 +14390,9 @@ body.uioff229 #rst278,body.cinp #rst278,body.addp #rst278,body.wpc #rst278,body.
  setInterval(sync,700);sync();
 }catch(e){console.warn('restore v278',e)}})();
 </script>
+<style id="ctl-v280">
+/* v280: with the move controls open, the zoom +/- stack sits bottom right, and the ☄️ meteor button covered the + button. Lift ☄️ and the add-body button above the zoom stack while the controls are open. */
+body.ctl231 #astfab{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 150px)!important}
+body.ctl231 #addPlanetBtn{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 210px)!important}
+</style>
 </body></html>
