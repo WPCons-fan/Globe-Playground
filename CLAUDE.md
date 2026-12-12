@@ -56,6 +56,9 @@ Read this first in every session. It records how the owner wants work done, plus
 - Air density also follows the Atmosphere panel pressure (`tossPk`, p/p0). Spin adds Coriolis and lowers gravity at the equator (`gSpin`, never below 10%).
 - `windPush`: a parked model starts sliding when the wind's push beats static friction (0.7). A 4 m car needs about 130 m/s of wind in Earth air, so normal settings never move parked models.
 
+## Restore models (v278)
+- `#mrest` sits right under "Your models" (wrapper `.rst278`), turns orange and shows the damaged count. A floating `#rst278` button appears on screen only while a model is cracked, burned, destroyed or sunk (hidden with the menu open, UI off, driving, cinematic). It sits above the time bar or the sign-in popup.
+
 ## Other decisions
 - The Atmosphere row in the planet settings list uses the old ring SVG icon. The globe-picture logo stays only on the Atmosphere on/off switch inside that row (v272).
 - Super Enhancer v7 (merged): "Send to Lab" 3D room, seam agent (offset ramps + patch rebuild), pole cap rebuild, Tissot / equirectangular checks, normal maps, 2K–16K output, upload gate for non-flat maps, never-repeating generated text.

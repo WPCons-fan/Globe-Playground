@@ -14345,4 +14345,45 @@ setInterval(()=>{if(!card.classList.contains('open'))return;const n=idOf();if(n!
  const nv=document.getElementById('mnav'),pin=()=>{const h=nv&&getComputedStyle(nv).position==='sticky'?nv.offsetHeight:0;row.style.top=h+'px'};pin();try{nv&&new ResizeObserver(pin).observe(nv)}catch(e){}
 }catch(e){console.warn('models v271',e)}})();
 </script>
+<style id="restore-v278">
+#pn .rst278{margin:8px 0 4px}
+#pn .rst278 #mrest{width:100%}
+#pn .rst278.dmg #mrest{background:rgba(234,88,12,.28)!important;border-color:#fb923c!important;color:#fff7ed!important}
+#pn .rst278 small{display:block;margin:4px 2px 0;font-size:11.5px;color:#9fb6d3}
+#rst278{position:fixed;left:50%;z-index:7;display:none;align-items:center;gap:7px;transform:translateX(-50%);height:38px;padding:0 16px;border-radius:19px;border:1px solid #fb923c;background:rgba(60,24,6,.9);color:#fff7ed;font:650 14px system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.45);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#rst278.on{display:flex;animation:chip229In .18s ease-out}
+#rst278:active{transform:translateX(-50%) scale(.95)}
+body.uioff229 #rst278,body.cinp #rst278,body.addp #rst278,body.wpc #rst278,body.driving #rst278,body.menuopen #rst278{display:none!important}
+</style>
+<script id="restore-v278">
+/* v278: "Restore models" was buried in a closed "Repair & orbits" group at the bottom of the Models menu (7th chip, off screen on a phone).
+   - the button now sits right under "Your models", turns orange and shows how many models are damaged
+   - when any model is cracked, burned, destroyed or sunk, a small "Restore" button shows on screen, so you can fix them without opening the menu */
+(function(){try{
+ const $=id=>document.getElementById(id),btn=$('mrest');if(!btn||typeof MOD==='undefined')return;
+ const box=document.querySelector('#pn .model-box.m270'),list=$('modelList');
+ const wrap=document.createElement('div');wrap.className='rst278';
+ const old=btn.closest('.model-actions');wrap.appendChild(old||btn);
+ const note=document.createElement('small');wrap.appendChild(note);
+ const anchor=$('modelStatus')||list;if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(wrap,anchor.nextSibling);
+ const fab=document.createElement('button');fab.type='button';fab.id='rst278';fab.setAttribute('aria-label','Restore damaged models');document.body.appendChild(fab);
+ const svg=(btn.querySelector('svg')||{}).outerHTML||'';let want='Restore models';
+ const count=()=>{let n=0;for(const m of MOD.items)if(m.destroyed||m.sunk||m.dmg)n++;return n};
+ let last=-1;
+ function place(){let top=innerHeight-60;for(const id of ['gsp276','tbar236','uiPill229']){const e=$(id);if(!e||e.hidden)continue;const r=e.getBoundingClientRect();if(r.height>0&&r.top>innerHeight*.3&&getComputedStyle(e).display!=='none')top=Math.min(top,r.top)}fab.style.top=Math.max(70,top-48)+'px'}
+ function sync(){const n=count();
+  if(n!==last){last=n;
+   wrap.classList.toggle('dmg',n>0);
+   want=n?'Restore '+n+' damaged model'+(n===1?'':'s'):'Restore models';
+   note.textContent=n?'Puts every cracked, burned, destroyed or sunk model back as it was.':(MOD.items.length?'All models are in one piece.':'');
+   fab.innerHTML='<span aria-hidden="true">🔧</span><span>Restore '+(n>1?n+' models':'model')+'</span>';
+   fab.classList.toggle('on',n>0)}
+  /* the old tap flash (tapFx) swaps the text for 1.5 s and puts plain text back; put the icon and the live label back after it */
+  if(!btn.classList.contains('tap-ok')){const sp=btn.querySelector('span');if(!sp||sp.textContent!==want)btn.innerHTML=svg+'<span>'+want+'</span>'}
+  if(n>0)place()}
+ fab.addEventListener('click',()=>{btn.click();last=-1;setTimeout(sync,60)});
+ btn.addEventListener('click',()=>{last=-1;setTimeout(sync,60)});
+ setInterval(sync,700);sync();
+}catch(e){console.warn('restore v278',e)}})();
+</script>
 </body></html>
