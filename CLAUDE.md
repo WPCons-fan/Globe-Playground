@@ -4,7 +4,7 @@ Read this first in every session. It records how the owner wants work done, plus
 
 ## Project
 - Main game: `Globe_Playground_v211_export_bake_switch (1).html`, a single-file three.js r128 game. `index.html` is the start page.
-- Live site: GitHub Pages serves `main` (anonymous1testing-max.github.io/Globe-Playground). The game is also embedded on the owner's Blogger site (Los Star System, "Creator Lab" tabs) through an iframe with `allow-downloads`.
+- Live site: GitHub Pages serves `main` (wpcons-fan.github.io/Globe-Playground). The game is also embedded on the owner's Blogger site (Los Star System, "Creator Lab" tabs) through an iframe with `allow-downloads`.
 - `super-enhancer.html`: the standalone planet-texture enhancer (WPC-Labs tool). It is built from sources in a scratch folder (`build.py` joins `ui_head.html` + `ui_tail.html` + `core.js` + `engine2.js` + tiles). If the scratch folder is gone, edit the built HTML directly.
 - `blogger/`: Blogger theme work. It is listed in `.git/info/exclude` and is never committed.
 - Version tags in commit titles count up (v272, v273, v274, v275…). Code comments mark changes with `/* vNNN: ... */`.
