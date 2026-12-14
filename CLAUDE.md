@@ -72,6 +72,17 @@ Read this first in every session. It records how the owner wants work done, plus
 - Pinch: near a planet and not looking straight down, pinch moves along the view direction (forward/back), not just altitude.
 - Lag popup: steady <12 fps for 20 s also triggers it; "⚡ Lower graphics" button; after a crash sign (GPU lost, page killed, low memory) or a second popup it switches to Low + Performance mode itself (Undo; kept in `gp_safe282`, device only).
 
+## Lag hunt: terrain tiles (v283)
+- Pinch is back to the old camera (plain zoom). The v282 forward-pinch was removed at the owner's request.
+- Measured (Playwright, 412×860 phone, Ultra 8k, 2 km up, daytime): the ground tiles are ~70% of the frame (559 ms → 154 ms with tiles hidden). Inside them, the terrain-shadow march (up to 48 steps of `hF` per pixel at Ultra) is ~2/3 of the tile cost; pixel normals ~10%; the globe sphere `P` drawn under the tiles ~10–17%.
+- Fixes that keep every pixel the same (old vs new compared at the same frozen moment):
+  - `P` sphere skips its shader (`discard`) under the fully opaque tile area (`pCv`, 145 km; tiles are opaque to 150 km). Only for the main camera (`P.onBeforeRender`), only when ring 7 is visible, fade 1, not polar.
+  - `hF` split into `hPre` (map look-ups) + `hNz` (noise octaves); `hUp` = the highest the noise could reach. Shadow steps skip the noise when even `hUp` stays below the sun ray (same result).
+  - Noise octaves skipped over open water (`wm>=1`, relief is multiplied by 0 there); shadow march stops once fully shadowed.
+  - `U.ivOn` (x craters, y volcanoes): `impH`/`volH` loops run only when some slot is in use (set each frame from `impB`/`volP`).
+  - Result (SwiftShader, 164×344, Ultra): land 580 → 484 ms per frame, ocean 590 → 413 ms. Look: same as the old build (differences equal old-vs-old run noise).
+  - Tried and dropped: stopping the octave loop inside a shadow step once the remaining octaves can't flip lit/unlit. It was correct but slower (533 ms on land).
+
 ## Other decisions
 - The Atmosphere row in the planet settings list uses the old ring SVG icon. The globe-picture logo stays only on the Atmosphere on/off switch inside that row (v272).
 - Super Enhancer v7 (merged): "Send to Lab" 3D room, seam agent (offset ramps + patch rebuild), pole cap rebuild, Tissot / equirectangular checks, normal maps, 2K–16K output, upload gate for non-flat maps, never-repeating generated text.
