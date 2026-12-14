@@ -91,6 +91,10 @@ Read this first in every session. It records how the owner wants work done, plus
 - `setBT` reuses its first `getImageData` when the map is fully opaque (`op284`). Bump, seabed and cloud pixels hashed equal old vs new.
 - Test profile with the save imported: scratchpad `prof284_earth` (Earth) / `prof284_saved` (Moon); `t284e.js` (memory per process + census), `t284h.js` (pixel hashes).
 
+## Grainy haze clouds (v285)
+- Titan (owner's save, 1920×960 haze cloud maps, density 0.65 ± 0.09) turned into grey speckles from Medium graphics up. Cause: the cloud-layer detail pass (v228 cumulus cells `pf`, fine fractal `fd`, procedural bump `gn`) treats any mid-density cloud as "edge/thin", so a smooth haze is edge everywhere. 3D clouds and cloud shadows were not the cause (ablation).
+- `cst` uniform per cloud layer = `cloudStruct(canvas)`: median 2-texel contrast at 1024 px where the detail acts, smoothstep(.04,.10). Earth's satellite clouds ~0.17 → 1 (exactly as before, screenshots equal); Titan 0.008, Saturn 0.011, Venus 0.012, Jupiter 0.026 → 0 (smooth). Video and weather-simulator layers use 1. Shared (identical) layers copy it.
+
 ## Other decisions
 - The Atmosphere row in the planet settings list uses the old ring SVG icon. The globe-picture logo stays only on the Atmosphere on/off switch inside that row (v272).
 - Super Enhancer v7 (merged): "Send to Lab" 3D room, seam agent (offset ramps + patch rebuild), pole cap rebuild, Tissot / equirectangular checks, normal maps, 2K–16K output, upload gate for non-flat maps, never-repeating generated text.
