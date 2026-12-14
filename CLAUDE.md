@@ -17,6 +17,7 @@ Read this first in every session. It records how the owner wants work done, plus
 - The owner is careful about usage: work efficiently, don't spawn agents unless asked.
 - Develop on branch `claude/earth-volumetric-clouds-t4ug65`; commit and push when done.
 - Merge procedure: create the PR with `gh api repos/anonymous1testing-max/Globe-Playground/pulls -f title=... -f head=<branch> -f base=main -F body=@file`, merge with `gh api -X PUT .../pulls/N/merge -f merge_method=merge`, then fast-forward the branch to `origin/main` and push it.
+  - Since the GitHub rename to `wpcons-fan`, the PR API is refused from these sessions. Merge by fast-forward instead: `git fetch origin main`, check `git merge-base --is-ancestor origin/main HEAD`, then `git push origin HEAD:main`.
 - Explain results in plain words; the owner tests on a phone through Blogger.
 
 ## Speculator Mapper Editor: two copies, keep them in sync
@@ -59,6 +60,17 @@ Read this first in every session. It records how the owner wants work done, plus
 
 ## Restore models (v278)
 - `#mrest` sits right under "Your models" (wrapper `.rst278`), turns orange and shows the damaged count. A floating `#rst278` button appears on screen only while a model is cracked, burned, destroyed or sunk (hidden with the menu open, UI off, driving, cinematic). It sits above the time bar or the sign-in popup.
+
+## Browser storage wipes, eclipses, picking, pinch, lag guard (v282)
+- Chrome can evict IndexedDB/Cache/OPFS (pictures, slots) while localStorage (planets, orbits, slot list) survives. Google Drive is the only safe copy.
+- Slot saves while signed in always try Drive (`slUp282`, file tagged `appProperties.slot`); an expired key shows `gdNeed282` (one tap) instead of skipping silently; failures show `ask282` with Try again. `gdPrune` also keeps each slot's newest Drive copy.
+- `SLLOST` marks slots whose `__slotN` blob is gone: the list says so and offers "☁ Restore" (`slRestore282`). Boot shows a restore-from-Drive dialog when pictures or slots vanished and the user is signed in. `afterSignIn` counts that as empty.
+- Moon shader: planet shadow uses the real sun size (`sr`), umbra/penumbra via `eCv282`; red light only in the umbra, scaled by `eDim` (how much of that moon is in the umbra), so a partial eclipse looks dark and totality red.
+- Post shader: `hOcc282` hides the planet's red halo / glow wherever something is drawn in front of the air (a moon).
+- `mnPick` ranks by distance along the tap ray; the planet surface blocks bodies behind it.
+- Thrown models draw their path line the whole flight (`t.orbL`), not only above the air.
+- Pinch: near a planet and not looking straight down, pinch moves along the view direction (forward/back), not just altitude.
+- Lag popup: steady <12 fps for 20 s also triggers it; "⚡ Lower graphics" button; after a crash sign (GPU lost, page killed, low memory) or a second popup it switches to Low + Performance mode itself (Undo; kept in `gp_safe282`, device only).
 
 ## Other decisions
 - The Atmosphere row in the planet settings list uses the old ring SVG icon. The globe-picture logo stays only on the Atmosphere on/off switch inside that row (v272).

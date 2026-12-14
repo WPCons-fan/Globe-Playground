@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><script>/* v271: Google sign-in and Drive switch belong to this device: never written into save files, never wiped by loading one */function GP_PRIV(k){return/^ls3d_(gd_|gcid$|cloud$)/.test(k)}</script><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Globe Playground v211 — export bake switch</title>
+<!DOCTYPE html><html><head><script>/* v271: Google sign-in and Drive switch belong to this device: never written into save files, never wiped by loading one */function GP_PRIV(k){return/^ls3d_(gd_|gcid$|cloud$)/.test(k)}</script><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Globe Playground</title><meta name="application-name" content="Globe Playground"><meta name="apple-mobile-web-app-title" content="Globe Playground">
 <script>
 // Block BROWSER/page zoom only. The globe's own pinch zoom uses pointer events, which these handlers leave alone.
 (function(){
@@ -1573,7 +1573,9 @@ float cl=.55*rgN(n*4.+3.7)+.30*rgN(n*11.+9.1)+.15*rgN(n*27.+1.3),br=mix(.10,.50,
 vec3 t=exp(-bR*2.*sqrt(2.*R*Hr)*hd),c=pow(t/max(t.r,1e-9),vec3(.35));return c*hcol*w*prof*brk*hI*.93;}
 vec3 aglow(vec3 rd){float Ht=Ra-R,c0=R+cA,b=c0*rd.y;if(b>=0.)return vec3(0.);float p=sqrt(max(c0*c0-b*b,0.)),h2=p-(R+Ht);if(p<R)return vec3(0.);vec3 n=(vec3(0.,c0,0.)-rd*b)/p;float mu=dot(n,normalize(sun)),lt=smoothstep(-.25,.45,mu)*.96+.04,far=smoothstep(Ht*4.,R*.6,cA),L=Ht*max(gGs,.1)*(.6+1.2*far);vec3 ac=mix(bR/max(max(bR.r,bR.g),bR.b),vec3(1.),.45);return ac*lt*far*exp(-max(h2,0.)/L)*gGl*.35;}
 uniform float uExpo;
-void main(){main1();if(hasA>.5&&(hI>.001||gGl>.001)){vec3 dv=vec3(((tOff.x+vU.x*tOff.z)*2.-1.)*tH*asp,((tOff.y+vU.y*tOff.w)*2.-1.)*tH,-1.),rd=normalize(cr*dv);if(hI>.001)gl_FragColor.rgb+=halo(rd);if(gGl>.001)gl_FragColor.rgb+=aglow(rd);}
+/* v282: anything drawn in front of where the ray reaches the planet's air (a moon, another planet, a model) hides the halo and glow there */
+float hOcc282(vec3 dv,vec3 rd){if(useD<.5)return 1.;float dp=texture2D(tD,vU).x;if(dp>=.99999)return 1.;float td=nr*fr/(fr*(1.-dp)+dp*nr)*length(dv),Ht=Ra-R,b=(R+cA)*rd.y,Da=b*b-(cA-Ht)*(2.*R+cA+Ht),tE=Da>0.?-b-sqrt(Da):-b;if(tE<=0.)return 1.;return smoothstep(tE*.985,tE*.999,td);}
+void main(){main1();if(hasA>.5&&(hI>.001||gGl>.001)){vec3 dv=vec3(((tOff.x+vU.x*tOff.z)*2.-1.)*tH*asp,((tOff.y+vU.y*tOff.w)*2.-1.)*tH,-1.),rd=normalize(cr*dv);float hk=hOcc282(dv,rd);if(hI>.001)gl_FragColor.rgb+=halo(rd)*hk;if(gGl>.001)gl_FragColor.rgb+=aglow(rd)*hk;}
 if(hasA>.5&&(auK>.001||agK>.001)){vec3 dvq=vec3(((tOff.x+vU.x*tOff.z)*2.-1.)*tH*asp,((tOff.y+vU.y*tOff.w)*2.-1.)*tH,-1.),rdq=normalize(cr*dvq);float dpq=texture2D(tD,vU).x,tq=1e9;if(useD>.5&&dpq<.99999)tq=nr*fr/(fr*(1.-dpq)+dpq*nr)*length(dvq);vec3 ad=aurora(rdq,tq)+airglow(rdq,tq);gl_FragColor.rgb+=ad*(1.-.6*smoothstep(.2,.7,dot(gl_FragColor.rgb,vec3(.3,.6,.1))));}if(hasA>.5&&(stormG>.001||flashK>.001)){vec3 g0=gl_FragColor.rgb;float l=dot(g0,vec3(.3,.6,.1));vec3 gs=vec3(l)*vec3(.80,.86,1.)*.52+vec3(.012,.014,.02);g0=mix(g0,gs,stormG);g0=g0*(1.+flashK*.8)+vec3(.30,.34,.5)*flashK*.35;gl_FragColor.rgb=g0;}
 /* v227 camera exposure: undo the display tone curve, scale the light, re-apply it (so it acts on light, not on pixels) */
 if(abs(uExpo-1.)>.001){vec3 y=clamp(gl_FragColor.rgb,0.,.9995),Lc=-log(1.-pow(y,vec3(2.2)))/1.25;gl_FragColor.rgb=pow(1.-exp(-Lc*uExpo*1.25),vec3(.4545));}}`;
@@ -1826,7 +1828,13 @@ cv.onpointermove=e=>{const o=pr.get(e.pointerId);if(!o)return;const dx=e.clientX
    if(Math.max(nz,nt)>16){const m=[...pr].map(([k,v])=>{const s=G.s.get(k);return Math.hypot(v[0]-s[0],v[1]-s[1])}),
      held=Math.min(m[0],m[1])<.3*Math.max(m[0],m[1]);   // one finger held still => it is a zoom, never a turn
     gm=(!held&&nt>nz*1.2)?2:1}}
-  if(gm==1)zoomTo(G.z0*Math.pow(G.d0/d,G.z0>1e6?3:1))/* v232 */;                       // zoom tracks the fingers 1:1 from where they landed
+  if(gm==1){const zn=G.z0*Math.pow(G.d0/d,G.z0>1e6?3:1)/* v232 */;
+   /* v282: pinch moves the camera FORWARD along where it looks (spread = forward, pinch = back), like walking or flying into the view.
+      Looking straight down that is the same as before (down / up); looking at the horizon it moves you over the ground instead of up and down.
+      Far out in space, and under water, it stays a plain zoom. */
+   const R0=B[S.body][0],pt=st.pt,ratio=zn/(G.zl||G.z0);G.zl=zn;
+   if(st.alt<R0*.5&&pt>-1.3&&lvlW260()<.01&&!(window.UWX&&UWX.on&&UWX.on())){const s=st.zt*(1-ratio),h=s*Math.cos(pt);zoomTo(st.zt+s*Math.sin(pt));if(Math.abs(h)>1e-9)mvO234(h*Math.sin(st.hd),h*Math.cos(st.hd))}
+   else zoomTo(st.zt*ratio)}                       // zoom tracks the fingers 1:1 from where they landed
   else if(gm==2&&d>40)st.hd-=da*S.tw;
   pd=d}};
 cv.onwheel=e=>{const f=Math.exp(Math.max(-.35,Math.min(.35,e.deltaY*.0015))*(st.zt>1e6?3:1))/* v232 faster far out; v255: one notch never jumps more than ~40% */;if(window.UWX&&UWX.by(f))return;zoomTo(st.zt*f);st.zr=6/* v255: glide, not snap */};
@@ -2405,9 +2413,31 @@ async function slSave(i,tokP){if(spBusy||!bkReady||window.__imp||gxBusy){toast('
   const key='__slot'+(i+1);await dbopRaw('put',key,g.blob);const chk=await dbopRaw('get',key);if(!(chk instanceof Blob)||chk.size!==g.blob.size)throw new Error('the browser did not keep the save, nothing was changed');
   const a=slMeta(),old=a[i];const info={t:Date.now(),s:g.blob.size,d:0,n:(old&&old.n)||slName(i)};a[i]=info;slPut(a);window.__spDirty=0;toast('💾 Saved to slot '+(i+1),2500);spLabel();slRender();
   const tok=tokP?await tokP:null;
-  if(cloudOn()&&(tok||gdTok&&Date.now()<gdExp-60000)&&!gdBusy){gdBusy=1;try{await gdUpload(tok||gdTok,g.blob,(x,y)=>gdMsg('☁ Uploading slot '+(i+1)+' '+gdMB(x)+' of '+gdMB(y)+'…'));info.d=1;const a2=slMeta();a2.forEach(m=>{if(m)m.d=0});a2[i]=info;slPut(a2);window.__gdDirty=0;gdMsg('☁ Slot '+(i+1)+' is in Google Drive ('+new Date().toLocaleTimeString()+', '+gdMB(g.blob.size)+')');spLabel();slRender()}catch(e){gdMsg('⚠ Saved on this device, but the Google Drive upload failed: '+((e&&e.message)||e))}finally{gdBusy=0}}}
+  /* v282: a signed-in save is always copied to Google Drive. Before, an expired Google key skipped the copy without a word, so Drive said "No backup yet" and a browser clean-up took the only copy */
+  if(cloudOn()&&gdKnown()){if((tok||gdTok&&Date.now()<gdExp-60000)&&!gdBusy){await slUp282(i,g.blob,tok||gdTok)}else{slMark282(i,{df:'not copied yet'});gdNeed282(i)}}}
  catch(e){toast('💾 Not saved: '+((e&&e.message)||e),8000)}finally{spBusy=0;spUi();slRender()}}
-async function slLoad(i){const b=await dbopRaw('get','__slot'+(i+1));if(!(b instanceof Blob)){toast('Slot '+(i+1)+' is empty.',4000);return}slClose();await globeImport(new File([b],'slot '+(i+1)+'.globe'))}
+async function slLoad(i){const b=await dbopRaw('get','__slot'+(i+1));if(!(b instanceof Blob)){const m=slMeta()[i];if(m&&gdKnown()){if(confirm('Your browser deleted the copy of slot '+(i+1)+' that was on this device.\n\nGet it back from your Google Drive now?'))slRestore282(i)}else toast(m?'Your browser deleted slot '+(i+1)+' from this device'+(gdKnown()?'.':', and it was not in Google Drive. Use Import saved system if you have the file.'):'Slot '+(i+1)+' is empty.',7000);return}slClose();await globeImport(new File([b],'slot '+(i+1)+'.globe'))}
+/* v282: save slots and Google Drive */
+let SLLOST=[];
+function slMark282(i,o){const a=slMeta();if(!a[i])return;Object.assign(a[i],o);slPut(a);try{slRender()}catch(e){}}
+async function slUp282(i,blob,tok){if(gdBusy){slMark282(i,{df:'Drive was busy'});return false}gdBusy=1;try{await gdUpload(tok,blob,(x,y)=>{gdMsg('☁ Uploading slot '+(i+1)+' '+gdMB(x)+' of '+gdMB(y)+'…');gxPill282('☁ Copying slot '+(i+1)+' to Google Drive '+Math.round(x/Math.max(1,y)*100)+'%')},{slot:String(i+1)});slMark282(i,{d:1,df:0});window.__gdDirty=0;gdMsg('☁ Slot '+(i+1)+' is in Google Drive ('+new Date().toLocaleTimeString()+', '+gdMB(blob.size)+')');toast('☁ Slot '+(i+1)+' is safe in your Google Drive',3500);spLabel();return true}
+ catch(e){const t=(e&&e.message)||String(e);slMark282(i,{d:0,df:t});gdMsg('⚠ Saved on this device, but the Google Drive upload failed: '+t);ask282('☁ Not in Google Drive yet','Slot '+(i+1)+' is saved on this device, but copying it to your Google Drive failed: '+t+'\n\nYour browser can delete what is saved on this device, so try again.',[['Try again',()=>slDrive282(i),1],['Later']]);return false}
+ finally{gdBusy=0;gxPill282('');try{window.ACCT276&&ACCT276.refresh(1)}catch(e){}}}
+/* called from a tap, so Google may open its sign-in window */
+async function slDrive282(i){let tok=null;try{tok=await gdToken(false)}catch(e){try{tok=await gdToken(true)}catch(e2){ask282('☁ Google sign-in needed','Google did not answer: '+((e2&&e2.message)||e2)+'. Slot '+(i+1)+' is still saved on this device.',[['OK']]);return}}
+ const b=await dbopRaw('get','__slot'+(i+1));if(!(b instanceof Blob)){toast('Slot '+(i+1)+' is not on this device any more.',5000);return}await slUp282(i,b,tok)}
+function gdNeed282(i){ask282('☁ Copy to Google Drive','Slot '+(i+1)+' is saved on this device. Google needs one tap to renew your sign-in before it can keep a copy in your Drive, where your browser can never delete it.',[['☁ Copy to Drive',()=>slDrive282(i),1],['Not now']])}
+async function slRestore282(i){try{let t;try{t=await gdToken(false)}catch(e){t=await gdToken(true)}gdMsg('☁ Looking in your Google Drive…');const L=await gdFind(t);
+  const f=L.find(x=>x.appProperties&&x.appProperties.slot===String(i+1));if(!f){if(L.length){if(confirm('There is no copy of slot '+(i+1)+' in your Google Drive, but there '+(L.length>1?'are '+L.length+' other backups':'is another backup')+'. Look at '+(L.length>1?'them':'it')+'?'))cloudRestore()}else ask282('☁ Nothing in Google Drive','Your Google Drive has no backup of this game yet. If you downloaded your globe as a file, use Import saved system.',[['OK']]);return}
+  slClose();gxPill282('☁ Downloading slot '+(i+1)+' from Google Drive ('+gdMB(+f.size||0)+')…');const r=await gdFetch(t,'https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media');const b=await r.blob();gxPill282('');
+  try{await dbopRaw('put','__slot'+(i+1),b);slMark282(i,{s:b.size,d:1,df:0})}catch(e){}SLLOST[i]=0;await globeImport(new File([b],'slot '+(i+1)+'.globe'))}
+ catch(e){gxPill282('');ask282('☁ Could not restore','Google Drive restore failed: '+((e&&e.message)||e),[['OK']])}}
+async function slChk282(){try{const k=await dbKeys();if(!k)return;const a=slMeta(),n=a.map((m,i)=>m&&k.indexOf('__slot'+(i+1))<0?1:0);if(n.join()!==SLLOST.join()){SLLOST=n;slRender()}}catch(e){}}
+function gxPill282(t){let e=$('gdp282');if(!t){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='gdp282';e.style.cssText='position:fixed;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);z-index:9998;max-width:min(92vw,360px);padding:7px 14px;border-radius:16px;background:rgba(10,24,44,.9);border:1px solid rgba(150,200,255,.45);color:#e8f3ff;font:600 12.5px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.4)';document.body.appendChild(e)}e.textContent=t}
+/* a small dialog with real buttons (a tap on one lets Google open its sign-in window) */
+function ask282(title,text,btns){let d=$('ask282');if(!d){d=document.createElement('div');d.id='ask282';d.setAttribute('role','dialog');document.body.appendChild(d);const st=document.createElement('style');st.textContent='#ask282{position:fixed;inset:0;z-index:9700;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5)}#ask282[hidden]{display:none}#ask282 .w{width:min(400px,100%);padding:16px;border-radius:18px;background:rgba(16,20,30,.97);border:1px solid rgba(255,255,255,.16);color:#eef2f8;font:500 14px system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)}#ask282 b{display:block;font:700 17px system-ui,sans-serif;margin:0 0 8px}#ask282 p{margin:0 0 14px;color:#c9d2e0;white-space:pre-line;line-height:1.4}#ask282 .r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#ask282 button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#eef2f8;font:600 14px system-ui,sans-serif;cursor:pointer}#ask282 button.p{background:#3b82f6;border-color:transparent;color:#fff}';document.head.appendChild(st)}
+ d.innerHTML='';const w=document.createElement('div');w.className='w';const h=document.createElement('b');h.textContent=title;const p=document.createElement('p');p.textContent=text;const r=document.createElement('div');r.className='r';
+ (btns||[['OK']]).forEach(([l,f,pri])=>{const b=document.createElement('button');b.type='button';b.textContent=l;if(pri)b.className='p';b.onclick=()=>{d.hidden=true;if(f)f()};r.appendChild(b)});w.append(h,p,r);d.appendChild(w);d.hidden=false}
 async function slDel(i){const a=slMeta();if(!a[i])return;if(!confirm('Delete slot '+(i+1)+' "'+(a[i].n||'')+'"? This cannot be undone.'))return;try{await dbopRaw('delete','__slot'+(i+1))}catch(e){}a[i]=null;slPut(a);spLabel();slRender()}
 async function spBack(){const i=spInfo();if(!i){toast('There are no saves in this browser yet.',5000);return}await slLoad(i.i)}
 /* v273: the 5 save slots live in the bottom-right 💾 now; the old top 💾 stays hidden, and the bottom-right 💾 shows a dot while there are unsaved changes */
@@ -2431,28 +2461,31 @@ const slBox=document.createElement('div');slBox.id='sl271';slBox.hidden=true;slB
 #sl271 .nm{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sl271 .mt{color:#a7b0c0;font-size:12px;margin-top:2px}
 #sl271 .dev273{margin:14px 0 0;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03)}#sl271 .dev273 b{display:block;font:700 15px system-ui,sans-serif}#sl271 .dev273 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#sl271 .dev273 .dv{background:#3b82f6;border-color:transparent;color:#fff}#sl271 .dev273 .dl{background:rgba(220,70,70,.18);border-color:rgba(255,120,120,.35)}#sl271 .dev273 .im{width:100%;margin-top:8px}
 #sv260.dirty273::after{content:'';position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#ff9f1c;box-shadow:0 0 0 2px rgba(10,22,40,.9)}#sv260.busy273{opacity:.75}
-#sl271 .act{display:flex;gap:6px}#sl271 .act .go{background:#3b82f6;border-color:transparent;color:#fff}#sl271 .act .ic{width:44px;padding:0;font-size:16px}`;document.head.appendChild(st)}
+#sl271 .w282{color:#ffb86b}#sl271 .slot.gone282 .num{background:rgba(255,140,60,.25);color:#ffd2a8}#sl271 .act{display:flex;gap:6px}#sl271 .act .go{background:#3b82f6;border-color:transparent;color:#fff}#sl271 .act .ic{width:44px;padding:0;font-size:16px}`;document.head.appendChild(st)}
 let slMode='save',slNew=-1;
 function slRender(){if(slBox.hidden)return;const a=slMeta(),busy=spBusy||!bkReady||window.__imp||gxBusy,last=spInfo();
  let h='<div class="w"><div class="hd"><b>💾 Save &amp; load</b><button type="button" class="x" data-s="x" aria-label="Close">✕</button></div>'+
   '<div class="tabs" role="tablist"><button type="button" data-s="save" class="'+(slMode==='save'?'on':'')+'">Save game</button><button type="button" data-s="load" class="'+(slMode==='load'?'on':'')+'">Load game</button></div>'+
   '<p class="sub">'+(slMode==='save'?'Pick a slot to save your whole globe in. A full slot is replaced.':'Pick a save to go back to. Anything you have not saved is lost.')+(busy&&slMode==='save'?' Saving…':'')+'</p>';
  for(let i=0;i<SL_N;i++){const m=a[i];const full=!!m;
-  h+='<div class="slot'+(full?' full':'')+(slNew===i?' new':'')+'"><div class="num">'+(i+1)+'</div><div style="min-width:0"><div class="nm">'+(full?esc271(m.n||'Save '+(i+1)):'Empty slot')+'</div><div class="mt">'+(full?slAgo(m.t)+' · '+(m.s>=1048576?(m.s/1048576).toFixed(1)+' MB':Math.max(1,Math.round(m.s/1024))+' KB')+(m.d?' · ☁ Drive':'')+(last&&last.i===i?' · latest':''):(slMode==='save'?'Tap Save to use it':'Nothing saved here'))+'</div></div><div class="act">';
-  if(slMode==='save')h+=(full?'<button type="button" class="ic" data-s="ren" data-i="'+i+'" aria-label="Rename slot '+(i+1)+'">✎</button>':'')+'<button type="button" class="go" data-s="sv" data-i="'+i+'"'+(busy?' disabled':'')+'>Save</button>';
-  else h+=(full?'<button type="button" class="ic" data-s="del" data-i="'+i+'" aria-label="Delete slot '+(i+1)+'">🗑</button><button type="button" class="go" data-s="ld" data-i="'+i+'"'+(window.__imp?' disabled':'')+'>Load</button>':'');
+  const gone=full&&SLLOST[i],sgn=gdKnown(),upB=full&&!gone&&sgn&&!m.d?'<button type="button" class="ic" data-s="up" data-i="'+i+'" aria-label="Copy slot '+(i+1)+' to Google Drive">☁</button>':'';
+  h+='<div class="slot'+(full?' full':'')+(slNew===i?' new':'')+(gone?' gone282':'')+'"><div class="num">'+(i+1)+'</div><div style="min-width:0"><div class="nm">'+(full?esc271(m.n||'Save '+(i+1)):'Empty slot')+'</div><div class="mt">'+(full?(gone?'<span class="w282">⚠ Your browser deleted this save from the device</span>'+(m.d?' · ☁ copy in Drive':''):slAgo(m.t)+' · '+(m.s>=1048576?(m.s/1048576).toFixed(1)+' MB':Math.max(1,Math.round(m.s/1024))+' KB')+(m.d?' · ☁ Drive':sgn&&m.df?' · <span class="w282">not in Drive</span>':'')+(last&&last.i===i?' · latest':'')):(slMode==='save'?'Tap Save to use it':'Nothing saved here'))+'</div></div><div class="act">';
+  if(slMode==='save')h+=upB+(full?'<button type="button" class="ic" data-s="ren" data-i="'+i+'" aria-label="Rename slot '+(i+1)+'">✎</button>':'')+'<button type="button" class="go" data-s="sv" data-i="'+i+'"'+(busy?' disabled':'')+'>Save</button>';
+  else h+=(full?(gone?'<button type="button" class="ic" data-s="del" data-i="'+i+'" aria-label="Delete slot '+(i+1)+'">🗑</button>'+(sgn?'<button type="button" class="go" data-s="rd" data-i="'+i+'"'+(window.__imp?' disabled':'')+'>☁ Restore</button>':''):upB+'<button type="button" class="ic" data-s="del" data-i="'+i+'" aria-label="Delete slot '+(i+1)+'">🗑</button><button type="button" class="go" data-s="ld" data-i="'+i+'"'+(window.__imp?' disabled':'')+'>Load</button>'):'');
   h+='</div></div>'}
  let lastDev='never';try{if(bkMeta&&bkMeta.t)lastDev=new Date(bkMeta.t).toLocaleString()}catch(e){}
  h+='<div class="dev273"><b>File on this device</b><div class="mt">Download everything (every body, orbit, texture and setting) as one file you keep. Last saved to device: '+esc271(lastDev)+'</div><div class="row"><button type="button" class="dl" data-s="dall">Delete</button><button type="button" class="dv" data-s="dev">Save to device</button></div><button type="button" class="im" data-s="imp">Import saved system</button><p class="mt" style="margin:8px 2px 0">To put a saved planet on one body only, open that planet\'s sliders box and tap Load saved planet.</p></div>';
  slBox.innerHTML=h+'</div>'}
 function esc271(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
-function slOpen(mode){slMode=mode||(window.__spDirty?'save':'save');slNew=-1;slBox.hidden=false;slRender()}
+function slOpen(mode){slMode=mode||(window.__spDirty?'save':'save');slNew=-1;slBox.hidden=false;slRender();slChk282()}
 function slClose(){slBox.hidden=true}
 slBox.addEventListener('click',e=>{if(e.target===slBox)return slClose();const b=e.target.closest('button');if(!b)return;const k=b.dataset.s,i=+b.dataset.i;
  if(k==='x')return slClose();if(k==='save'||k==='load'){slMode=k;slRender();return}
  if(k==='sv'){const a=slMeta();if(a[i]&&!confirm('Replace slot '+(i+1)+' "'+(a[i].n||'')+'" with your globe as it is now?'))return;
   /* start the Google token inside this tap so the browser allows it (no popup when you are already signed in) */
-  const tokP=cloudOn()&&gdKnown()?gdToken(false).catch(()=>null):null;slNew=i;slSave(i,tokP);return}
+  const tokP=cloudOn()&&gdKnown()?gdToken(false).catch(()=>null):null;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}/* v282: ask the browser to keep the data, inside the tap */slNew=i;slSave(i,tokP);return}
+ if(k==='up')return slDrive282(i);
+ if(k==='rd')return slRestore282(i);
  if(k==='ld'){const a=slMeta();if(!a[i])return;if(window.__spDirty&&!confirm('Load slot '+(i+1)+' "'+(a[i].n||'')+'"? Changes you have not saved will be lost.'))return;slLoad(i);return}
  if(k==='del')return slDel(i);
  if(k==='dev'){slClose();globeExport().catch(err=>console.warn(err));return}
@@ -3121,7 +3154,10 @@ r.domElement.addEventListener('webglcontextlost',e=>e.preventDefault(),false);
 setTimeout(async()=>{bkReady=true;setTimeout(()=>{try{localStorage.setItem('gp_boot','0')}catch(e){}},6000);requestPersist();updGlobeStatus();try{const rn=localStorage.getItem('ls3d_restored');if(rn){localStorage.removeItem('ls3d_restored');const pr=rn.split('|');toast('✓ Your saved globe was restored: '+pr[0]+' files and '+(pr[1]||'all')+' saved settings (page version '+APP_VER+').',9000)}}catch(e){}let okLs=true;try{localStorage.setItem('ls3d_probe','1');localStorage.removeItem('ls3d_probe')}catch(e){okLs=false}
  try{const rn2=await vaultRestoreBlobs();if(rn2&&!sessionStorage.getItem('ls3d_vr2')){sessionStorage.setItem('ls3d_vr2','1');sessionStorage.setItem('ls3d_abpend',String(Date.now()));toast('✓ Restored '+rn2+' saved file'+(rn2===1?'':'s')+' from your vault copies. Reloading…',3000);setTimeout(()=>location.reload(),1800);return}}catch(e){}
  const keys=await dbKeys();if(!keys||!okLs){toast('⚠ This page cannot save in your browser here, so your work only lives while the tab stays alive. Open Settings & data and tap Download your saved globe to keep it.',9000);return}
- const miss=[...keyset].filter(k=>keys.indexOf(k)<0);if(miss.length){try{localStorage.setItem('ls3d_lost',String(miss.length))}catch(e){}miss.forEach(k=>keyset.delete(k));keysSave();toast('⚠ Your browser cleared '+miss.length+' saved item'+(miss.length===1?'':'s')+'. Open Settings & data and tap Import saved globe to restore them.',10000);updGlobeStatus();abFlag(1)}
+ const miss=[...keyset].filter(k=>keys.indexOf(k)<0);
+ /* v282: images or save slots gone while the planets and orbits (kept elsewhere by the browser) are still here: the browser cleared its storage. Offer the Google Drive copy right away */
+ try{const sl=slMeta().map((m,i)=>m&&keys.indexOf('__slot'+(i+1))<0?1:0);SLLOST=sl;const ns=sl.filter(Boolean).length;if((miss.length||ns)&&gdKnown())setTimeout(()=>ask282('Your browser cleared saved data','Your browser deleted '+(miss.length?miss.length+' saved picture'+(miss.length===1?'':'s')+' (textures, maps or models)':'')+(miss.length&&ns?' and ':'')+(ns?ns+' save slot'+(ns===1?'':'s'):'')+' from this device. Your planets and orbits are still here.\n\nYou are signed in with Google: get everything back from your Google Drive backup?',[['☁ Restore from Drive',()=>cloudRestore(),1],['Not now']]),2500)}catch(e){}
+ if(miss.length){try{localStorage.setItem('ls3d_lost',String(miss.length))}catch(e){}miss.forEach(k=>keyset.delete(k));keysSave();toast('⚠ Your browser cleared '+miss.length+' saved item'+(miss.length===1?'':'s')+'. Open Settings & data and tap Import saved globe to restore them.',10000);updGlobeStatus();abFlag(1)}
  try{const ab0=+sessionStorage.getItem('ls3d_abpend')||0;if(ab0&&Date.now()-ab0<120000){setTimeout(()=>autoBackupNow('the browser cleared saved data, so what could be recovered is downloading now…','boot'),1500)}else if(ab0)abFlag(0)}catch(e){}},5000);
 (function(){const cp=$('cp');let last=Date.now();const bump=()=>{last=Date.now();if(cp.classList.contains('stuck'))cp.classList.remove('stuck')};new MutationObserver(ms=>{for(const x of ms){if(x.target===cp&&x.attributeName==='class')continue;bump();return}}).observe(cp,{subtree:true,childList:true,characterData:true,attributes:true});setInterval(()=>{if(!cp.classList.contains('on')){last=Date.now();cp.classList.remove('stuck');return}if(Date.now()-last>8000)cp.classList.add('stuck')},1000);
 /* v137: the X always closes the loading screen, even when the running job installed a no-op or no cancel handler (e.g. restoring a saved globe) */
@@ -3284,13 +3320,14 @@ function gd276On(){try{if(!localStorage.getItem('ls3d_gd_cloudset')){localStorag
 function gdSignOut(){const t=gdTok;gdTok='';gdExp=0;gdStore();try{localStorage.removeItem(GD_FLAG);localStorage.removeItem('ls3d_gd_prof');localStorage.removeItem('ls3d_gd_cloudset')}catch(e){}try{window.ACCT276&&ACCT276.refresh()}catch(e){}try{if(t&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(t,()=>{})}catch(e){}gdUi()}
 function gdUi(){const b=$('cloudSign');if(b)b.textContent=(gdTok||gdKnown())?'✓ Signed in · Sign out':'Sign in with Google'}
 async function gdFetch(t,url,opt){const r=await fetch(url,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+t},(opt&&opt.headers)||{})}));if(r.status===401){gdTok='';gdExp=0;gdStore();gdUi();throw new Error('Google needs a moment to renew your sign-in, tap again')}if(!r.ok)throw new Error('Google Drive said '+r.status+(r.status===403?' (is the Drive API enabled for your Client ID project?)':''));return r}
-async function gdFind(t){const r=await gdFetch(t,'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime,size)&q='+encodeURIComponent("name='"+GD_NAME+"' and trashed=false"));return(await r.json()).files||[]}
+async function gdFind(t){const r=await gdFetch(t,'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime,size,appProperties)&q='+encodeURIComponent("name='"+GD_NAME+"' and trashed=false"));return(await r.json()).files||[]}
 /* v276: a backup never replaces the one before it. Each upload is a new file; afterwards only the newest 3 are kept, plus always the
    biggest one, so a near-empty save (for example right after the browser cleared its storage) can never wipe out your real planets in Drive. */
 async function gdPrune(t){try{const L=await gdFind(t);if(L.length<=3)return;const big=L.reduce((a,b)=>(+b.size||0)>(+a.size||0)?b:a,L[0]);
-  for(let i=3;i<L.length;i++){if(L[i].id===big.id)continue;try{await gdFetch(t,'https://www.googleapis.com/drive/v3/files/'+L[i].id,{method:'DELETE'})}catch(e){}}}catch(e){}}
-async function gdUpload(t,blob,prog){
- const r=await gdFetch(t,'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable',{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/octet-stream'},body:JSON.stringify({name:GD_NAME,parents:['appDataFolder']})});
+  /* v282: the newest copy of every save slot is kept too, so a slot the browser deleted can always come back from Drive */const sk=new Set();L.forEach(f=>{const q=f.appProperties&&f.appProperties.slot;if(q&&!sk.has(q)){sk.add(q);f.keep282=1}});
+  for(let i=3;i<L.length;i++){if(L[i].id===big.id||L[i].keep282)continue;try{await gdFetch(t,'https://www.googleapis.com/drive/v3/files/'+L[i].id,{method:'DELETE'})}catch(e){}}}catch(e){}}
+async function gdUpload(t,blob,prog,meta){
+ const r=await gdFetch(t,'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable',{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/octet-stream'},body:JSON.stringify(Object.assign({name:GD_NAME,parents:['appDataFolder']},meta?{appProperties:meta}:{}))});
  const loc=r.headers.get('Location');if(!loc)throw new Error('Drive did not give an upload address');
  await new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('PUT',loc);x.upload.onprogress=e=>{if(e.lengthComputable&&prog)prog(e.loaded,e.total)};x.onload=()=>x.status>=200&&x.status<300?res():rej(new Error('Upload failed ('+x.status+')'));x.onerror=()=>rej(new Error('Upload interrupted, check your connection'));x.send(blob)});
  try{localStorage.setItem('ls3d_gd_last',String(Date.now()))}catch(e){}await gdPrune(t);try{window.ACCT276&&ACCT276.refresh(1)}catch(e){}}
@@ -3314,7 +3351,7 @@ async function cloudRestore(){
   const t=await gdToken(!gdKnown()).catch(()=>gdToken(true));gdMsg('☁ Looking in your Google Drive…');
   const fl=await gdFind(t);if(!fl.length)throw new Error('No backup found in this Google account');
   const big=fl.reduce((a,b)=>(+b.size||0)>(+a.size||0)?b:a,fl[0]);let f=null;
-  for(let i=0;i<fl.length&&!f;i++){const x=fl[i];if(confirm((fl.length>1?'Backup '+(i+1)+' of '+fl.length+(i===0?' (newest)':'')+(x.id===big.id&&fl.length>1?' (biggest)':'')+'\n':'Found a backup.\n')+new Date(x.modifiedTime).toLocaleString()+' · '+gdMB(+x.size||0)+'\n\nRestore this one?'+(i<fl.length-1?' (Cancel shows the older ones)':'')))f=x}
+  for(let i=0;i<fl.length&&!f;i++){const x=fl[i];if(confirm((fl.length>1?'Backup '+(i+1)+' of '+fl.length+(i===0?' (newest)':'')+(x.id===big.id&&fl.length>1?' (biggest)':'')+'\n':'Found a backup.\n')+new Date(x.modifiedTime).toLocaleString()+' · '+gdMB(+x.size||0)+(x.appProperties&&x.appProperties.slot?' · save slot '+x.appProperties.slot:'')+'\n\nRestore this one?'+(i<fl.length-1?' (Cancel shows the older ones)':'')))f=x}
   if(!f)return gdMsg('');
   const r=await gdFetch(t,'https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media');
   gdMsg('☁ Downloading '+gdMB(+f.size||0)+'…');const b=await r.blob();
@@ -3838,8 +3875,8 @@ function orbStat(t,mu,R){const r=t.R,v=t.Vv,rr=r.length(),sp=v.length(),el=docum
  if(el.textContent!==tx)el.textContent=tx}
 function orbSweep(){const el0=document.getElementById('morbst');if(el0&&ORBACT&&performance.now()-ORBACT>600){ORBACT=0;el0.textContent='No model in flight above the air.'}
  for(const[id,o]of ORBL){const m=MOD.items.find(x=>x.id===id);
-  if(m&&m.tos&&m.tos.held)m.tos.orb=null;
-  if(!m||!m.tos||!m.tos.orb||m.destroyed){o.l.visible=false;if(!m){sc.remove(o.l);o.g.dispose();o.l.material.dispose();ORBL.delete(id)}}}}
+  if(m&&m.tos&&m.tos.held){m.tos.orb=null;m.tos.orbL=0}
+  if(!m||!m.tos||!(m.tos.orb||m.tos.orbL)||m.destroyed){o.l.visible=false;if(!m){sc.remove(o.l);o.g.dispose();o.l.material.dispose();ORBL.delete(id)}}}}
 function tossOrb(m,t,dt,R,L,air){
  const mu=TGM[S.body]||398600,alt0=Math.max(0,m.alt),exitH=Math.max(.03,L*1.2);
  if(!t.orb){
@@ -3892,6 +3929,11 @@ function tossStep(m,dt){const t=m.tos;if(!t||t.held||!m.sz)return;dt=Math.min(dt
    if(blow&&!t.wet){const sp=Math.hypot(t.vE,t.vN),d=TMUK*g*hs;if(sp<=d){t.vE=0;t.vN=0}else{const k=1-d/sp;t.vE*=k;t.vN*=k}}else{const f=Math.exp(-(t.wet?9:3.5)*hs);t.vE*=f;t.vN*=f}t.w.multiplyScalar(Math.exp(-2.5*hs));
    t.q.slerp(_tI,1-Math.exp(-3*hs))}
  }
+ /* v282: a thrown model shows its path line for the whole flight, not only once it is above the air. Same line as in orbit: the free-fall path under this world's pull (the stronger pull used for big models included); orange = it comes back down */
+ if(m.tos&&t.h>0&&!t.held){const cl=Math.cos(m.lat),sl=Math.sin(m.lat),so=Math.sin(m.lon),co=Math.cos(m.lon),rr=R+Math.max(0,m.alt)+t.h,G=t.gl282||(t.gl282={R:new V(),Vv:new V()});
+  _oD.set(cl*co,sl,-cl*so);_oE.set(-so,0,-co);_oN.set(-sl*co,cl,sl*so);G.R.copy(_oD).multiplyScalar(rr);G.Vv.set(0,0,0).addScaledVector(_oE,t.vE).addScaledVector(_oN,t.vN).addScaledVector(_oD,t.vU);
+  t.orbL=1;try{orbDraw(m,G,gSpin(m.lat,t.h)*gm*rr*rr,R,air)}catch(e){}}
+ else if(t.orbL){t.orbL=0;const o=ORBL.get(m.id);if(o)o.l.visible=false}
  const sp=Math.hypot(t.vE,t.vN),onG=t.h<=0&&Math.abs(t.vU)<g0*gm*hs*2;
  if(onG&&!blow&&sp<.35*L&&t.w.length()<.6){t.rest=(t.rest||0)+dt;t.q.slerp(_tI,1-Math.exp(-10*dt));
   if(t.rest>.3&&2*Math.acos(Math.min(1,Math.abs(t.q.w)))<.02){m.tos=null;try{modPersist()}catch(e){}}}
@@ -4830,16 +4872,21 @@ const mnKey=()=>`ls3d_moons_${S.body}`;
 const mnLog=(v,lo,hi)=>lo*Math.pow(hi/lo,v/1000), mnUnlog=(x,lo,hi)=>Math.round(1000*Math.log(x/lo)/Math.log(hi/lo));
 const MN_DIST=[1.2,2000],MN_RAD=[.005,40000],MN_PER=[.05,5000];     // distance in planet radii, radius km, period days
 const mnFmtKm=x=>x<1?Math.round(x*1000)+' m':x>=1e6?(x/1e6).toFixed(2)+' M km':x>=1000?Math.round(x).toLocaleString()+' km':x.toFixed(x<10?1:0)+' km';
+const _v282=new V(),_w282=new V();
 const mnShader={
  vs:`uniform vec3 rel;uniform float fdz;varying vec3 vN,vP,vL;varying vec2 vUv;void main(){vL=normalize(position);vN=normalize(mat3(modelMatrix)*normal);vec3 w=rel+mat3(modelMatrix)*position;vP=w;vUv=uv;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*w,1.);if(fdz>0.)gl_Position.z=(fdz*2.-1.)*gl_Position.w;/* v262: beyond the sky: the atmosphere and clouds pass treats it as far away */}`,
- fs:`uniform vec3 pc,vdir;uniform float Rp,heat;uniform sampler2D map,bump,sp0,sp1,sp2;uniform vec3 sun,col,spc,cen;uniform float eAtm,hasMap,hasBump,bumpK,night,shine,atm,sa0,sa1,sa2,hasS0,hasS1,hasS2,spin;uniform vec2 tx;uniform vec3 rel;uniform vec4 oc0,oc1,oc2;uniform float kq,sa;uniform sampler2D nmap;uniform float hasN;varying vec3 vN,vP,vL;varying vec2 vUv;
+ fs:`uniform vec3 pc,vdir;uniform float Rp,heat;uniform sampler2D map,bump,sp0,sp1,sp2;uniform vec3 sun,col,spc,cen;uniform float sr,eDim,eAtm,hasMap,hasBump,bumpK,night,shine,atm,sa0,sa1,sa2,hasS0,hasS1,hasS2,spin;uniform vec2 tx;uniform vec3 rel;uniform vec4 oc0,oc1,oc2;uniform float kq,sa;uniform sampler2D nmap;uniform float hasN;varying vec3 vN,vP,vL;varying vec2 vUv;
  float occ255(vec3 q,vec4 o,vec3 L){if(o.w<=0.)return 1.;vec3 d=q-o.xyz;float b=dot(d,L);if(b>=0.)return 1.;float pd=length(d-L*b),w=max(-b*sa,o.w*.02),dk=min(1.,o.w*o.w/max(w*w,1e-9));return 1.-dk*(1.-smoothstep(o.w-w,o.w+w,pd));}
+ float eCv282(float rs,float ro,float d){if(d>=rs+ro)return 0.;if(d<=abs(ro-rs))return ro>=rs?1.:(ro*ro)/(rs*rs);
+  float a=rs*rs*acos(clamp((d*d+rs*rs-ro*ro)/(2.*d*rs),-1.,1.))+ro*ro*acos(clamp((d*d+ro*ro-rs*rs)/(2.*d*ro),-1.,1.))-.5*sqrt(max((-d+rs+ro)*(d+rs-ro)*(d-rs+ro)*(d+rs+ro),0.));return clamp(a/(3.14159265*rs*rs),0.,1.);}
  float mnOcc(vec3 vP,vec3 pc,float Rp){vec3 rd=normalize(vP);float bq=dot(rd,pc),cq=dot(pc,pc)-Rp*Rp,dq=bq*bq-cq;if(dq>0.&&cq>0.){float tq=bq-sqrt(dq);if(tq>0.&&tq<length(vP)*.9999)return 1.;}return 0.;}
  vec2 uvOf(vec3 d){float c=cos(spin),s=sin(spin);d=vec3(c*d.x+s*d.z,d.y,-s*d.x+c*d.z);float uq=atan(-d.z,d.x)/6.2831853+.5,uq2=fract(uq+.5)-.5;uq=fwidth(uq)<=fwidth(uq2)+1e-5?uq:uq2;return vec2(uq,asin(clamp(d.y,-1.,1.))/3.14159265+.5);}
  void main(){if(mnOcc(vP,pc,Rp)>.5)discard;vec3 d=normalize(vL),N=normalize(vN);vec2 uv=uvOf(d);vec3 alb=col;
   if(hasMap>.5)alb*=pow(texture2D(map,uv).rgb,vec3(2.2))*1.15;else alb=pow(alb,vec3(2.2));
   if(hasBump>.5){vec2 e=tx;float h0=texture2D(bump,uv).r,hx=texture2D(bump,uv+vec2(e.x,0.)).r,hy=texture2D(bump,uv+vec2(0.,e.y)).r;vec3 T1=normalize(cross(vec3(0.,1.,0.),N)+1e-5),B1=cross(N,T1);N=normalize(N-bumpK*((hx-h0)*T1+(hy-h0)*B1)*40.);}
-  vec3 L=normalize(sun),V=normalize(-vP);float ndl=dot(N,L);float lit=1.,eRd=0.;{vec3 qq=(vP-rel)/max(kq,1e-9);lit=occ255(qq,oc0,L)*occ255(qq,oc1,L)*occ255(qq,oc2,L);}{vec3 oo=vP-pc;float bb=dot(oo,L);if(bb<0.){float q=length(oo-L*bb)/Rp;lit*=smoothstep(.8,1.3,q);eRd=eAtm*(1.-smoothstep(1.,1.45,q))*(.10+.9*smoothstep(.25,1.,q));}}
+  vec3 L=normalize(sun),V=normalize(-vP);float ndl=dot(N,L);float lit=1.,eRd=0.;{vec3 qq=(vP-rel)/max(kq,1e-9);lit=occ255(qq,oc0,L)*occ255(qq,oc1,L)*occ255(qq,oc2,L);}{vec3 oo=vP-pc;float bb=dot(oo,L);if(bb<0.){/* v282: how much of the sun's disc the planet hides from this point (umbra = all of it, penumbra = part). The air bends dim red sunset light only into the umbra, brightest near its edge. eDim: next to a sunlit part of the moon that red is far too faint to see (a partial eclipse looks dark), it shows once the whole moon is inside */
+  float tt=-bb,dd=length(oo-L*bb)/tt,rs=max(sr,2e-4),ro=Rp/max(tt,Rp*1.0001),cv=eCv282(rs,ro,dd),ru=ro-rs;lit*=1.-cv;
+  eRd=eAtm*eDim*smoothstep(.6,1.,cv)*(ru>0.?.3+.7*smoothstep(0.,ru,dd):1.);}}
   float day=smoothstep(-.02,.25,ndl)*clamp(lit+eRd*4.,0.,1.);float lam=max(ndl,0.)*lit;vec3 eRc=vec3(1.,.30,.09)*.30*eRd*max(ndl,0.);
   vec3 H=normalize(L+V);float sp=0.;
   if(hasS0>.5)sp+=sa0*dot(texture2D(sp0,uv).rgb,vec3(.3,.6,.1));if(hasS1>.5)sp+=sa1*dot(texture2D(sp1,uv).rgb,vec3(.3,.6,.1));if(hasS2>.5)sp+=sa2*dot(texture2D(sp2,uv).rgb,vec3(.3,.6,.1));
@@ -4859,7 +4906,7 @@ function mnSnap(m){const o=JSON.parse(JSON.stringify({col:m.col,bump:m.bump,nigh
 let _mnSv=0;function mnPersist(){try{localStorage.setItem(mnKey(),JSON.stringify(MN.items.map(m=>{const o={};for(const k in m){if(['g','surf','shells','glow','line','mat','tex','texBump','tSp','tCl','dirty','ang','spinA','w','pos','busy','cr'].includes(k))continue;o[k]=m[k]}return o})))}catch(e){}clearTimeout(_mnSv);_mnSv=setTimeout(()=>{try{sv()}catch(e){}},300)}
 function mnBuild(m){
  const g=new T.Group();g.frustumCulled=false;
- const mat=new T.ShaderMaterial({extensions:{derivatives:true},vertexShader:mnShader.vs,fragmentShader:mnShader.fs,uniforms:{rel:{value:new V()},pc:{value:new V()},Rp:{value:6371},map:{value:ph},bump:{value:ph},sp0:{value:ph},sp1:{value:ph},sp2:{value:ph},nmap:{value:ph},hasN:{value:0},oc0:{value:new T.Vector4()},oc1:{value:new T.Vector4()},oc2:{value:new T.Vector4()},kq:{value:1},sa:{value:0},sun:{value:new V(1,0,0)},cen:{value:new V()},col:{value:new T.Color(m.col)},spc:{value:new T.Color(m.spc)},eAtm:{value:0},hasMap:{value:0},hasBump:{value:0},bumpK:{value:m.bump},night:{value:m.night},shine:{value:m.shine},atm:{value:m.atm},sa0:{value:1},sa1:{value:1},sa2:{value:1},hasS0:{value:0},hasS1:{value:0},hasS2:{value:0},spin:{value:0},heat:{value:0},vdir:{value:new V(0,0,-1)},tx:{value:new T.Vector2(1/2048,1/1024)},fdz:{value:0}}});
+ const mat=new T.ShaderMaterial({extensions:{derivatives:true},vertexShader:mnShader.vs,fragmentShader:mnShader.fs,uniforms:{rel:{value:new V()},pc:{value:new V()},Rp:{value:6371},map:{value:ph},bump:{value:ph},sp0:{value:ph},sp1:{value:ph},sp2:{value:ph},nmap:{value:ph},hasN:{value:0},oc0:{value:new T.Vector4()},oc1:{value:new T.Vector4()},oc2:{value:new T.Vector4()},kq:{value:1},sa:{value:0},sun:{value:new V(1,0,0)},cen:{value:new V()},col:{value:new T.Color(m.col)},spc:{value:new T.Color(m.spc)},eAtm:{value:0},sr:{value:.00465},eDim:{value:1},hasMap:{value:0},hasBump:{value:0},bumpK:{value:m.bump},night:{value:m.night},shine:{value:m.shine},atm:{value:m.atm},sa0:{value:1},sa1:{value:1},sa2:{value:1},hasS0:{value:0},hasS1:{value:0},hasS2:{value:0},spin:{value:0},heat:{value:0},vdir:{value:new V(0,0,-1)},tx:{value:new T.Vector2(1/2048,1/1024)},fdz:{value:0}}});
  const surf=new T.Mesh(new T.SphereGeometry(1,96,48),mat);surf.frustumCulled=false;surf.userData.moon=m.id;g.add(surf);
  const shells=[];for(let i=0;i<MN_CL;i++){const cm=new T.ShaderMaterial({extensions:{derivatives:true},transparent:true,depthWrite:false,side:T.FrontSide,uniforms:{fdz:{value:0},rel:{value:new V()},pc:{value:new V()},Rp:{value:6371},cmap:{value:ph},sun:{value:new V(1,0,0)},cop:{value:0},ctint:{value:new T.Color(1,1,1)},coff:{value:0},night:{value:m.night}},
   vertexShader:`uniform vec3 rel;uniform float fdz;varying vec3 vN,vL,vP;void main(){vL=normalize(position);vN=normalize(mat3(modelMatrix)*normal);vP=rel+mat3(modelMatrix)*position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*vP,1.);if(fdz>0.)gl_Position.z=(fdz*2.-1.)*gl_Position.w;}`,
@@ -4942,7 +4989,9 @@ function mnTick(dt,a,R){
   {const beh=a<R*.3&&!(MN.cam&&MN.cam.id===m.id)&&(dist-rEff0)>Math.sqrt(a*(a+2*R))+Math.sqrt(2*R*120),fd=beh?.999991+.000008*dist/(dist+1e5):0;u.fdz.value=fd;for(const s_ of m.shells)s_.material.uniforms.fdz.value=fd?fd-1.2e-7:0;m.glow.material.uniforms.fdz.value=fd?fd+1.2e-7:0}
   let sh=null;try{sh=m.nb&&window.SOL2&&SOL2.shade255?SOL2.shade255(m.nb):null}catch(e){sh=null}const Ls=sh?sh.L:U.sun.value;/* v255: each body is lit from its own star */
   u.oc0.value.fromArray(sh?sh.occ[0]:[0,0,0,0]);u.oc1.value.fromArray(sh?sh.occ[1]:[0,0,0,0]);u.oc2.value.fromArray(sh?sh.occ[2]:[0,0,0,0]);u.sa.value=sh?sh.alpha:0;u.kq.value=kk;
-  u.eAtm.value=B[S.body][1]?1:0;u.sun.value.copy(Ls);u.spin.value=m.spinA;u.heat.value=m.cr?(m.cr.heat||0):0;if(m.cr&&m.cr.dir)u.vdir.value.copy(m.cr.dir).applyQuaternion(P.quaternion);u.cen.value.copy(wp);u.rel.value.copy(rel);u.pc.value.copy(pcRel).multiplyScalar(kk);u.Rp.value=R*kk;
+  u.eAtm.value=B[S.body][1]?1:0;u.sun.value.copy(Ls);
+  /* v282: the sun's angular size for the planet's shadow, and how much of this moon is inside the umbra (decides whether its red glow can be seen) */
+  {let ed=1;const srv=Math.max(U.q21P.value.y||.00465,2e-4);u.sr.value=srv;try{const sd=_v282.copy(Ls).normalize(),oo=_w282.copy(wp).sub(P.position),bb=oo.dot(sd);if(bb<0){const tt=-bb,dd=oo.addScaledVector(sd,-bb).length()/tt,ru=R/Math.max(tt,R*1.0001)-srv;ed=ru>0?.03+.97*Math.pow(clamp(1-sunVis(dd,ru,rEff0/tt),0,1),6):.03}}catch(e){}u.eDim.value=ed}u.spin.value=m.spinA;u.heat.value=m.cr?(m.cr.heat||0):0;if(m.cr&&m.cr.dir)u.vdir.value.copy(m.cr.dir).applyQuaternion(P.quaternion);u.cen.value.copy(wp);u.rel.value.copy(rel);u.pc.value.copy(pcRel).multiplyScalar(kk);u.Rp.value=R*kk;
   for(let i=0;i<MN_CL;i++){const s=m.shells[i],c=m.cl[i],vis=!!(m.tCl[i]&&c.op>.003);s.visible=vis;if(vis){s.scale.setScalar(1+c.h*(1+i*.6));const cu=s.material.uniforms;cu.sun.value.copy(Ls);cu.rel.value.copy(rel);cu.pc.value.copy(pcRel).multiplyScalar(kk);cu.Rp.value=R*kk;cu.coff.value=(((MN.days||0)*c.spd*.02)%1)}}
   m.glow.visible=m.atm>.003;if(m.glow.visible){m.glow.scale.setScalar(m.atmH>0?1+Math.max(.012,Math.min(.3,2.5*m.atmH/Math.max(m.rad||1,1))):1.08+Math.min(2,m.atm)*.07);const gu=m.glow.material.uniforms;gu.sun.value.copy(Ls);gu.rel.value.copy(rel);gu.pc.value.copy(pcRel).multiplyScalar(kk);gu.Rp.value=R*kk}
   m.line.visible=!!m.trail&&dK<far*8;
@@ -5045,6 +5094,7 @@ function mnHitPlanet(cx,cy){const ray=mnRay(cx,cy),R=B[S.body][0],oc=cam.positio
 function sbPick(cx,cy){const ray=mnRay(cx,cy),R=B[S.body][0],ang=Math.acos(clamp(ray.direction.dot(SB.dir),-1,1)),app=Math.asin(Math.min(1,SB.g.scale.x/SB.cd));
  if(ang>Math.max(app,.03))return null;
  if(SB.dir.y<-Math.sqrt(Math.max(0,1-Math.pow(R/(R+st.alt),2))))return null;   // Sun is behind the planet / below the horizon
+ try{if(mnHitPlanet(cx,cy))return null;/* v282: the tap lands on the planet's surface in front of the Sun */}catch(e){}
  return SB.m}
 // one tap: a moon or the Sun -> fly there in 0.2 s; tap the planet while away -> fly home
 function mnTap(x,y){const c=MN.cam,live=c&&c.mode!=='back',m=mnPick(x,y)||sbPick(x,y);
@@ -5057,12 +5107,20 @@ function mnPick(cx,cy){
  const rc=MN.ray,rect=r.domElement.getBoundingClientRect(),x=((cx-rect.left)/rect.width)*2-1,y=-(((cy-rect.top)/rect.height)*2-1);
  rc.setFromCamera({x,y},cam);
  // generous hit-test: moons can be tiny on screen, so also accept a small angular radius around the centre
+ /* v282: the ground in front wins. A body behind the planet or moon you are on (or behind a nearer body) can no longer be picked through it:
+    every candidate is ranked by how far along the tap ray it is, and the planet's own surface blocks anything farther */
+ const O=cam.position,D=rc.ray.direction,hitS=(o,d,c,r)=>{const ox=o.x-c.x,oy=o.y-c.y,oz=o.z-c.z,b=ox*d.x+oy*d.y+oz*d.z,cc=ox*ox+oy*oy+oz*oz-r*r,q=b*b-cc;if(q<0||cc<0)return Infinity;const t=-b-Math.sqrt(q);return t>0?t:Infinity};
+ const R0=B[S.body][0],tPl=hitS(O,D,P.position,R0);
  let best=null,bd=1e99;
- for(const m of MN.items){if(!m.g.visible)continue;const toM=m.pos.clone().sub(cam.position),dist=toM.length();if(dist<1e-6)continue;
-  const dirv=toM.clone().normalize(),ang=Math.acos(Math.max(-1,Math.min(1,rc.ray.direction.dot(dirv))));
-  const apparent=Math.asin(Math.min(1,m.g.scale.x/dist));
+ for(const m of MN.items){if(!m.g.visible)continue;const toM=m.pos.clone().sub(O),dist=toM.length();if(dist<1e-6)continue;
+  const rad=m.g.scale.x,th=hitS(O,D,m.pos,rad);
+  if(th<Infinity){if(th<tPl&&th<bd){bd=th;best=m}continue}
+  const dirv=toM.clone().normalize(),ang=Math.acos(Math.max(-1,Math.min(1,D.dot(dirv))));
+  const apparent=Math.asin(Math.min(1,rad/dist));
   const slop=Math.max(apparent,0.06);   // ~2 degrees: easy to tap even when it is a dot
-  if(ang<=slop&&dist<bd){bd=dist;best=m}}
+  if(ang>slop)continue;
+  if(hitS(O,dirv,P.position,R0)<dist-rad)continue;/* its centre is behind the planet */
+  const tn=Math.max(0,dist-rad);if(tn<bd){bd=tn;best=m}}/* a small dot whose centre you can see stays easy to tap */
  return best}
 // ---- UI
 const $mn=id=>$(id);
@@ -8807,12 +8865,33 @@ body.cinp #lagbox,body.menuopen #lagbox{display:none!important}
  }
  requestAnimationFrame(tick);
  window.__lagPopupTest=function(){show('Preview of the message.')}; // run __lagPopupTest() in the console to preview the box
+ /* v282: (1) a steady crawl (under ~12 fps for 20 s) shows the message too, not only freezes;
+    (2) "Lower graphics" button; (3) after a crash sign (graphics memory lost, the browser closed the game, or the message a second time)
+    the game switches itself to Low graphics + Performance mode so the same thing does not crash it again. Undo puts your settings back.
+    Kept only on this device (not in saves). */
+ var SK='gp_safe282',nShow=0,fEma=0,slowT=0,fLast=0;
+ function gfxNow(){var g=document.getElementById('gfx'),p=document.getElementById('perf');return{g:g?+g.value:-1,p:p?!!p.checked:false}}
+ function setGfx(g,p){try{var s=document.getElementById('gfx');if(s&&g>=0&&+s.value!==g){s.value=String(g);s.dispatchEvent(new Event('change',{bubbles:true}))}var c=document.getElementById('perf');if(c&&c.checked!==p){c.checked=p;c.dispatchEvent(new Event('change',{bubbles:true}))}}catch(e){}}
+ var bRow=box.querySelector('.lgr'),bLow=document.createElement('button');bLow.type='button';bLow.className='lgs';bLow.style.cssText='color:#ffd27a;font-weight:600';
+ if(bRow)bRow.insertBefore(bLow,bRow.firstChild);
+ function lowLabel(){var s=null;try{s=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}var n=gfxNow();bLow.textContent=s?'↩ Undo lower graphics':'⚡ Lower graphics';bLow.hidden=!s&&n.g===0&&n.p}
+ function safe(auto){var n=gfxNow();if(n.g===0&&n.p)return false;try{localStorage.setItem(SK,JSON.stringify(n))}catch(e){}setGfx(0,true);lowLabel();
+  wEl.textContent=(auto?'To stop it crashing, the game switched itself to ':'Switched to ')+'Low graphics + Performance mode. You can change this in Settings any time.';return true}
+ function undo(){var s=null;try{s=JSON.parse(localStorage.getItem(SK)||'null');localStorage.removeItem(SK)}catch(e){}if(s)setGfx(s.g,s.p);lowLabel();wEl.textContent='Your graphics settings are back.'}
+ bLow.addEventListener('click',function(e){e.stopPropagation();var s=null;try{s=localStorage.getItem(SK)}catch(_){}if(s)undo();else safe(false);clearTimeout(hideT);hideT=setTimeout(hide,SHOW_MS)});
+ lowLabel();
+ var show0=show;show=function(reason){show0(reason);nShow++;lowLabel();
+  var hard=/graphics memory|closed the game|out of memory/.test(String(reason||''));
+  if(hard||nShow>=2){if(safe(true)){clearTimeout(hideT);hideT=setTimeout(hide,SHOW_MS*2)}}};
+ function fpsTick(now){requestAnimationFrame(fpsTick);var dt=fLast?now-fLast:0;fLast=now;if(!dt||dt>2000||paused()||now-t0<WARM){slowT=0;fEma=0;return}
+  fEma=fEma?fEma+(dt-fEma)*Math.min(1,dt/3000):dt;if(fEma>1000/12){slowT+=dt;if(slowT>20000&&now>quietUntil&&!box.classList.contains('on')){slowT=0;show('The game has been running at only about '+Math.max(1,Math.round(1000/fEma))+' frames per second.')}}else slowT=Math.max(0,slowT-dt*2)}
+ requestAnimationFrame(fpsTick);
  window.__lagState=function(){return{debt:Math.round(debt),need:Math.round(NEED/sens()),sens:sens(),ramGB:dm||'unknown',heap:Math.round(heapRatio*100)+'%',killedBefore:killed,why:why}};
 })();
 </script>
 <script type="text/template" id="modelsTpl"><!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Globe Playground – Blasts (v83)</title>
+<title>Globe Playground – Models</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#fff;color:#000;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -13862,8 +13941,8 @@ const signed=()=>{try{return !!(gdTok||gdKnown())}catch(e){return false}};
 const prof=()=>{try{return JSON.parse(localStorage.getItem('ls3d_gd_prof')||'null')}catch(e){return null}};
 const avHTML=(p,cls)=>{const n=(p&&p.name)||'?';return p&&p.photo?'<img alt="" referrerpolicy="no-referrer" src="'+esc(p.photo)+'">':esc(n.trim().charAt(0).toUpperCase()||'G')};
 let dev=null,fetching=0;
-async function devUse(){const o={use:0,quota:0,saves:0,maps:0};try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();o.use=e.usage||0;o.quota=e.quota||0}}catch(e){}
- try{(slMeta()||[]).forEach(m=>{if(m&&m.s)o.saves+=m.s})}catch(e){}try{(JSON.parse(localStorage.getItem('ls3d_speclib')||'[]')||[]).forEach(m=>{if(m&&m.size)o.maps+=m.size})}catch(e){}return o}
+async function devUse(){const o={use:0,quota:0,saves:0,maps:0};try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();o.use=e.usage||0;o.quota=e.quota||0}}catch(e){}try{if(navigator.storage&&navigator.storage.persisted)o.per=await navigator.storage.persisted()}catch(e){}
+ try{(slMeta()||[]).forEach((m,i)=>{if(m&&m.s&&!(typeof SLLOST!=='undefined'&&SLLOST[i]))o.saves+=m.s})}catch(e){}/* v282: a slot the browser deleted takes no space */try{(JSON.parse(localStorage.getItem('ls3d_speclib')||'[]')||[]).forEach(m=>{if(m&&m.size)o.maps+=m.size})}catch(e){}return o}
 /* name, picture and Drive storage of the signed-in account (Drive "about"; works with the app-folder permission). Kept only on this device. */
 async function fetchProf(force){if(fetching||!signed())return;const p=prof();if(!force&&p&&Date.now()-(p.t||0)<36e5)return;fetching=1;
  try{if(!(gdTok&&Date.now()<gdExp-60000))return;const r=await gdFetch(gdTok,'https://www.googleapis.com/drive/v3/about?fields=user(displayName,photoLink,emailAddress),storageQuota(limit,usage)');const j=await r.json();
@@ -13873,11 +13952,11 @@ async function fetchProf(force){if(fetching||!signed())return;const p=prof();if(
 function cardHTML(){const p=prof(),on=signed(),d=dev||{use:0,quota:0,saves:0,maps:0};let h='<div class="ac276">';
  if(on){const last=+localStorage.getItem('ls3d_gd_last')||0,co=cloudOn();
   h+='<div class="top"><div class="av">'+avHTML(p)+'</div><div class="who"><div class="nm">'+esc((p&&p.name)||'Signed in with Google')+'</div><div class="em">'+esc((p&&p.mail)||'Google Drive connected')+'</div></div></div>'+
-   '<div class="chips"><span class="chip ok">✓ Signed in</span><span class="chip '+(co?'ok':'warn')+'">☁ Drive backup '+(co?'on':'off')+'</span><span class="chip">'+(last?'Last backup '+new Date(last).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'No backup yet')+'</span>'+(p&&p.nb?'<span class="chip">'+p.nb+' backup'+(p.nb>1?'s':'')+' kept</span>':'')+'</div>'}
+   '<div class="chips"><span class="chip ok">✓ Signed in</span><span class="chip '+(co?'ok':'warn')+'">☁ Drive backup '+(co?'on':'off')+'</span><span class="chip'+(last?'':' warn')+'">'+(last?'Last backup '+new Date(last).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'⚠ Nothing in Drive yet')+'</span>'+(p&&p.nb?'<span class="chip">'+p.nb+' backup'+(p.nb>1?'s':'')+' kept</span>':'')+'</div>'}
  else h+='<div class="top"><div class="av">☁</div><div class="who"><div class="nm">Not signed in</div><div class="em">Your planets are only in this browser</div></div></div>';
  if(d.quota){const t=d.quota,game=Math.max(0,d.use-d.saves-d.maps),pc=v=>Math.max(0,Math.min(100,v/t*100)).toFixed(2)+'%';
   h+='<div class="bar"><div class="bl"><span>Game memory on this device</span><b>'+MB(d.use)+' of '+MB(t)+'</b></div><div class="tr"><i style="width:'+pc(game)+';background:#3b82f6"></i><i style="width:'+pc(d.saves)+';background:#a855f7"></i><i style="width:'+pc(d.maps)+';background:#22d3ee"></i></div>'+
-   '<div class="lg"><span style="--c:#3b82f6">Planets &amp; textures '+MB(game)+'</span><span style="--c:#a855f7">Save slots '+MB(d.saves)+'</span><span style="--c:#22d3ee">Collected maps '+MB(d.maps)+'</span></div></div>'}
+   '<div class="lg"><span style="--c:#3b82f6">Planets &amp; textures '+MB(game)+'</span><span style="--c:#a855f7">Save slots '+MB(d.saves)+'</span><span style="--c:#22d3ee">Collected maps '+MB(d.maps)+'</span></div>'+(d.per===false?'<div class="em" style="margin-top:6px;color:#ffb86b">⚠ Your browser may delete pictures and save slots on this device when the phone needs space'+(on?'. Saves you copy to Google Drive are safe.':'. Sign in with Google so every save is also kept in your Drive.')+'</div>':'')+'</div>'}
  if(on&&p&&p.lim){const pc=v=>Math.max(0,Math.min(100,v/p.lim*100)).toFixed(2)+'%';
   h+='<div class="bar"><div class="bl"><span>Google Drive</span><b>'+MB(p.use)+' of '+MB(p.lim)+'</b></div><div class="tr"><i style="width:'+pc(Math.max(0,p.use-p.bk))+';background:#64748b"></i><i style="width:'+pc(p.bk)+';background:#22c55e"></i></div><div class="lg"><span style="--c:#22c55e">Your game backups '+MB(p.bk)+'</span><span style="--c:#64748b">Other Drive files</span></div></div>'}
  h+='<div class="bt">'+(on?'<button type="button" data-ac="bk" class="pri">☁ Back up now</button><button type="button" data-ac="out">Sign out</button>':'<button type="button" data-ac="in" class="pri">Sign in with Google</button>')+'</div></div>';return h}
@@ -13888,7 +13967,8 @@ async function refresh(force){dev=await devUse();paintAll();if(signed())fetchPro
 async function signIn(){try{await gdToken(true);gd276On();hideGsp(1);say('☁ Signed in. Drive backup is on: every 💾 save is copied to your Google Drive.',6000);await refresh(1);afterSignIn()}catch(e){say('⚠ '+((e&&e.message)||e),6000)}}
 /* right after signing in: if this browser looks empty (for example after it cleared its storage) and Drive has a backup, offer to bring it back; otherwise make the first backup */
 async function afterSignIn(){try{const L=await gdFind(gdTok);let empty=true;try{const b=await dbop('get',S.body);if(b instanceof Blob)empty=false}catch(e){}try{if(keyset&&keyset.size)empty=false}catch(e){}try{if((slMeta()||[]).some(Boolean))empty=false}catch(e){}
- if(L.length&&empty){if(confirm('Welcome back! Your Google Drive has a backup of your planets from '+new Date(L[0].modifiedTime).toLocaleString()+'.\n\nThis browser looks empty. Restore your planets now?'))cloudRestore()}
+ /* v282: pictures or slots the browser deleted count as empty too (the planets and orbits survive in a different store, which used to hide this) */try{if(+localStorage.getItem('ls3d_lost')>0)empty=true;const k=await dbKeys();if(k&&slMeta().some((m,i)=>m&&k.indexOf('__slot'+(i+1))<0))empty=true}catch(e){}
+ if(L.length&&empty){ask282('Welcome back!','Your Google Drive has a backup of your planets from '+new Date(L[0].modifiedTime).toLocaleString()+'.\n\nSaved pictures or slots are missing in this browser. Restore them now?',[['☁ Restore',()=>cloudRestore(),1],['Not now']])}
  else if(!L.length&&!empty){window.__gxBg=1;cloudBackup(false).finally(()=>{window.__gxBg=0})}}catch(e){}}
 function onClick(e){const b=e.target.closest('[data-ac]');if(!b)return;e.stopPropagation();const k=b.dataset.ac;
  if(k==='in')signIn();else if(k==='out'){if(confirm('Sign out of Google? Your saves stay on this device.')){gdSignOut();refresh()}}else if(k==='bk')cloudBackup(false).then(()=>refresh(1))}
