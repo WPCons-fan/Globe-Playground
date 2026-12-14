@@ -83,6 +83,14 @@ Read this first in every session. It records how the owner wants work done, plus
   - Result (SwiftShader, 164×344, Ultra): land 580 → 484 ms per frame, ocean 590 → 413 ms. Look: same as the old build (differences equal old-vs-old run noise).
   - Tried and dropped: stopping the octave loop inside a shadow step once the remaining octaves can't flip lit/unlit. It was correct but slower (533 ms on land).
 
+## Phone memory: Earth from a big saved system (v284)
+- Owner's 327 MB system (Galaxy S23+): opening Earth crashed. Earth has an 8192 RGBA texture + 8192 bump + 8192 seabed + 3 cloud layers (the same picture) + night + many specular layers.
+- Measured (Playwright phone page, owner's save, all browser processes): Earth boot 3,046 → 2,718 MB peak, 2,968 → 2,529 settled; at the ground 3,439 → 2,993 peak. The Moon view (which works on the phone) peaks ~2,460.
+- `rel284(t)` (only `LOWMEM284` = coarse pointer): after the GPU upload (`onUpdate`) the 8192 canvas behind `bt.t[l]` and `bt.bt` is emptied; `t.image` becomes `{width,height,rel284:1}`. Nothing reads them again (`setMap` rebuilds from `bt.img`; context loss reloads the page). Never call `needsUpdate` on those textures.
+- Seabed is decoded at 4096 (`sbSet` shows ≤4096) and the bitmap is closed. `loadClouds`: layers whose file is byte-identical share one texture; `freeCloud` disposes only when no other layer uses it.
+- `setBT` reuses its first `getImageData` when the map is fully opaque (`op284`). Bump, seabed and cloud pixels hashed equal old vs new.
+- Test profile with the save imported: scratchpad `prof284_earth` (Earth) / `prof284_saved` (Moon); `t284e.js` (memory per process + census), `t284h.js` (pixel hashes).
+
 ## Other decisions
 - The Atmosphere row in the planet settings list uses the old ring SVG icon. The globe-picture logo stays only on the Atmosphere on/off switch inside that row (v272).
 - Super Enhancer v7 (merged): "Send to Lab" 3D room, seam agent (offset ramps + patch rebuild), pole cap rebuild, Tissot / equirectangular checks, normal maps, 2K–16K output, upload gate for non-flat maps, never-repeating generated text.
