@@ -104,3 +104,7 @@ Read this first in every session. It records how the owner wants work done, plus
 - Measured (owner's save, Earth, Ultra, test browser): the big textures cost little except the 5 cloud layers seen from space. The cloud shader reads ~13 texels per pixel (center, 8 neighbours for sharpen/gradient, 4 self-shadow steps).
 - When a screen pixel covers more than 2 cloud-map texels (`fpC`/`fpG` > 2, far out), the 4 diagonal neighbours are extrapolated (`dN+dE-dens0`) and self-shadow uses 2 steps (k=1,3, weights 1.49/.81) instead of 4. Closer in, nothing changes.
 - Result at 9000 km: 638 → 528 ms per frame (clouds removed: 380). At 2500 km: same as before. Look: same by eye (cloud drift between shots is bigger than the change).
+
+## Mobile / PC version switch (v287)
+- Settings → Graphics → "Version" (`#gpv287`, `S.mob`, `window.__setMob287`). PC (default) = everything as before. Mobile: screen pixel ratio capped at 1.2 (wraps `__pxCap`), Performance mode forced on (old `S.perf` kept in `S.mobPf` and restored when switching back; the perf checkbox is disabled while Mobile), cloud shader cheap path at every distance (`window.__GCLT` → uniform `clt`, same branches as v286), 3D cloud quality capped at Fast (`cvqE`), terrain shadow steps capped at 16 (`GU.shS`).
+- Measured (owner's save, Earth, Ultra, test browser, pixel ratio scaled like an S23+: PC 2.06 → Mobile 1.2): space 845 → 437 ms, 2500 km 715 → 314 ms, 2 km ground 373 → 197 ms (about 2x everywhere). No errors.
