@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head><script>/* v271: Google sign-in and Drive switch belong to this device: never written into save files, never wiped by loading one */function GP_PRIV(k){return/^ls3d_(gd_|gcid$|cloud$)/.test(k)}</script><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Globe Playground</title><meta name="application-name" content="Globe Playground"><meta name="apple-mobile-web-app-title" content="Globe Playground">
-<script>
+<style id="zoom292">/* v292: every element blocks pinch-zoom and double-tap zoom by default (any explicit touch-action rule still wins: :where has no specificity). Inside the Blogger iframe a pinch on a label, popup or button used to zoom the whole Blogger page */:where(*){touch-action:pan-x pan-y}</style><script>
 // Block BROWSER/page zoom only. The globe's own pinch zoom uses pointer events, which these handlers leave alone.
 (function(){
  const o={passive:false,capture:true},mv=document.querySelector('meta[name=viewport]'),base=mv?mv.content:'';
@@ -1219,14 +1219,16 @@ vec4 tfx(sampler2D t,vec2 dl){vec2 sz=vec2(textureSize(t,0)),b=uv0*sz,ib=floor(b
 float cpAt(float y){return max(cphi-sphi*y/(2.*R)-cphi*y*y/(8.*R*R),.12);}
 float nbkAt(float k){return k<.5?nbk.x:(k<1.5?nbk.y:(k<2.5?nbk.z:nbk.w));}
 /* v158: bump detail noise per latitude BAND (band k = 2^k fewer columns east-west) so relief stays ~isotropic on the ground toward the poles instead of being squeezed east-west by cos(lat) */
+/* v292: the fine octaves used (eg + an offset up to 1024 km)/lam, about a million at metre scale, where a 32-bit float keeps only ~1/16 of a noise cell: the ground turned into square blocks and steps up close. The offset is now split into whole cells of lam0/8 (exact) plus a small remainder, so the cell index stays exact and the position inside the cell keeps its precision. Same noise, same heights. */
+float vnS(vec2 ih,vec2 pl,float cnt){vec2 fl=floor(pl),f=fract(pl);f=f*f*(3.-2.*f);vec2 a=mod(ih+fl,cnt),b=mod(ih+fl+1.,cnt);return mix(mix(h21(a),h21(vec2(b.x,a.y)),f.x),mix(h21(vec2(a.x,b.y)),h21(b),f.x),f.y);}
 float hn(int o,float lam,vec2 eg,float sc,float nx){
  if(o<3){float e=exp2(float(o));return vn(vec2((og.x*e+eg.x/lam)*sc,og.y*e+eg.y/lam),cn0*e*sc);}
- return vn(vec2(eg.x*nkx*sc+nx,eg.y+nb.y)/lam,1024./lam);}
+ float Q=lam0*.125,e3=exp2(float(o-3));vec2 N=vec2(nx,nb.y),k=floor(N/Q);/* the same for every pixel this frame */return vnS(k*e3,vec2(eg.x*nkx*sc,eg.y)/lam+(N-k*Q)/lam,1024./lam);}
 /* v283: hF split in two: hPre = map look-ups (cheap), hNz = the detail noise octaves (expensive). Same maths, same result; the terrain shadow uses the cheap part first to skip noise that cannot matter. */
 void hPre(vec2 en,float lod,out float wm,out float m,out float a,out float rg,out float sdK,out float smK,out vec2 eg,out float bk,out float bw){
 
  float cp=cpAt(en.y);vec2 dl=vec2(en.x/(6.2831853*R*cp),en.y/(3.14159265*R)),uv=uv0+dl;
- float lodM=lod;/* v169: height-map/coast sampled at the mesh's own detail level like v1.3 (was 2 levels sharper, which stair-stepped the coast and could leave dark lines) */float hp=step(.5,humpK),lodH=mix(lodM,max(lodM,4.5),hp);vec3 s=textureLod(map,uv,lodM).rgb;float lw=(1.-clamp(lodM,0.,1.))*(1.-hp);wm=WM(s);float H=hasB>.5?textureLod(bm,uv,lodH).r:pow(dot(hp>.5?textureLod(map,uv,lodH).rgb:s,vec3(.3,.6,.1)),2.);\n if(hp>.5){float u=hasB>.5?clamp((H-.5)*2.,0.,1.):H;u=u*u*(3.-2.*u);H=hasB>.5?u*.5+.5:u;}
+ float lodM=lod;/* v169: height-map/coast sampled at the mesh's own detail level like v1.3 (was 2 levels sharper, which stair-stepped the coast and could leave dark lines) */float hp=step(.5,humpK),lodH=mix(lodM,max(lodM,4.5),hp);vec3 s=textureLod(map,uv,lodM).rgb;if(lodM<1.&&hp<.5)s=mix(s,tfx(map,dl).rgb,1.-clamp(lodM,0.,1.));/* v292: up close the map colour (and so the water mask and relief amount) comes from the exact camera-relative fetch: uv0+dl only resolves ~1 m on a big world, which cut the ground into 1 m blocks */float lw=(1.-clamp(lodM,0.,1.))*(1.-hp);wm=WM(s);float H=hasB>.5?textureLod(bm,uv,lodH).r:pow(dot(hp>.5?textureLod(map,uv,lodH).rgb:s,vec3(.3,.6,.1)),2.);\n if(hp>.5){float u=hasB>.5?clamp((H-.5)*2.,0.,1.):H;u=u*u*(3.-2.*u);H=hasB>.5?u*.5+.5:u;}
  if(lw>0.){if(hasB>.5)H=mix(H,tfx(bm,dl).r,lw);else H=mix(H,pow(dot(tfx(map,dl).rgb,vec3(.3,.6,.1)),2.),lw);}
  /* v215: sand seas and ice sheets are smooth: weaker, non-ridged detail there (soft dune humps, smooth ice) instead of rocky crests */float smn=min(s.r,min(s.g,s.b));sdK=smoothstep(.42,.58,dot(s,vec3(.3,.6,.1)))*smoothstep(.1,.22,s.r-s.b);smK=max(max(ICE(s),sdK),smoothstep(.32,.37,abs(uv.y-.5))*smoothstep(.36,.46,smn)*(1.-smoothstep(.07,.13,max(s.r,max(s.g,s.b))-smn)));
  m=hasB>.5?(1.-wm)*clamp((H-.5)*2.,0.,1.):(1.-wm)*H;a=bmS*(.012+.58*abs(m))*(1.-.4*smK);rg=clamp((abs(m)-.08)*1.6,0.,1.)*(1.-hp)*(1.-smK);eg=vec2(en.x/cp,en.y);
@@ -1255,11 +1257,22 @@ void main(){vec2 en=position.xz*lvS+snp;float lod=max(0.,log2(lvS*mapW/(6.283185
   if(gwOn>.5&&wq>.001){vec4 gw=gwave(en,wq,dm,-1.,gD2);h+=gw.x;hx+=gw.x+gw.y*d;hz+=gw.x+gw.z*d;gwJ=1.-gw.w;}vGW=vec3(gwJ,wq,dm);}
  float c=hd.x,s=hd.y,x=(en.x+gD2.x)*c-(en.y+gD2.y)*s,z=-(en.x+gD2.x)*s-(en.y+gD2.y)*c,y=h-mix(h0*h0k,h0L,h0w)-(x*x+z*z)/(2.*R),ge=-(hx-h)/d,gn=-(hz-h)/d;
  vN=vec3(ge*c-gn*s+x/R,1.,-ge*s-gn*c+z/R);vEN=en;vG=vec2(ge,gn);vW=vec3(x,y,z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);gl_Position.z+=gl_Position.w*lvI*1.2e-7;}`;
+const WCO=`/* v292: exact map colour up close (texels per pixel tpp < .5): uv0+dl only resolves ~1 m (x) / 0.5 m (y) on a 16000 km map, so the coast and relief stepped in 1 m squares */
+vec3 mapPx(vec2 uv,vec2 dl,float tpp){vec3 a=texture2D(map,uv).rgb;float k=1.-smoothstep(.25,.5,tpp);return k>0.?mix(a,tfx(map,dl).rgb,k):a;}
+/* v292: sharp shoreline. The map's coast is a soft blend one texel wide (Titan: ~11 km), so standing on it you were in half-land half-liquid mush. Close up (a pixel much smaller than a texel) the blend becomes a crisp, world-locked fractal shoreline: land is land, liquid is liquid. From far away it fades back to the map's own blend */
+float wcD=1e3,wcK=0.;/* v292: distance to the shoreline in km (+ = liquid side), and how sharp the shore is here */
+float wmCo(float wm,vec2 en,float fp){wcD=1e3;wcK=0.;if(isE<.5)return wm;float k=1.-smoothstep(.03,.25,fp*mapW/(6.2831853*R));if(k<=0.)return wm;
+ vec2 wq=en+owoffL,wp=en+owoff;float f1=1.-smoothstep(.3,.8,fp*4.),f2=1.-smoothstep(.3,.8,fp*15.625),f3=1.-smoothstep(.3,.8,fp*62.5),f4=1.-smoothstep(.3,.8,fp*250.);
+ float n=(vn(wq*.25+1.7,64.)-.5)*.5+(vn(wq+4.3,256.)-.5)*.32;if(f1>0.)n+=(vn(wq*4.+2.9,1024.)-.5)*.2*f1;if(f2>0.)n+=(vn(wp*15.625+5.1,64.)-.5)*.12*f2;if(f3>0.)n+=(vn(wp*62.5+8.3,256.)-.5)*.07*f3;if(f4>0.)n+=(vn(wp*250.+1.9,1024.)-.5)*.04*f4;
+ float x=wm-.5+n*.8,fx=fwidth(x),e=max(fx*.75,1e-4);wcD=x*fp/max(fx,1e-7);wcK=k;return mix(wm,smoothstep(-e,e,x),k);}/* the edge is one pixel wide (no shimmer), whatever the zoom */
+`;
 const GFS=COM+SEAG+`uniform sampler2D map;uniform vec2 hd,off,b4;uniform vec4 moffK,moffSK;uniform float bkm;uniform float fade,alt,bmp,shS,shG;varying vec3 vW,vN;varying vec2 vEN;varying vec2 vG;
-`+HF+`
+`+HF+WCO+`
 /* v204: land protection. Only texels that are CLEARLY land are found and blended smoothly (bilinear), and the colour-based water mask is scaled down by it: a 1-texel island stays land, but mixed shallow-water texels are left alone, so the coast is as smooth as before and no texel squares appear */
 int wrI(int x,int W){return x-W*int(floor(float(x)/float(W)));}
 float lndT(vec3 c){return 1.-smoothstep(.08,.3,WM(c));}
+/* v292: same land fraction, but from the exact camera-relative texel position (uv*size lost ~1 m on a big world) */
+float wmLandD(vec2 dl){vec2 sz=vec2(textureSize(map,0)),b=uv0*sz,ib=floor(b),p=(b-ib)+dl*sz-.5,i0=floor(p),f=p-i0;ivec2 n=textureSize(map,0),c=ivec2(ib+i0);int x0=int(mod(float(c.x),float(n.x))),x1=int(mod(float(c.x+1),float(n.x))),y0=clamp(c.y,0,n.y-1),y1=clamp(c.y+1,0,n.y-1);return mix(mix(lndT(texelFetch(map,ivec2(x0,y0),0).rgb),lndT(texelFetch(map,ivec2(x1,y0),0).rgb),f.x),mix(lndT(texelFetch(map,ivec2(x0,y1),0).rgb),lndT(texelFetch(map,ivec2(x1,y1),0).rgb),f.x),f.y);}
 float wmLand(vec2 uv){ivec2 ts=textureSize(map,0);vec2 p=uv*vec2(ts)-.5,i=floor(p),f=p-i;int x0=int(i.x),y0=int(i.y);int xa=wrI(x0,ts.x),xb=wrI(x0+1,ts.x),ya=clamp(y0,0,ts.y-1),yb=clamp(y0+1,0,ts.y-1);return mix(mix(lndT(texelFetch(map,ivec2(xa,ya),0).rgb),lndT(texelFetch(map,ivec2(xb,ya),0).rgb),f.x),mix(lndT(texelFetch(map,ivec2(xa,yb),0).rgb),lndT(texelFetch(map,ivec2(xb,yb),0).rgb),f.x),f.y);}
 vec3 volCol(vec3 c,vec2 en,inout vec3 em,float wm){
  for(int i=0;i<8;i++){float R0=volP[i].x;if(R0<=0.)continue;
@@ -1303,14 +1316,14 @@ ${LT_GL}void gTile(float kb,vec3 s,float wm,float dist,vec2 en,vec3 N,inout vec3
  Nm=N;float mw=(1.-wm)*(1.-smoothstep(.35,4.,dist))*mDet;vec2 fw=fwidth(Tm);float fp=max(fw.x,fw.y);a1=1.-smoothstep(.1,.4,fp*350.);a2=1.-smoothstep(.1,.4,fp*90.);a3=1.-smoothstep(.1,.4,fp*23.);
  if(mw>.01){vec2 e=vec2(.0015,0.);float h0=mhh(Tm,a1,a2,a3),gx=(mhh(Tm+e,a1,a2,a3)-h0)/.0015,gy=(mhh(Tm+e.yx,a1,a2,a3)-h0)/.0015;vec3 t1=normalize(cross(N,abs(N.y)<.99?vec3(0.,1.,0.):vec3(1.,0.,0.))),t2=cross(N,t1);Nm=normalize(N+(t1*gx+t2*gy)*.0016*mw);float n1=vn(Tm*350.,22400.),n2=vn(Tm*90.,5760.),n3=vn(Tm*23.,1472.);float grs=clamp((c.g-max(c.r,c.b))*30.,0.,1.)*mw,v=(n1-.5)*a1+(n2-.5)*a2*.8+(n3-.5)*a3*.6;c=mix(c,vec3(.045,.085,.02)*(.7+.6*n3),grs*.5);c*=1.+v*.7*mw;c=mix(c,vec3(.12,.18,.035)*(.8+.6*(n2-.5)),grs*smoothstep(.1,.45,v)*.45*a2);c*=1.-.28*mw*a1*(1.-smoothstep(.2,.6,n1));}
 }
-void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);float dist=length(vW-cameraPosition);q22Up=normalize(vW-cen);q22Dip=sqrt(2.*max(length(vW-cen)-R,0.)/R);vec2 en=vEN,uv=uv0+vec2(en.x/(6.2831853*R*cpAt(en.y)),en.y/(3.14159265*R));vec3 s=seaS(texture2D(map,uv).rgb,uv,dirOfUv(uv),en+owoff,max(fwidth(en.x),fwidth(en.y))),c=pow(s,vec3(2.2));
+void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);float dist=length(vW-cameraPosition);q22Up=normalize(vW-cen);q22Dip=sqrt(2.*max(length(vW-cen)-R,0.)/R);vec2 en=vEN,uv=uv0+vec2(en.x/(6.2831853*R*cpAt(en.y)),en.y/(3.14159265*R));vec3 s=seaS(mapPx(uv,vec2(en.x/(6.2831853*R*cpAt(en.y)),en.y/(3.14159265*R)),max(fwidth(en.x),fwidth(en.y))*mapW/(6.2831853*R*cphi)),uv,dirOfUv(uv),en+owoff,max(fwidth(en.x),fwidth(en.y))),c=pow(s,vec3(2.2));
  vec2 fw0=fwidth(en);float fp0=max(max(fw0.x,fw0.y),1e-5),hP=0.,cav=0.,ftr=terK.x*mix(1.-smoothstep(25.*terK.x+15.,100.*terK.x+20.,dist),1.-smoothstep(300.,700.,dist),step(.5,tStat));
  if(ftr>.01){float lodP=max(0.,log2(fp0*mapW/(6.2831853*R*cphi))),lmP=max(fp0*1.5,.0008),dP=max(fp0*.75,.0006);
   float q0=hF(en,lodP,lmP),q1=hF(en+vec2(dP,0.),lodP,lmP),q2=hF(en+vec2(0.,dP),lodP,lmP);
   vec2 dg=vec2(-(q1-q0)/dP,-(q2-q0)/dP)-vG;
   vec3 Nf=normalize(vN+vec3(dg.x*hd.x-dg.y*hd.y,0.,-dg.x*hd.y-dg.y*hd.x));
   N=normalize(mix(N,Nf,ftr));hP=q0;cav=clamp((hF(en,lodP+3.,lmP*8.)-q0)/(lmP*4.),-1.,1.)*(1.-.85*smoothstep(.42,.58,dot(s,vec3(.3,.6,.1)))*smoothstep(.1,.22,s.r-s.b));/* v215: dune hollows are lit sand, not dark crevices */}
- vec2 lc=vec2(en.x/(4.*cpAt(en.y)),en.y/4.);float wm=WM(s);{vec2 tsz=vec2(textureSize(map,0)),fwu=fwidth(uv)*tsz;float mg=max(fwu.x,fwu.y);if(isE>.5&&mg<2.&&wm>.001)wm*=1.-wmLand(uv)*(1.-smoothstep(.8,2.,mg));}float gk0,gw;gBand(en,gk0,gw);vec3 cIn=c,Nm=N;vec2 Tm;float a1,a2,a3;gTile(gk0,s,wm,dist,en,N,c,Nm,Tm,a1,a2,a3);if(gw>0.){vec3 cB=cIn,NmB=N;vec2 TmB;float b1,b2,b3;gTile(gk0+1.,s,wm,dist,en,N,cB,NmB,TmB,b1,b2,b3);c=mix(c,cB,gw);Nm=normalize(mix(Nm,NmB,gw));}if(ftr>.01){float slp=1.-clamp(N.y,0.,1.),lu=dot(c,vec3(.2126,.7152,.0722)),ld=(1.-wm)*ftr,snw=ICE(s);
+ vec2 lc=vec2(en.x/(4.*cpAt(en.y)),en.y/4.);float wm=WM(s);{vec2 tsz=vec2(textureSize(map,0)),fwu=fwidth(uv)*tsz;float mg=max(fwu.x,fwu.y);if(isE>.5&&mg<2.&&wm>.001)wm*=1.-wmLandD(vec2(en.x/(6.2831853*R*cpAt(en.y)),en.y/(3.14159265*R)))*(1.-smoothstep(.8,2.,mg));}{float w0=wm,fq=max(fw0.x,fw0.y);wm=wmCo(w0,en,fq);}float gk0,gw;gBand(en,gk0,gw);vec3 cIn=c,Nm=N;vec2 Tm;float a1,a2,a3;gTile(gk0,s,wm,dist,en,N,c,Nm,Tm,a1,a2,a3);if(gw>0.){vec3 cB=cIn,NmB=N;vec2 TmB;float b1,b2,b3;gTile(gk0+1.,s,wm,dist,en,N,cB,NmB,TmB,b1,b2,b3);c=mix(c,cB,gw);Nm=normalize(mix(Nm,NmB,gw));}if(ftr>.01){float slp=1.-clamp(N.y,0.,1.),lu=dot(c,vec3(.2126,.7152,.0722)),ld=(1.-wm)*ftr,snw=ICE(s);
   c=mix(c,mix(vec3(lu),c,.4)*vec3(1.08,.98,.88)*.85,smoothstep(.2,.5,slp)*ld*.75*(1.-snw));
   c=mix(c,vec3(.19,.17,.15)*(.8+.4*lu),smoothstep(.16,.42,slp)*snw*ld*.85);
   c*=(1.-.5*clamp(cav,0.,1.)*ld)*(1.+.2*clamp(-cav,0.,1.)*ld);}
@@ -1335,8 +1348,10 @@ uniform sampler2D rpT,rpS;uniform vec4 rpP;uniform mat3 rpSM;uniform vec4 rpMd;u
 /* v219 perf: sky probe = atmosphere + 3D/2D clouds + moon halo in the camera's local east/up/north frame (rows = sqrt(elevation)), refreshed a quarter at a time; stars come from the star map along the reflected ray */
 vec3 rpDec(vec3 D){return -.8*log(max(1.-pow(min(D,vec3(.995)),vec3(2.2)),1e-4));}
 vec3 rpSky(vec3 Rw,float ru,float lod){vec2 h=vec2(Rw.x*hd.x-Rw.z*hd.y,-Rw.x*hd.y-Rw.z*hd.x);vec4 p=textureLod(rpT,vec2(atan(h.x,h.y+1e-6)*.15915494+.5,sqrt(clamp(ru,0.,1.))),lod);vec3 D=p.rgb;if(rpP.y>.004&&p.a>.01){vec3 q=rpSM*Rw;D+=textureLod(rpS,vec2(fract(atan(q.z,q.x+1e-7)*.15915494),asin(clamp(q.y,-1.,1.))*.31830989+.5),min(lod*.35,1.)).rgb*rpP.y*p.a*7.;}return rpDec(D);}
-`+HF+GWC+`
+`+HF+WCO+GWC+`
 vec2 lgr(vec2 p,float c){float a=vn(p,c);return vec2(vn(p+vec2(.5,0.),c)-a,vn(p+vec2(0.,.5),c)-a)*2.;}
+/* v292: value noise with quintic blend and its exact slope (x: value, yz: d/dp). Half-cell differences of the plain noise showed every cell edge as a square in the lighting */
+vec3 vnD(vec2 p,float cnt){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.),du=30.*f*f*(f*(f-2.)+1.),a0=mod(i,cnt),a1=mod(i+1.,cnt);float a=h21(a0),b=h21(vec2(a1.x,a0.y)),c=h21(vec2(a0.x,a1.y)),d=h21(a1),k=a-b-c+d;return vec3(a+(b-a)*u.x+(c-a)*u.y+k*u.x*u.y,du*(vec2(b-a,c-a)+k*u.yx));}
 /* cheap terrain shadows: 8 coarse steps toward the sun (the full shader uses up to 48) */
 float lsh(vec2 enF,float yF){vec2 sd=vec2(sun.x*hd.x-sun.z*hd.y,-sun.x*hd.y-sun.z*hd.x);float hz=length(sd);if(hz<1e-4)return 1.;if(sun.y<-.06)return 0.;sd/=hz;float te=max(sun.y,.0004)/hz,tau=.05,s=1.,hMx=min(.0018*R,bmS*1.7)+.5,mxD=clamp(max(hMx-yF,0.)/te,30.,300.),g2=pow(mxD/.05,1./7.);
  for(int i=0;i<8;i++){vec2 e=enF+sd*tau;float lod=max(0.,log2(tau*.5*mapW/(6.2831853*R*cphi)))+1.,yR=yF+tau*te,k=.008*tau+.0006;if(yR>hMx)break;float hw,hm,ha,hr,hs,hk,hb,hv;vec2 hg;hPre(e,lod,hw,hm,ha,hr,hs,hk,hg,hb,hv);float hc=(ivOn.x>.5?impH(e):0.)+(ivOn.y>.5?volH(e):0.),cv=dot(e,e)/(2.*R);if(yR-(hc+hUp(e,hw,hm,ha,hs)-cv)>=k){tau*=g2;continue;}float yT=hc+clamp((1.-hw)*max(hm*bmS+hNz(max(.4,tau*.06),hw,ha,hr,hs,hk,hg,hb,hv),0.),-.0018*R,.0018*R)-cv;s=min(s,smoothstep(-k,k,yR-yT));if(s<=0.)break;/* v283: already fully in shadow, more steps cannot change it */tau*=g2;}return s;}
@@ -1369,7 +1384,7 @@ void main(){
  float dip=sqrt(2.*max(length(vW-cen)-R,0.)/R),hzS=smoothstep(-dip-.012,-dip+.006,dot(up,sun));
  vec2 uv=uv0+vec2(en.x/(6.2831853*R*cpAt(en.y)),en.y/(3.14159265*R));
  vec2 wp=en+owoff;vec2 fw=fwidth(wp);float fp=max(max(fw.x,fw.y),1e-6);
- vec3 s=seaS(texture2D(map,uv).rgb,uv,dirOfUv(uv),wp,max(fwidth(en.x),fwidth(en.y))),c=pow(s,vec3(2.2));float wm=WM(s);
+ vec3 s=seaS(mapPx(uv,vec2(en.x/(6.2831853*R*cpAt(en.y)),en.y/(3.14159265*R)),fp*mapW/(6.2831853*R*cphi)),uv,dirOfUv(uv),wp,max(fwidth(en.x),fwidth(en.y))),c=pow(s,vec3(2.2));float wm=WM(s);{float w0=wm;wm=wmCo(w0,en,fp);}
  /* crisp relief close by: per-pixel normal from the same height function the mesh uses (fades out far away) */
  float ftr=1.-smoothstep(60.,160.,dist),cav=0.;
  if(ftr>.01&&wm<.99){vec2 fw0=fwidth(en);float fp0=max(max(fw0.x,fw0.y),1e-5);float lodP=max(0.,log2(fp0*mapW/(6.2831853*R*cphi))),lmP=max(fp0*1.5,.0008),dP=max(fp0*.75,.0006);
@@ -1386,7 +1401,12 @@ void main(){
  float k1=1.-smoothstep(.15,.5,fp*62.5),k2=1.-smoothstep(.15,.5,fp*250.);
  float g1=k1>.01?vn(wp*62.5,256.):.5,g2=k2>.01?vn(wp*250.,1024.):.5;
  float grs=clamp((c.g-max(c.r,c.b))*25.,0.,1.),slp=1.-clamp(N.y,0.,1.);
- vec3 lc=c*(.8+.4*m1)*(.9+.2*m2);
+ /* v292 perf: close-up ground (under ~40 m): metre-scale grain and pebbles with their own little bumps, so standing on the ground is not a flat sheet */
+ float k3=(1.-smoothstep(.15,.5,fp*1000.))*(1.-wm),k4=(1.-smoothstep(.15,.5,fp*4000.))*(1.-wm),gP=1.;
+ if(k3>.01){/* each layer = straight + 45-degree turned copy (integer turn, so it still repeats with the 4.096 km offset): no square grid */vec2 wr=vec2(wp.x+wp.y,wp.x-wp.y);vec3 d3=vnD(wp*1000.+11.3,4096.),r3=vnD(wr*750.+3.7,3072.),d4=k4>.01?vnD(wp*4000.+5.7,16384.):vec3(.5,0.,0.),r4=k4>.01?vnD(wr*3000.+9.1,12288.):vec3(.5,0.,0.);
+  vec2 pg=(d3.yz*1000.+vec2(r3.y+r3.z,r3.y-r3.z)*750.)*.00022*k3+(d4.yz*4000.+vec2(r4.y+r4.z,r4.y-r4.z)*3000.)*.00004*k4;float g3=(d3.x+r3.x)*.5,g4=(d4.x+r4.x)*.5;
+  N=normalize(N-vec3(pg.x*hd.x-pg.y*hd.y,0.,-pg.x*hd.y-pg.y*hd.x)*.35);gP=1.+(g3-.5)*.5*k3+(g4-.5)*.45*k4;}
+ vec3 lc=c*(.8+.4*m1)*(.9+.2*m2)*gP;
  float lu=dot(lc,vec3(.2126,.7152,.0722));lc=max(mix(vec3(lu),lc,1.2),0.)*mix(1.,.9,smoothstep(.25,.6,lu));lc=min(lc,vec3(.62));   /* livelier colour like the video; snow kept below white so ridges still read */
  lc=mix(lc,lc*vec3(.85,1.12,.7),grs*.35);
  lc*=1.+((g1-.5)*.45*k1+(g2-.5)*.4*k2)*(.45+.55*grs);
@@ -1397,6 +1417,8 @@ void main(){
  csDh=max(length(vW-cen)-R,0.)/R;vec2 pfO=pfSh(vW,N,sun);
  float pfL=shd*pfCs(dirOfUv(uv))*mix(1.,(q21P.x>.5?q21Vis(vW,sun):1.)*min(pfO.x,pfMap(vW,N,max(ndl,0.))),q21P.z),pfK=pfO.y;
  vec3 col=lc*(sunC*max(ndl*.96+.04,0.)*pfL+skyC*(.3+.4*N.y)*.5*(.75+.25*pfL)*pfK+nsb*nsbTk());
+ /* v292 perf: wet strip of beach just above the liquid line (darker, with a sheen of sky) */
+ float wetB=wcK*(1.-smoothstep(.002,.012,-wcD))*step(wcD,0.)*(1.-wm);if(wetB>.003){col*=1.-.42*wetB;vec3 Hb=normalize(sun+V);col+=sunC*pow(max(dot(N,Hb),0.),90.)*.35*wetB*pfL;}
  /* v218 perf: live water physics + impact rings + km water sim, with foam (1 RS fetch; WS only inside its window; owimp skips empty slots) */
  vec2 xg=vec2(0.);float lfm=0.,wsDryL=0.;vec2 rsq=(en-rsC)/rsH,rsu=rsq*.5+.5,rdx=dFdx(rsu),rdy=dFdy(rsu);
  if(wm>.01){bool inWs=false;
@@ -1433,7 +1455,7 @@ void main(){
   vec3 wc=mix(deep,c*vec3(.45,.7,.8)*(.06+.94*day),(1.-smoothstep(.55,1.,wm))*.6);
   {/* v219: Beer-Lambert water: sunlight through 2x the depth to the seabed and back (red dies first), so coasts go turquoise and basins navy; animated caustics on a shallow seabed */float dmL=max(vGW.z,.25),shw=1.-smoothstep(2.,30.,dmL);if(shw>.003){vec3 Kd=vec3(.45,.075,.05)*mix(1.7,.55,owprm.w),Tb=exp(-2.*Kd*dmL);
    float kc=(1.-smoothstep(.0006,.003,fp))*exp(-dmL/7.),ca=0.;if(kc>.01){vec2 cq=wp*500.;float n1=vn(cq+vec2(t*.35,t*.21),2048.),n2=vn(cq*1.5+vec2(3.1,7.7)-vec2(t*.27,-t*.31),3072.);ca=pow(1.-clamp(abs(n1-n2)*3.,0.,1.),5.)*kc;}
-   vec3 sb=mix(vec3(.6,.55,.42),c,.35)*(sunC*max(dot(N,sun),0.)*pfL*(1.+2.5*ca)+skyC*.35);wc=mix(wc,sb*Tb+deep*(1.-Tb),shw);}
+   vec3 sb=mix(vec3(.6,.55,.42),c,.35)*(sunC*max(dot(N,sun),0.)*pfL*(1.+1.3*ca)/* v292: softer caustic net (was 2.5, a bright white web over every shallow) */+skyC*.35);wc=mix(wc,sb*Tb+deep*(1.-Tb),shw);}
    /* v219: the map itself paints shallow banks and lagoons light cyan: show that colour, sunlit, with caustics */
    float tq=smoothstep(.1,.32,c.g)*smoothstep(-.02,.08,c.g-c.r)*smoothstep(.3,.95,vGW.y);if(tq>.003){float kc2=(1.-smoothstep(.0006,.003,fp)),ca2=0.;if(kc2>.01){vec2 cq=wp*500.;float n1=vn(cq+vec2(t*.35,t*.21),2048.),n2=vn(cq*1.5+vec2(3.1,7.7)-vec2(t*.27,-t*.31),3072.);ca2=pow(1.-clamp(abs(n1-n2)*3.,0.,1.),5.)*kc2;}
     wc=mix(wc,c*vec3(.75,1.,1.05)*(sunC*max(dot(N,sun),0.)*pfL*(.85+1.6*ca2)+skyC*.45),tq*.8);}}
@@ -1442,6 +1464,7 @@ void main(){
   {/* v219: turquoise light through thin, sunlit crests seen against the sun */float crest=clamp((1.-vGW.x)*1.4,0.,1.),trn=pow(max(dot(V,-normalize(sun+Nw*.35)),0.),3.5);wcol+=vec3(.025,.30,.27)*trn*(.25+crest)*day*pfL*.9*vGW.y;}
   if(rpMd.w>.001){float hmo=max(dot(Nw,normalize(rpMd.xyz+V)),0.);wcol+=rpMc*(pow(hmo,1400.*gx)*10.*gx*gx*gx+pow(hmo,180.*gx)*.12*gx);}/* moon glint */
   wcol=mix(wcol,vec3(.92,.96,1.)*(mix(sunC,vec3(dot(sunC,vec3(.3333))),.6)*max(dot(Nw,sun)*.8+.2,0.)*pfL+skyC*.8*pfK),clamp(lfm,0.,1.)*.9);
+  {/* v292: swash foam along the shoreline: a thin, broken, slowly breathing line just on the liquid side */float sw=wcK*(1.-smoothstep(.0004,.0035+.0015*sin(t*.7+wp.x*3.),wcD))*step(0.,wcD);if(sw>.003&&fp<.01){float fn=vn(wp*625.+vec2(t*.08,0.),2560.)*.6+vn(wp*2500.-vec2(0.,t*.11),10240.)*.4;wcol=mix(wcol,vec3(.9,.93,.95)*(sunC*max(dot(N,sun),0.)*pfL+skyC*.7),clamp(sw*smoothstep(.35,.7,fn+.25*sw),0.,1.)*.85*(1.-smoothstep(.002,.01,fp)));}}
   col=mix(col,wcol,clamp(wm*1.2,0.,1.));
  }
  col+=ovl(uv,mix(-.2,dot(N,sun),hzS))+emI;   /* your painted / specular layers, same as the full shader */
@@ -6039,7 +6062,7 @@ function glInit(){
   U2.uCv.value=U2.uDp.value=G.dm;
   U2.uBl={value:[new T.Vector4(),new T.Vector4(),new T.Vector4(),new T.Vector4()]};G.mat=new T.ShaderMaterial({vertexShader:GV,fragmentShader:fs,uniforms:U2,depthTest:false,depthWrite:false,blending:T.NoBlending});
   G.cs=new T.Scene();G.cq=new T.Mesh(new T.PlaneGeometry(2,2),G.mat);G.cq.frustumCulled=false;G.cs.add(G.cq);
-  G.cm=new T.ShaderMaterial({vertexShader:GV,fragmentShader:'varying vec2 vUv;uniform sampler2D tx,tr;uniform float ron;uniform vec2 trs,cts;uniform vec4 to;void main(){vec4 c=(texture2D(tx,vUv+cts*vec2(.5,.5))+texture2D(tx,vUv+cts*vec2(-.5,.5))+texture2D(tx,vUv+cts*vec2(.5,-.5))+texture2D(tx,vUv+cts*vec2(-.5,-.5)))*.25;vec3 q=vec3(0.);vec2 fu=to.xy+vUv*to.zw;if(ron>.5){q=(texture2D(tr,fu+trs*vec2(.5,.5)).rgb+texture2D(tr,fu+trs*vec2(-.5,.5)).rgb+texture2D(tr,fu+trs*vec2(.5,-.5)).rgb+texture2D(tr,fu+trs*vec2(-.5,-.5)).rgb)*.25;}gl_FragColor=vec4(c.rgb+q,c.a);}',uniforms:{tx:{value:null},tr:{value:null},ron:{value:0},trs:{value:new T.Vector2(.01,.01)},cts:{value:new T.Vector2(0,0)},to:{value:new T.Vector4(0,0,1,1)}},depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor});
+  G.cm=new T.ShaderMaterial({vertexShader:GV,fragmentShader:'varying vec2 vUv;uniform sampler2D tx,tr;uniform float ron,shp;uniform vec2 trs,cts;uniform vec4 to;void main(){vec4 c;if(shp>0.){/* v292: the full-size resolved clouds: no second blur, plus a light sharpen held inside the neighbours range (no halos) */vec4 c0=texture2D(tx,vUv),a=texture2D(tx,vUv+vec2(cts.x,0.)),b=texture2D(tx,vUv-vec2(cts.x,0.)),d=texture2D(tx,vUv+vec2(0.,cts.y)),e=texture2D(tx,vUv-vec2(0.,cts.y)),mn=min(min(min(a,b),min(d,e)),c0),mx=max(max(max(a,b),max(d,e)),c0);c=clamp(c0+(c0-(a+b+d+e)*.25)*shp,mn,mx);}else c=(texture2D(tx,vUv+cts*vec2(.5,.5))+texture2D(tx,vUv+cts*vec2(-.5,.5))+texture2D(tx,vUv+cts*vec2(.5,-.5))+texture2D(tx,vUv+cts*vec2(-.5,-.5)))*.25;vec3 q=vec3(0.);vec2 fu=to.xy+vUv*to.zw;if(ron>.5){q=(texture2D(tr,fu+trs*vec2(.5,.5)).rgb+texture2D(tr,fu+trs*vec2(-.5,.5)).rgb+texture2D(tr,fu+trs*vec2(.5,-.5)).rgb+texture2D(tr,fu+trs*vec2(-.5,-.5)).rgb)*.25;}gl_FragColor=vec4(c.rgb+q,c.a);}',uniforms:{tx:{value:null},tr:{value:null},ron:{value:0},shp:{value:0},trs:{value:new T.Vector2(.01,.01)},cts:{value:new T.Vector2(0,0)},to:{value:new T.Vector4(0,0,1,1)}},depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor});
   G.rr=null;
   G.rm=new T.ShaderMaterial({vertexShader:GV,fragmentShader:`varying vec2 vUv;uniform sampler2D tx;uniform highp sampler2D tdp;uniform vec2 sunS;uniform vec3 sunC;uniform float rayI,useD;
 void main(){
@@ -6126,7 +6149,7 @@ function glDraw(o,tile){
   const q=G.rm.uniforms;q.tx.value=srcT;q.tdp.value=dOn&&dT?dT:G.dm;q.useD.value=dOn&&dT?1:0;q.sunS.value.set(o.rsx,o.rsy);q.sunC.value.set(o.rcr,o.rcg,o.rcb);q.rayI.value=o.ri;
   r.setRenderTarget(G.rr);r.render(G.rs,PC);r.setRenderTarget(null);ron=1;
  }
- const cu=G.cm.uniforms;cu.tx.value=srcT;cu.cts.value.set(tile?0:1/crt.width,tile?0:1/crt.height);cu.ron.value=ron;if(ron)cu.trs.value.set(1.2/G.rr.width,1.2/G.rr.height);cu.tr.value=ron?G.rr.texture:G.dm;
+ const cu=G.cm.uniforms;cu.tx.value=srcT;const fullT=!tile&&srcT!==crt.texture&&G.th;/* v292: the 2x2 tent here cancels the jitter of the small render; once the resolve pass has made a full-size picture it only blurred it again */cu.shp.value=fullT?.8:0;if(fullT)cu.cts.value.set(1/G.th[0].width,1/G.th[0].height);else cu.cts.value.set(tile?0:1/crt.width,tile?0:1/crt.height);cu.ron.value=ron;if(ron)cu.trs.value.set(1.2/G.rr.width,1.2/G.rr.height);cu.tr.value=ron?G.rr.texture:G.dm;
  if(tile)cu.to.value.copy(tile.to);else cu.to.value.set(0,0,1,1);
  const ac=r.autoClear;r.autoClear=false;
  if(tile){r.setRenderTarget(tile.target);r.render(G.ps,PC);r.setRenderTarget(null)}else r.render(G.ps,PC);
@@ -6464,7 +6487,8 @@ function calc(L,c,vkm,angDeg,rtd){const Lm=L*1000,m=c.rho*4/3*Math.PI*Math.pow(L
  Dc=3.2*9.81/g,Df=Dk<Dc?1.25*Dk:1.17*Math.pow(Dk,1.13)*Math.pow(Dc,-.13),dep=Dk<Dc?Df/5:1.04*Math.pow(Df,.301);
  return{m,E,Mt,Df,dep,Rc:Df/2}}
 const fmtMt=x=>x<.001?(x*1000).toFixed(x<.0001?2:1)+' kt':x<1000?(x<10?x.toFixed(1):Math.round(x))+' Mt':x<1e6?(x/1e3).toFixed(x<1e4?1:0)+' Gt':x<1e9?(x/1e6).toFixed(x<1e7?1:0)+' Tt':x<1e12?(x/1e9).toFixed(x<1e10?1:0)+' Pt':(x/1e12).toFixed(1)+' Et',
- fmtKm=x=>x<1?Math.round(x*1000)+' m':x<100?x.toFixed(1)+' km':Math.round(x)+' km';
+ fmtKm=x=>x<1?Math.round(x*1000)+' m':x<100?x.toFixed(1)+' km':Math.round(x)+' km',
+ fmtCr=x=>{let Rw=0;try{Rw=rad()}catch(e){}return Rw>0&&x>Math.PI*Rw?'planet-wide (bigger than half the world, '+fmtKm(Math.PI*Rw)+' pole to pole)':fmtKm(x)};/* v292: a giant model's crater can be wider than the world itself: say so instead of a number bigger than the planet */
 // ---------- audio ----------
 function audio(){if(!S.asn)return null;if(!A.snd){try{const c=new(window.AudioContext||window.webkitAudioContext)();A.snd={c}}catch(e){return null}}try{if(!A.snd.out){const c=A.snd.c,hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=26;hp.Q.value=.6;const cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.knee.value=14;cp.ratio.value=10;cp.attack.value=.002;cp.release.value=.22;const mg=c.createGain();mg.gain.value=.82;hp.connect(cp);cp.connect(mg);const ws=c.createWaveShaper(),wc=new Float32Array(2048);for(let i=0;i<2048;i++){const x=i/1023.5-1;wc[i]=Math.tanh(x*1.4)/Math.tanh(1.4)}ws.curve=wc;try{ws.oversample='2x'}catch(e){}mg.connect(ws);ws.connect(c.destination);A.snd.out=hp}}catch(e){}try{if(A.snd.c.state==='suspended')A.snd.c.resume()}catch(e){}return A.snd}
 function boom0(Mt,dist){Mt=Math.max(0,+Mt||0);dist=isFinite(+dist)?+dist:80;const s=audio();if(!s)return;const c=s.c,t0=c.currentTime,dur=2+Math.min(7,Math.pow(Mt+.01,.2)*3),vol0=clamp(.25+Math.log10(Mt+1)*.18,.2,1)*clamp(1.2/(1+dist/80),.25,1);const gk=sndGate(c,dur);if(!gk)return;const vol=vol0*gk,nb=NZ(c,.06,3.2);
@@ -6503,6 +6527,30 @@ vec3 c=vC.rgb*(.55+.6*lit)*(.82+.25*n)*(.74+.26*smoothstep(0.,.75,d))+vec3(1.,.9
  const f=n=>new Float64Array(n);return{N,add,head:0,pos,size,col,a1,a2,a3,mesh,px:f(N),py:f(N),pz:f(N),vx:f(N),vy:f(N),vz:f(N),age:f(N).fill(1e9),life:f(N).fill(1),s0:f(N),s1:f(N),kind:new Uint8Array(N),drag:f(N),buoy:f(N),gr:new Uint8Array(N)}}
 const PA=mkPS(true,9000),PN=mkPS(false,12000);
 const ADDK={0:1,3:1,4:1,8:1};
+/* v292: SHARP FIREBALL CORE. The glowing trail of a meteor or a re-entering model used to be only soft round sprites, so it looked blurry. Real fireballs show a crisp, white-hot core line along the path with the glow and smoke around it. This draws that core as a thin camera-facing ribbon through the real recent positions (planet frame, so it stays on the path when the camera moves), hard-edged and anti-aliased, white at the head, cooling to orange and red behind. Never thinner than ~1.5 screen pixels (it then dims instead, so a far trail keeps its brightness, not its width). */
+const STK=new Map(),STK_LIFE=.9,STK_MAXP=72,STK_V=4096;let stkClk=0;
+const STKM=(()=>{const g=new T.BufferGeometry(),pa=new T.BufferAttribute(new Float32Array(STK_V*3),3),ca=new T.BufferAttribute(new Float32Array(STK_V*4),4),sa=new T.BufferAttribute(new Float32Array(STK_V),1),ia=new T.BufferAttribute(new Uint16Array(STK_V*3),1);[pa,ca,sa,ia].forEach(a=>a.setUsage(T.DynamicDrawUsage));g.setAttribute('position',pa);g.setAttribute('col',ca);g.setAttribute('sd',sa);g.setIndex(ia);g.setDrawRange(0,0);
+ const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,extensions:{derivatives:true},vertexShader:'attribute vec4 col;attribute float sd;varying vec4 vC;varying float vS;void main(){vC=col;vS=sd;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec4 vC;varying float vS;void main(){float a=abs(vS),e=max(fwidth(vS)*1.2,.02),edge=1.-smoothstep(1.-e,1.,a),core=exp(-a*a*9.);gl_FragColor=vec4(vC.rgb*vC.a*edge*(.55+.9*core),1.);}'}));
+ m.frustumCulled=false;m.renderOrder=11;m.layers.set(1);sc.add(m);return{g,pa,ca,sa,ia,m}})();
+function strk(key,p,w,heat){if(!(w>0)||!(heat>.01))return;OVL.t=performance.now();let e=STK.get(key);if(!e){e={p:[]};STK.set(key,e)}const L=e.p,l=L[L.length-1];
+ if(l){const d=Math.hypot(p.x-l.x,p.y-l.y,p.z-l.z);if(d<w*.25&&stkClk-l.t<.05){l.x=p.x;l.y=p.y;l.z=p.z;l.w=w;l.h=Math.min(1,heat);return}}
+ L.push({x:p.x,y:p.y,z:p.z,w,h:Math.min(1,heat),t:stkClk});if(L.length>STK_MAXP)L.shift()}
+const _sk0=new V(),_sk1=new V(),_skT=new V(),_skD=new V(),_skS=new V();
+function strkStep(dt){stkClk+=dt;const G=STKM,pos=G.pa.array,col=G.ca.array,sd=G.sa.array,ix=G.ia.array;let nv=0,ni=0;
+ const pxK=2*Math.tan((cam.fov||60)*Math.PI/360)/Math.max(200,innerHeight||800);
+ for(const [k,e] of STK){const L=e.p;while(L.length&&stkClk-L[0].t>STK_LIFE)L.shift();if(L.length<2){if(!L.length)STK.delete(k);continue}
+  const n=L.length;if(nv+n*2>STK_V)break;const v0=nv;
+  for(let i=0;i<n;i++){const q=L[i],qa=L[Math.max(0,i-1)],qb=L[Math.min(n-1,i+1)];
+   _sk0.set(q.x,q.y,q.z).applyQuaternion(P.quaternion).add(P.position);
+   _skT.set(qb.x-qa.x,qb.y-qa.y,qb.z-qa.z).applyQuaternion(P.quaternion);_skD.copy(_sk0).sub(cam.position);const dist=_skD.length();
+   _skS.crossVectors(_skT,_skD);const sl=_skS.length();if(sl<1e-12)_skS.set(0,0,0);else _skS.multiplyScalar(1/sl);
+   const age=(stkClk-q.t)/STK_LIFE,f=(i+1)/n,taper=(1-age)*(.35+.65*f),wMin=1.5*dist*pxK,w0=q.w*taper,ww=Math.max(w0,wMin),dim=w0/ww;
+   const hh=q.h*(1-age),hot=Math.min(1,hh*1.3*(.4+.6*f)),cr=1,cg=.32+.6*hot,cb=.08+.8*hot*hot,a=Math.pow(1-age,1.4)*Math.min(1,.25+q.h)*(.25+.75*dim)*f;
+   for(let s2=0;s2<2;s2++){const j=nv+s2,sg=s2?1:-1;pos[j*3]=_sk0.x+_skS.x*ww*sg;pos[j*3+1]=_sk0.y+_skS.y*ww*sg;pos[j*3+2]=_sk0.z+_skS.z*ww*sg;col[j*4]=cr*1.6;col[j*4+1]=cg*1.6;col[j*4+2]=cb*1.6;col[j*4+3]=a;sd[j]=sg}
+   nv+=2}
+  for(let i=0;i<n-1;i++){const a=v0+i*2;ix[ni++]=a;ix[ni++]=a+1;ix[ni++]=a+2;ix[ni++]=a+1;ix[ni++]=a+3;ix[ni++]=a+2}}
+ G.g.setDrawRange(0,ni);G.m.visible=ni>0;if(ni){G.pa.needsUpdate=G.ca.needsUpdate=G.sa.needsUpdate=G.ia.needsUpdate=true}}
 function em(kind,p,v,life,s0,s1,drag,buoy,gr){OVL.t=performance.now();const q=ADDK[kind]?PA:PN,i=q.head;q.head=(q.head+1)%q.N;q.px[i]=p.x;q.py[i]=p.y;q.pz[i]=p.z;q.vx[i]=v.x;q.vy[i]=v.y;q.vz[i]=v.z;q.age[i]=0;q.life[i]=life;q.s0[i]=s0;q.s1[i]=s1;q.kind[i]=kind;q.drag[i]=drag||0;q.buoy[i]=buoy||0;q.gr[i]=gr?1:0}
 
 // ================= BLAST SYSTEM: game-time effects, pulse-train shock fronts, blast wind, convective plume =================
@@ -6785,7 +6833,7 @@ function explode(rk,kind){
  if(ph.Df>60&&type!==3)A.dust=Math.max(A.dust,clamp(ph.Df/700,.08,1));
  if(type===2&&imp.fb<.35)thud(ph.Mt,camD,true,hasAtm());else boom(ph.Mt,camD);
  const nm=type===3?'Airburst':type===2?(imp.fb<.35?'Splashdown':'Ocean impact'):'Impact',mrk=type===3?'💥':type===2?'🌊':'🔥';
- A.last=`${mrk} ${nm}: ${fmtMt(ph.Mt)} TNT  ·  ${type===3?'blast radius '+fmtKm(imp.Rc):type===2?'splash cavity '+fmtKm(ph.Df):'crater '+fmtKm(ph.Df)+' wide, '+fmtKm(ph.dep)+' deep'}  ·  ${(vimp/1000).toFixed(1)} km/s`;
+ A.last=`${mrk} ${nm}: ${fmtMt(ph.Mt)} TNT  ·  ${type===3?'blast radius '+fmtKm(imp.Rc):type===2?'splash cavity '+fmtCr(ph.Df):'crater '+fmtCr(ph.Df)+' wide, '+fmtKm(ph.dep)+' deep'}  ·  ${(vimp/1000).toFixed(1)} km/s`;
  if(imp._fn)A.last+=imp._fn;try{A.last+=MEGA.hit(imp,C,ph,type)||''}catch(e){console.warn('mega',e)}try{toast(A.last)}catch(e){}A.phase=2}
 const Rc0=i=>i.Rc;
 // ---------- MEGA impacts (Chicxulub class and bigger): delayed earthquake + rumble + phone vibration + a slow toxic dust front ----------
@@ -7036,7 +7084,7 @@ function tossImpact(m,vin,L,la,lo){
  if(ph.Mt>.01)A.flash=Math.max(A.flash,clamp(Math.log10(1+ph.Mt*100)*.15,0,.5)*clamp(1.5/(1+camD/(sc*6+4)),.15,1));
  if(ph.Df>60&&!water)A.dust=Math.max(A.dust,clamp(ph.Df/700,.08,1));
  thud(ph.Mt,camD,water,air);const en=ph.Mt<1e-6?Math.round(ph.Mt*1e9)+' kg':fmtMt(ph.Mt);
- A.last=water?`🌊 ${m.name} splashdown: ${en} TNT · cavity ${fmtKm(ph.Df)}${fl?' · flood wave to '+fmtKm(fl):''}`:`💥 ${m.name} impact: ${en} TNT · crater ${fmtKm(ph.Df)}${air?'':' · vacuum: silent'}`;A.last+=fn+(tn||(water&&S.mtf!==false&&U.isE.value&&Rl<8?' · too small to build land':''));A.phase=2;try{A.last+=MEGA.hit(imp,C,ph,type)||''}catch(e){console.warn('mega',e)}try{toast(A.last,3500)}catch(e){}
+ A.last=water?`🌊 ${m.name} splashdown: ${en} TNT · cavity ${fmtCr(ph.Df)}${fl?' · flood wave to '+fmtKm(fl):''}`:`💥 ${m.name} impact: ${en} TNT · crater ${fmtCr(ph.Df)}${air?'':' · vacuum: silent'}`;A.last+=fn+(tn||(water&&S.mtf!==false&&U.isE.value&&Rl<8?' · too small to build land':''));A.phase=2;try{A.last+=MEGA.hit(imp,C,ph,type)||''}catch(e){console.warn('mega',e)}try{toast(A.last,3500)}catch(e){}
  return type}
 // ---------- flying rocks ----------
 function throwAt(T,o){const R=rad(),c=COMP[o.cp],L=o.L,fr=basis(T),psi=o.psi,beta=o.ang*D2R,hs=4000;
@@ -7060,7 +7108,7 @@ function stepRock(rk,dt,R,g){
  if(rho>0&&fragCheck(rk,rho,vm,q,dtp))return;
  const before=rk.pos.clone();rk.pos.addScaledVector(rk.dir,ds);const r2=rk.pos.length(),T1=rk.pos.clone().normalize(),[la,lo]=llOf(T1),gh=h<30?Math.max(0,hCPU(la,lo)):0;
  // trail
- const tl=rad();if(rk.heat>.02&&!rk.dead){const n=Math.ceil(rk.heat*16),vis=visR(rk);const p=new V(),vv2=new V();for(let i=0;i<n;i++){p.copy(before).addScaledVector(rk.dir,rnd(0,ds));vv2.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(vis*.15).addScaledVector(rk.dir,-vis*.4);em(3,p,vv2,rnd(1.2,3.4)*(.5+rk.heat),vis*rnd(1.1,2.2),vis*rnd(.3,.8),.3,0,0);if(rk.heat>.2){em(4,p,vv2,rnd(.6,1.8),vis*rnd(.25,.5),vis*.05,.6,0,0);if(i%2===0)em(1,p,vv2.multiplyScalar(.3),rnd(5,12),vis*rnd(.8,1.5),vis*rnd(4,8),.4,0,0)}}}
+ const tl=rad();if(rk.heat>.02&&!rk.dead){const n=Math.ceil(rk.heat*16),vis=visR(rk);strk(rk,rk.pos,vis*.32*(.5+rk.heat*.6),rk.heat*1.5);const p=new V(),vv2=new V();for(let i=0;i<n;i++){p.copy(before).addScaledVector(rk.dir,rnd(0,ds));vv2.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(vis*.15).addScaledVector(rk.dir,-vis*.4);em(3,p,vv2,rnd(1.2,3.4)*(.5+rk.heat),vis*rnd(1.1,2.2),vis*rnd(.3,.8),.3,0,0);if(rk.heat>.2){em(4,p,vv2,rnd(.6,1.8),vis*rnd(.25,.5),vis*.05,.6,0,0);if(i%2===0)em(1,p,vv2.multiplyScalar(.3),rnd(5,12),vis*rnd(.8,1.5),vis*rnd(4,8),.4,0,0)}}}
  if(rk.air&&r2-R<=rk.hb){explode(rk,'air');kill(rk);return}
  const half=rk.L/2;if(r2<=R+gh+half){const sT=Math.max(-rk.dir.dot(T1),.1),adv=Math.min(Math.max(r2-R-gh,0)/sT,half*6);rk.pos.addScaledVector(rk.dir,adv);rk.pos.multiplyScalar((R+gh)/rk.pos.length());if(rk.frag&&rk.L<.012)rockMini(rk);else explode(rk,'ground');kill(rk);return}}
 const smoothstepJ=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -7096,7 +7144,7 @@ function post(dt,t,a,R){
  A.flash*=Math.exp(-dt*2.6);const fl=$('astflash');if(fl)fl.style.opacity=A.flash>.01?A.flash.toFixed(3):'0';
  // particles
  fxqStep(dtv);try{plumeTick(dtv)}catch(e){console.warn('plume',e)}try{shockTick(dtv,R,g)}catch(e){console.warn('shock',e)}
- psStep(PA,dtv,R,g);psStep(PN,dtv,R,g);try{splStep(dtv,R,g)}catch(e){window.__splErr=e}try{wsStep(dtv,R)}catch(e){window.__wsErr=e;WSIM.on=0;U.wsOn.value=0}
+ psStep(PA,dtv,R,g);psStep(PN,dtv,R,g);try{strkStep(dtv)}catch(e){window.__stkErr=e}try{splStep(dtv,R,g)}catch(e){window.__splErr=e}try{wsStep(dtv,R)}catch(e){window.__wsErr=e;WSIM.on=0;U.wsOn.value=0}
  // HUD (throttled)
  if(t-A.tHud>120){A.tHud=t;const h=$('ahud');if(h){let s='';if(live){const hh=live.pos.length()-R;s=`☄️ ${live.sn} · ${live.vs.toFixed(1)} km/s · alt ${hh<1?(hh*1000).toFixed(0)+' m':hh.toFixed(hh<100?1:0)+' km'} · heat ${(live.heat*100).toFixed(0)}%`}else if(A.imps.length&&A.last)s=A.last;h.textContent=s;h.style.display=s?'block':'none'}}}
 // ---------- aim & controls ----------
@@ -7242,7 +7290,7 @@ function lkStep(dt){if(!LK.on)return;const c=LK.c;if(!c||(c.k==='r'?!c.rk.alive:
 cv.addEventListener('pointerdown',e=>{LK.x=e.clientX;LK.y=e.clientY;LK.t=performance.now()},true);
 cv.addEventListener('pointermove',e=>{if(LK.on&&pr.size&&Math.hypot(e.clientX-LK.x,e.clientY-LK.y)>10)LK.on=false},true);
 cv.addEventListener('pointerup',e=>{if(multi||pr.size>1)return;if(performance.now()-LK.t>400||Math.hypot(e.clientX-LK.x,e.clientY-LK.y)>10)return;try{lkTap(e.clientX,e.clientY)}catch(err){}},true);
-return A.api={shock:shockAdd,tossImpact,terraReset,disrupt,OB,obLaunch,obClear,pre,post,sk:A.sk,get drop(){return A.drop},throwAt,throwCenter,throwRandom,clear,calc,isWater,state:A,COMP,SIZES,spawnLand,explode,newRock,rockBreak,kill,get rocks(){return A.rocks},imps:A.imps,em,rnd,llOf,basis,crackField};
+return A.api={shock:shockAdd,tossImpact,terraReset,disrupt,OB,obLaunch,obClear,pre,post,sk:A.sk,get drop(){return A.drop},throwAt,throwCenter,throwRandom,clear,calc,isWater,state:A,COMP,SIZES,spawnLand,explode,newRock,rockBreak,kill,get rocks(){return A.rocks},imps:A.imps,em,strk,rnd,llOf,basis,crackField};
 })();
 
 // ==================== MODEL PHYSICS: floating on water + asteroid / shockwave destruction ====================
@@ -7613,6 +7661,7 @@ function reentry(m,dt){
  if(I<=.05&&t.fire<=.05)return;
  const pp=pfPos(m,fr),prev=t._pp;
  if(I>.05){
+  try{AP.strk(m,pp,L*.3*(.6+.3*Math.min(I,1.6)),Math.min(I,1.6)*.8)}catch(e){}
   const Ic=Math.min(I,1.6),dist=prev?pp.distanceTo(prev):0,n=Math.min(44,Math.ceil(Math.max(dist,L*.3)/(L*.45))+Math.ceil(2*Ic));
   _rv.copy(vdir).multiplyScalar(v);
   for(let i=0;i<n;i++){const f=(i+Math.random())/n;_rp.copy(pp);if(prev)_rp.lerp(prev,f);
@@ -12247,7 +12296,7 @@ try{(function(){
 #addPlanetBtn{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 205px)}
 #mnback{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 177px)}
 /* v229: UI on/off pill (grey, low contrast, bottom centre) */
-#uiPill229{position:fixed;left:50%;bottom:max(5px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;min-width:58px;height:22px;margin:0;padding:0 12px;border-radius:11px;border:1px solid rgba(190,200,215,.22);background:rgba(46,52,62,.5);color:rgba(214,222,234,.6);font:600 11px/20px system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#uiPill229{position:fixed;left:50%;bottom:max(5px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;min-width:58px;height:22px;margin:0;padding:0 12px;border-radius:11px;border:1px solid rgba(190,200,215,.22);background:rgba(46,52,62,.5);color:rgba(214,222,234,.6);font:600 11px/20px system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap;touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #uiPill229[aria-pressed=false]{color:rgba(214,222,234,.42);background:rgba(46,52,62,.32)}
 /* v229: top info card */
 #card229{position:fixed;left:50%;top:max(calc(max(10px,env(safe-area-inset-top)) + 52px),var(--hudB229,0px));transform:translateX(-50%);z-index:8;width:min(280px,calc(100vw - 32px));box-sizing:border-box;background:rgba(10,24,44,.78);border:1px solid rgba(150,200,255,.35);border-radius:14px;color:#e8f3ff;font:13px/1.3 system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
