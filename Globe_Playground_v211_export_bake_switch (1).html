@@ -1551,7 +1551,10 @@ vec3 mirage(vec3 col,vec3 rd){
  if(mirK>.001){float w=radians(.45)*mirK,u=(hz-e)/w;
   if(u>0.&&u<1.){float eM=2.*hz-e+radians(.02);vec3 rm=hd2*cos(eM)+vec3(0.,sin(eM),0.),vv=vec3(dot(cr[0],rm),dot(cr[1],rm),dot(cr[2],rm));
    if(vv.z<-1e-4){vec2 um=vec2(vv.x/(-vv.z)/(tH*asp),vv.y/(-vv.z)/tH)*.5+.5;um=(um-tOff.xy)/tOff.zw;um.y+=sin(rd.x*700.+rd.z*510.+tSec*9.)*.0012*mirK;
-    vec3 cm=texture2D(tC,clamp(um,vec2(.001),vec2(.999))).rgb;col=mix(col,cm*.9,smoothstep(0.,.12,u)*(1.-smoothstep(.55,1.,u))*.85);}}}
+    vec2 uq=clamp(um,vec2(.001),vec2(.999));vec3 cm=texture2D(tC,uq).rgb;
+    /* v291: the sky is not in the scene picture yet (it is painted by this pass), so a mirrored sky pixel was black: the dashed black line along the horizon. Use the real sky colour of the mirrored ray */
+    if(useD<.5||texture2D(tD,uq).x>=.99999){float Htm=Ra-R,bm=(R+cA)*rm.y,Dam=bm*bm-(cA-Htm)*(2.*R+cA+Htm);if(Dam>0.){float sm=sqrt(Dam);cm=shade(vec3(0.),rm,bm,rm.y,max(-bm-sm,0.),-bm+sm,false);}}
+    col=mix(col,cm*.9,smoothstep(0.,.12,u)*(1.-smoothstep(.55,1.,u))*.85);}}}
  if(fmK>.001){float w=radians(.6)*fmK,u=(e-hz)/w;
   if(u>-.35&&u<1.){float az=atan(rd.z,rd.x),tow=pow(opN(vec2(az*160.,tSec*.15)),2.),sq=mix(.18,.55,tow);
    float eS=hz+(e-hz)*sq-radians(.05);vec3 rm=hd2*cos(eS)+vec3(0.,sin(eS),0.),vv=vec3(dot(cr[0],rm),dot(cr[1],rm),dot(cr[2],rm));
@@ -3954,7 +3957,7 @@ const _tdA0=new V();
 function tossStep(m,dt){const t=m.tos;if(!t||t.held||!m.sz)return;dt=Math.min(dt||0,.05)*tossClk();if(dt<=0)return;tossPk();
  const R=B[S.body][0],L=Math.max(Math.max(m.sz[0],m.sz[2])*m.baseScale*m.scale/100,1e-6),air=!!B[S.body][1];
  if(tossOrb(m,t,dt,R,L,air))return;
- const g0=(GSM[S.body]||9.81)/1000,gm=Math.max(1,L*1000/2.5),Om=spinW(),n=Math.max(1,Math.min(240,Math.ceil(dt/.01))),hs=dt/n;
+ const g0=(GSM[S.body]||9.81)/1000,gm=(m.builtin==='lowpoly-car'&&L<.01)?1:Math.max(1,L*1000/2.5)/* v291: the car at real size falls with real gravity */,Om=spinW(),n=Math.max(1,Math.min(240,Math.ceil(dt/.01))),hs=dt/n;
  let blow=false;/* v277: the wind at the ground is strong enough to beat static friction: the model keeps sliding downwind and never settles */
  if(air){const W=tossWind(m.lat,Math.max(0,m.alt)),rho=tossRho(Math.max(0,m.alt));blow=TDRAG*rho*W*W/L>TMUS*gSpin(m.lat,0)*gm}
  if(blow&&t.h<=0){let wet=false;try{wet=AST.isWater(m.lat,m.lon)}catch(e){}if(wet){m.tos=null;try{modPersist()}catch(e){}return}}
@@ -4698,18 +4701,21 @@ function drvSkidStep(dt,hand,brake,sp){
  }
  K.attr.needsUpdate=true;K.geo.setDrawRange(0,K.count*2);
 }
+/* v291: true when the planet's ball is between the camera and the model */
+function modHid291(m){try{const o=cam.position,p=m.group.getWorldPosition(new V()),pc=P.position.clone();pc.y+=(+AST.drop||0);const d=p.clone().sub(o),L=d.length();if(L<1e-9)return false;d.divideScalar(L);
+ const R=B[S.body][0]*.999,oc=o.clone().sub(pc),b=oc.dot(d),c=oc.dot(oc)-R*R,disc=b*b-c;if(disc<0)return false;const t=-b-Math.sqrt(disc);return t>0&&t<L*.999}catch(e){return false}}
 function driveStart(keep){
  const D=DRIVE;
  let m=MOD.items.find(x=>x.builtin==='lowpoly-car');
  if(!m){try{m=modCreateBuiltinCar(null)}catch(e){modUi('Create the built-in car first: '+e.message);return}keep=false}
- if(m.mode!=='surface'){m.mode='surface';m.offset=[0,0,0]}m.alt=0;
+ if(m.mode!=='surface'){m.mode='surface';m.offset=[0,0,0]}if(!(m.tos&&!m.tos.held))m.alt=0;/* v291: a car in the air keeps flying: you ride along until it lands */
  m.visible=true;m.destroyed=false;m.sunk=false;m.group.visible=true;
  // drive it at real-world size so metres, km/h and the camera distances all feel right
  try{const L=Math.max(m.sz[0],m.sz[1],m.sz[2]);if(L>0){m.baseScale=.00456/L;m.scale=100}}catch(e){}
  let yaw;
  if(keep&&isFinite(m.lat)&&isFinite(m.lon)){D.lat=m.lat;D.lon=m.lon;yaw=((m.rot&&m.rot[1])||0)*Math.PI/180}
  else{yaw=st.hd;const p=drvOff(st.lat,st.lon,Math.sin(yaw)*.008,Math.cos(yaw)*.008);D.lat=p[0];D.lon=p[1]}
- D.yaw=drvAng(yaw);D.camHd=D.yaw;D.vx=D.vy=D.r=D.delta=D.speed=0;D.ax=D.ay=D.pitch=D.roll=D.sq=0;D.jumpH=0;D.vz=0;D.airborne=false;D.groundPrev=drvGroundKm(D.lat,D.lon);D.landT=0;D.susp=0;D.gear=1;D.rpm=0;D.shiftT=0;D.cut=0;D.startT=.7;D.thr=0;D.prevThr=0;D.popT=0;D.held={};D.txt='';
+ D.yaw=drvAng(yaw);D.camHd=D.yaw;D.vx=D.vy=D.r=D.delta=D.speed=0;D.fyf=D.fyr=0;D.ride=0;D.ax=D.ay=D.pitch=D.roll=D.sq=0;D.jumpH=0;D.vz=0;D.airborne=false;D.groundPrev=drvGroundKm(D.lat,D.lon);D.landT=0;D.susp=0;D.gear=1;D.rpm=0;D.shiftT=0;D.cut=0;D.startT=.7;D.thr=0;D.prevThr=0;D.popT=0;D.held={};D.txt='';
  m.lat=D.lat;m.lon=D.lon;m.rot=[0,D.yaw*57.29577951308232,0];m.localQ.setFromEuler(new T.Euler(0,D.yaw,0,'XYZ'));
  D.car=m;D.rig=null;m.group.traverse(o=>{if(o.userData&&o.userData.lowPolyCar)D.rig=o.userData});
  MOD.selected=m.id;modApply(m);
@@ -4730,7 +4736,26 @@ function driveStep(dt){
  const D=DRIVE,K=DRV,m=D.car;
  if(!D.on||!m||!MOD.items.includes(m)){driveExit();return}
  dt=Math.min(dt,.05);if(!(dt>0))return;D.t+=dt;
- const H=D.held,g=9.81,hand=H.hand?1:0;
+ /* v291: the car is flying (thrown, launched off a cliff, lifted by a tide): the toss physics moves it (real gravity, air, spin, tides)
+    and you ride along behind it; driving starts again once it has landed and stopped */
+ if(m.tos){const t=m.tos,hk=Math.max(0,t.h||0)+Math.max(0,m.alt||0),hv=Math.hypot(t.vE,t.vN);D.ride=1;D.airborne=true;D.lat=m.lat;D.lon=m.lon;
+  if(hv*1000>1.5)D.camHd=drvAng(D.camHd+drvAng(Math.atan2(t.vE,t.vN)-D.camHd)*(1-Math.exp(-dt*3)));
+  const c=DRV.cams[D.camIdx];st.alt=st.zt=hk+c[1]/1000;drvPlaceCam();
+  D.vx=D.vy=D.r=D.delta=0;D.fyf=D.fyr=0;D.speed=Math.hypot(hv,t.vU||0)*1000;try{drvAudioUpdate(dt,0)}catch(e){}
+  const hm=hk*1000;driveHud((t.held?'HELD':hm>.5?'FLYING':'SLIDING')+' · '+(hm>=1000?(hm/1000).toFixed(2)+' km':Math.round(hm)+' m')+' up');return}
+ if(D.ride){D.ride=0;D.airborne=false;D.jumpH=0;D.vz=0;D.landT=.3;m.alt=0;D.groundPrev=drvGroundKm(D.lat,D.lon);D.yaw=drvAng(((m.rot&&m.rot[1])||0)*Math.PI/180);D.camHd=D.yaw;st.alt=st.zt=DRV.cams[D.camIdx][1]/1000}
+ /* v291: the planet's own gravity (with spin) minus the tide's upward pull, and the tide's sideways pull, instead of a fixed 9.81 */
+ let g=9.81,tdE=0,tdN=0;try{g=gSpin(D.lat,0)*1000;if(typeof tideENU==='function'){tideENU(m,0,_tdO);g-=_tdO.u*1000;tdE=_tdO.e*1000;tdN=_tdO.n*1000}}catch(e){}
+ if(!(g>.02)){/* the tide lifts the car off: hand it to the toss physics with its current velocity */const c=Math.cos(D.yaw),s=Math.sin(D.yaw);
+  m.tos={h:1e-6,vE:(D.vx*s-D.vy*c)/1000,vN:(D.vx*c+D.vy*s)/1000,vU:Math.max(0,D.vz)/1000,q:new T.Quaternion(),w:new V(),rest:0,tide:1};m.alt=0;D.jumpH=0;return}
+ const H=D.held,hand=H.hand?1:0;
+ // slope of the ground under the car: forward (+ = uphill) and sideways (+ = left side higher)
+ let sinF=0,sinL=0;try{const cy=Math.cos(D.yaw),sy=Math.sin(D.yaw),q=(e,n)=>{const p=drvOff(D.lat,D.lon,e/1000,n/1000);return drvGroundKm(p[0],p[1])*1000};
+  const gF=(q(sy*1.4,cy*1.4)-q(-sy*1.4,-cy*1.4))/2.8,gL=(q(-cy*.8,sy*.8)-q(cy*.8,-sy*.8))/1.6;if(isFinite(gF)&&Math.abs(gF)<3)sinF=gF/Math.sqrt(1+gF*gF);if(isFinite(gL)&&Math.abs(gL)<3)sinL=gL/Math.sqrt(1+gL*gL)}catch(e){}
+ /* a stopped car is held by static friction (parking hold) unless the slope is steeper than the tyres can hold; tyres only resist side-slopes once rolling, so below walking pace the side pull fades in */
+ {const hold=!(H.throttle||H.reverse)&&Math.abs(D.vx)<.5&&Math.abs(D.vy)<.5;if(hold&&Math.abs(sinF)<.6*K.mu)sinF=0;if(Math.abs(sinL)<.7*K.mu)sinL*=drvClamp(Math.abs(D.vx)/2,0,1)}
+ const cyT=Math.cos(D.yaw),syT=Math.sin(D.yaw),aTx=tdE*syT+tdN*cyT,aTy=-tdE*cyT+tdN*syT;
+ let airK=1;try{tossPk();airK=B[S.body][1]?Math.max(0,tossRho(0))/1.225:0}catch(e){}if(!isFinite(airK))airK=1;
  let brake=H.brake?1:0,drive=0;
  if(H.throttle){if(D.vx<-1.5)brake=1;else{drive=1;if(D.gear<0)D.gear=1}}
  else if(H.reverse){if(D.vx>1.5)brake=1;else{drive=-1;D.gear=-1}}
@@ -4769,27 +4794,32 @@ function driveStep(dt){
   const mf=K.mu*Fzf,mr=K.mu*Fzr*(hand?.85:1);
   const af=Math.atan((vy+K.a*r)/vxs)-D.delta*sg,ar=Math.atan((vy-K.b*r)/vxs);
   let Fxf=0,Fxr=0;const dir=Math.abs(vx)>.05?sg:0;
-  if(brake&&dir){const tb=brake*K.m*g;Fxf=-dir*Math.min(tb*.62,mf*.98);Fxr=-dir*Math.min(tb*.38,mr*.98)}
+  if(brake&&dir){const tb=brake*K.m*9.81;/* the brakes' own strength; the tyres' grip (mf, mr) follows the planet's gravity */Fxf=-dir*Math.min(tb*.62,mf*.98);Fxr=-dir*Math.min(tb*.38,mr*.98)}
   if(hand&&dir)Fxr=-dir*mr*.65;
   if(Fd!==0&&!brake){const lat=mr*Math.abs(drvTyre(ar)),room=Math.sqrt(Math.max(0,mr*mr-lat*lat));
    if(Math.abs(Fd)>room){Fxr+=Math.sign(Fd)*room;if(Math.abs(Fd)>room*1.25)spin=1}else Fxr+=Fd}
   const Fyf=-Math.sqrt(Math.max(0,mf*mf-Fxf*Fxf))*drvTyre(af),
    Fyr=-Math.sqrt(Math.max(0,mr*mr-Fxr*Fxr))*drvTyre(ar)*(hand&&Math.abs(vx)>2?.85:1);
-  const drag=-sg*K.cdA*vx*vx,roll=-vx/(Math.abs(vx)+.6)*K.rr;
-  const SFx=Fxr+Fxf*cd-Fyf*sd+drag+roll;
-  let SFy=Fyr+Fyf*cd+Fxf*sd,Mz=K.a*(Fyf*cd+Fxf*sd)-K.b*Fyr;
+  /* v291: tyres build their side force over ~0.45 m of rolling (relaxation length), so steering and slides come in smoothly */
+  const rk=1-Math.exp(-Math.max(Math.abs(vx),.8)*h/.45);D.fyf=(D.fyf||0)+(Fyf-(D.fyf||0))*rk;D.fyr=(D.fyr||0)+(Fyr-(D.fyr||0))*rk;const Fyf2=D.fyf,Fyr2=D.fyr;
+  const drag=-sg*K.cdA*airK*vx*vx,roll=-vx/(Math.abs(vx)+.6)*K.rr*g/9.81;
+  const SFx=Fxr+Fxf*cd-Fyf2*sd+drag+roll-K.m*g*sinF+K.m*aTx;
+  let SFy=Fyr2+Fyf2*cd+Fxf*sd-K.m*g*sinL+K.m*aTy,Mz=K.a*(Fyf2*cd+Fxf*sd)-K.b*Fyr2;
   const low=drvClamp(1-Math.abs(vx)/5,0,1);
   SFy-=K.m*vy*6*low;Mz-=K.Iz*r*5*low;
   const axN=SFx/K.m,ayN=SFy/K.m;
   let nvx=vx+(axN+vy*r)*h;const nvy=vy+(ayN-vx*r)*h;
-  if(drive===0&&((vx>0&&nvx<0)||(vx<0&&nvx>0)))nvx=0;   // friction can stop the car but never reverse it
-  D.vx=nvx;D.vy=nvy;D.r=r+Mz/K.Iz*h;D.yaw-=D.r*h;
+  if(drive===0&&Math.abs(sinF)<.02&&((vx>0&&nvx<0)||(vx<0&&nvx>0)))nvx=0;   // friction can stop the car but never reverse it (on a slope gravity can)
+  D.vx=nvx;D.vy=nvy;D.r=r+Mz/K.Iz*h;
+  /* v291: at walking pace the car follows its wheels (kinematic bicycle), so slow tight turns work */
+  if(low>0){const rK=D.vx*Math.tan(D.delta)/K.L,b2=1-Math.exp(-h*12*low);D.r+=(rK-D.r)*b2;D.vy+=(rK*K.b-D.vy)*b2}
+  D.yaw-=D.r*h;
   const c=Math.cos(D.yaw),s=Math.sin(D.yaw);dE+=(D.vx*s-D.vy*c)*h;dN+=(D.vx*c+D.vy*s)*h;
   D.ax+=(axN-D.ax)*(1-Math.exp(-h*10));D.ay+=(ayN-D.ay)*(1-Math.exp(-h*10));
   afMax=Math.max(afMax,Math.abs(af));arMax=Math.max(arMax,Math.abs(ar));
  }
  if(!isFinite(D.vx+D.vy+D.r+D.yaw)){D.vx=D.vy=D.r=0}
- if(drive===0&&Math.abs(D.vx)<.3){D.vx*=Math.exp(-dt*9);if(Math.abs(D.vx)<.02)D.vx=0}
+ if(drive===0&&Math.abs(D.vx)<.3&&Math.abs(sinF)<.6*K.mu){D.vx*=Math.exp(-dt*9);if(Math.abs(D.vx)<.02)D.vx=0}
  if(Math.abs(D.vx)<1&&drive===0){D.vy*=Math.exp(-dt*6);D.r*=Math.exp(-dt*6)}
  D.yaw=drvAng(D.yaw);D.speed=D.vx;
  const np=drvOff(D.lat,D.lon,dE/1000,dN/1000);D.lat=np[0];D.lon=np[1];
@@ -4809,6 +4839,8 @@ function driveStep(dt){
   }
  }else{D.jumpH=0;D.vz=0}
  D.groundPrev=groundNow;
+ if(D.jumpH>20){/* v291: a real fall (off a cliff): the toss physics takes over and you ride along, instead of floating at 28 m */const c=Math.cos(D.yaw),s=Math.sin(D.yaw);
+  m.tos={h:D.jumpH/1000,vE:(D.vx*s-D.vy*c)/1000,vN:(D.vx*c+D.vy*s)/1000,vU:D.vz/1000,q:new T.Quaternion(),w:new V(),rest:0};m.alt=0;D.jumpH=0;return}
  D.jumpH=drvClamp(D.jumpH,0,28);
  m.alt=D.jumpH/1000;
  if(D.landT>0)D.landT=Math.max(0,D.landT-dt);
@@ -4831,7 +4863,7 @@ function driveStep(dt){
   D.wa=(D.wa+D.vx/wr*dt)%6.283185307179586;
   D.wr=(D.wr+(hand?0:(D.vx/wr+(spin?Math.sign(Fd)*22:0))*dt))%6.283185307179586;
   R.front.forEach(w=>w.rotation.x=D.wa);R.rear.forEach(w=>w.rotation.x=D.wr);
-  R.steerers.forEach(s=>s.rotation.y=D.delta);
+  {const td=Math.tan(D.delta);R.steerers.forEach(s=>{/* v291: Ackermann: the inner front wheel turns more than the outer one */const x=s.position.x||0,den=K.L-x*td;s.rotation.y=Math.abs(td)<1e-4||den<=.05?D.delta:Math.atan(K.L*td/den)})}
   D.pitch+=(drvClamp(-D.ax*.0042,-.05,.05)-D.pitch)*(1-Math.exp(-dt*7));
   D.roll+=(drvClamp(D.ay*.0042,-.06,.06)-D.roll)*(1-Math.exp(-dt*7));
   R.body.rotation.x=D.pitch;R.body.rotation.z=D.roll;
@@ -4873,7 +4905,7 @@ function driveWire(){
     let hit=ray.intersectObject(car.group,true).length>0;
     if(!hit){ // fat-finger allowance: close to the car's centre on screen
      const p=car.group.getWorldPosition(new V()).project(cam);
-     if(p.z<1&&p.z>-1){const sx=(p.x+1)/2*rc.width+rc.left,sy=(1-p.y)/2*rc.height+rc.top;hit=Math.hypot(sx-e.clientX,sy-e.clientY)<46}}
+     if(p.z<1&&p.z>-1&&!modHid291(car)){const sx=(p.x+1)/2*rc.width+rc.left,sy=(1-p.y)/2*rc.height+rc.top;hit=Math.hypot(sx-e.clientX,sy-e.clientY)<34}}/* v291: 34 px (was 46) and not through the planet, so a tap on the planet next to the car picks the planet */
     if(hit)driveStart(true);
    }catch(err){console.warn('car tap',err)}
   });}
@@ -7460,7 +7492,7 @@ function shatter(m,ev,pp,fr){
 // Everything below that damages it a little or a lot depending on distance, strength class and explosion type, and shoves it away.
 const SHATTER_S=4,sat=(a,b)=>1-(1-a)*(1-b),sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const dmgOf=m=>m.dmg||(m.dmg={t:0,scr:0,burn:0,crk:0,hol:0,dent:0,heat:0,seed:rnd(0,40),dir:new V(0,1,0),has:false,sm:0});
-const dU=m=>m.dU||(m.dU={dA:{value:new T.Vector4()},dB:{value:new T.Vector4(0,0,0,1)},dV:{value:new T.Vector3(0,1,0)},dC:{value:new T.Vector4()}});
+const dU=m=>m.dU||(m.dU={dA:{value:new T.Vector4(0,0,0,0)},dB:{value:new T.Vector4(0,0,0,1)},dV:{value:new T.Vector3(0,1,0)},dC:{value:new T.Vector4(0,0,0,0)}});/* v291: new T.Vector4() is (0,0,0,1), and dA.w is the 'blown-out holes' amount: every undamaged model was drawn full of holes */
 const GLN='highp float dh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\n'+
  'highp float dn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(dh(i),dh(i+vec3(1.,0.,0.)),f.x),mix(dh(i+vec3(0.,1.,0.)),dh(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(dh(i+vec3(0.,0.,1.)),dh(i+vec3(1.,0.,1.)),f.x),mix(dh(i+vec3(0.,1.,1.)),dh(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}\n'+
  'highp float dfb(vec3 p){return dn(p)*.55+dn(p*2.1+7.)*.3+dn(p*4.3+3.)*.15;}\n';
@@ -7810,7 +7842,7 @@ return{touch,blast,tick,clear,ignite,_t:{W,cellAt,windF,ox,cs}}})();
  function pick(x,y){let best=null,bd=1e30;const pf=pxf();
   for(const m of MOD.items){if(!m.visible||m.destroyed||m.sunk||m.mode!=='surface'||!m.sz)continue;
    v3.copy(m.group.position).applyMatrix4(cam.matrixWorldInverse);if(v3.z>=-1e-6)continue;const dist=-v3.z,rad=.5*Math.hypot(m.sz[0],m.sz[1],m.sz[2])*m.baseScale*m.scale/100;
-   v3.copy(m.group.position).project(cam);const sx=(v3.x*.5+.5)*innerWidth,sy=(1-(v3.y*.5+.5))*innerHeight,rp0=rad/dist*pf*.9,rp=rp0>=40?rp0:Math.min(40,rp0+14);if(rp0<3)continue;/* v290: a model smaller than ~3 px on screen (you are far away) can't be grabbed, and a small one only a fingertip margin (14 px) around its real size, so a tap or hold on the planet selects the planet, not the car */
+   v3.copy(m.group.position).project(cam);const sx=(v3.x*.5+.5)*innerWidth,sy=(1-(v3.y*.5+.5))*innerHeight,rp0=rad/dist*pf*.9,rp=rp0>=40?rp0:Math.max(28,Math.min(40,rp0+14));if(modHid291(m))continue;/* v291: any model can be held from afar within a 28 px fingertip (40 px was too greedy, v290's 3 px rule made far models ungrabbable); a model behind the planet can't be */
    if(Math.hypot(sx-x,sy-y)<=rp&&dist<bd){bd=dist;best=m}}
   return best}
  function ray(x,y,m){const R=B[S.body][0],nx=2*x/innerWidth-1,ny=1-2*y/innerHeight;const d=new V(nx,ny,.5).unproject(cam).sub(cam.position).normalize(),o=cam.position,
