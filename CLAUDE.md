@@ -118,3 +118,15 @@ Read this first in every session. It records how the owner wants work done, plus
 - Real numbers (tested): Jupiter at 100,000 km from Earth's centre gives 1.7 m/s² up at the sub-Jupiter point, 3.7 m/s² when touching (78,000 km), against 9.8: Earth objects never lift off from Jupiter (correct physics). Moon with Earth at 10,000 km: 1.85 > 1.62 m/s², the car lifts; at 20,000 km 0.2 m/s², it stays.
 - Flare: rays used to paint over other planets/moons beside the Sun (only the focused planet was cut out, v160). `flarePlanetMask` takes a centre; every visible MN body nearer than the Sun and in front of it is cut out (owner's video: Jupiter beside the Sun). Measured flare alpha over Jupiter's disc: old 33.6 → new 0.
 - `mnPick`: the ~2° "easy tap" around a small body ignored that the tap ray hit the focused planet first, so tapping Earth with Jupiter's centre just behind picked Jupiter. Now `tPl<dist-rad` → the planet wins. Reproduced old → Jupiter, new → planet; tapping the Jupiter dot itself still picks Jupiter.
+
+## Batch of fixes from the owner's long bug list (v290)
+- Mass display (`fmtMass` in SOL2): ≥ 0.3 Suns shows Suns, below shows Earths (≥1000 Earths with thousands separators, e.g. "77,627 Earths"); no scientific notation. Used in the Alter info, body chips and star cards.
+- Built-in worlds had Earth's tilt/day (23.44°/24 h) everywhere. `REAL290` gives each its real tilt/day on first visit; `S.tb290[body]` remembers edits; `writeAndReload` carries `tb290` and `mlab290` across the globe-switch reload (that reload rebuilt `ls3d` from the per-globe copy and dropped them).
+- Photos (`tp` wrapper of `takePicture`): every Line/LineSegments goes to layer 31 during the picture, masks restored after. Owner's save: 11 lines drawn in pictures → 0.
+- Model hold-pick: models under 3 px on screen can't be grabbed; small ones get only 14 px of extra margin (was a 40 px minimum). The built-in car is drawn ~67× enlarged far out (~6 px at 20,000 km), so the old rule grabbed the car when holding the planet next to it.
+- Far view map level: `setMap(far?(S.res>0?1:0):S.res)` (was level 3 = 1024 px, blurry planets from afar).
+- `HI290`: the MN proxy that covers the biggest angle (>0.13 rad) gets its original picture (≤4096 via `mnTex`) as `m.texHi`; back to `m.tex` below 0.07 rad. One body at a time. Moon up close: 2048 → 4096.
+- `S.mlab290` + checkbox `#mlab290` under "Your models": name labels (`'md:'+id`) on every visible model.
+- `autoBump290`: uploading a planet map also writes a grey bump map to `'b:'+body` (≤4096, JPEG .92), flag `ls3d_autobump_<body>`; a bump the user uploaded (flag not '1') is never replaced; uploading a bump clears the flag.
+- Orbit helper in the Add/Alter panel opens as an overlay (`.ov290`, header ✕ + OK) instead of growing the panel downward.
+- Not done yet (need videos / details from the owner): explosion hidden by a planet behind it, dragging near a very massive body, and the general items (phone buttons, terrain, performance-mode water, orbit lines, layout, "3D models and time physics").
