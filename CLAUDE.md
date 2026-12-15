@@ -99,3 +99,8 @@ Read this first in every session. It records how the owner wants work done, plus
 - The Atmosphere row in the planet settings list uses the old ring SVG icon. The globe-picture logo stays only on the Atmosphere on/off switch inside that row (v272).
 - Super Enhancer v7 (merged): "Send to Lab" 3D room, seam agent (offset ramps + patch rebuild), pole cap rebuild, Tissot / equirectangular checks, normal maps, 2K–16K output, upload gate for non-flat maps, never-repeating generated text.
 - Open older ideas (not requested recently): "Create planet: full features + solar system"; GLB preview live sliders / night-side rotation / Christmas glow toggle.
+
+## Far-view cloud cost (v286)
+- Measured (owner's save, Earth, Ultra, test browser): the big textures cost little except the 5 cloud layers seen from space. The cloud shader reads ~13 texels per pixel (center, 8 neighbours for sharpen/gradient, 4 self-shadow steps).
+- When a screen pixel covers more than 2 cloud-map texels (`fpC`/`fpG` > 2, far out), the 4 diagonal neighbours are extrapolated (`dN+dE-dens0`) and self-shadow uses 2 steps (k=1,3, weights 1.49/.81) instead of 4. Closer in, nothing changes.
+- Result at 9000 km: 638 → 528 ms per frame (clouds removed: 380). At 2500 km: same as before. Look: same by eye (cloud drift between shots is bigger than the change).
