@@ -386,7 +386,7 @@ canvas{touch-action:none!important}
 <label class=r>Scatter intensity<input type=range id=ai min=0 max=3 step=.05></label><label class=r>Air density<input type=range id=ad min=.3 max=2.5 step=.05></label><label class=r>Haze<input type=range id=az min=0 max=5 step=.05></label><label class=r>Land haze (blue toward edge)<input type=range id=lhz min=0 max=2 step=.05></label><label class=r>Sun glare<input type=range id=ag min=.5 max=.95 step=.01></label><label class=r>Sun halo<input type=range id=ao min=0 max=3 step=.05></label><label class=r>Atmosphere height<input type=range id=ah min=.5 max=3 step=.05></label><label class=r>Atmospheric glow<input type=range id=gla min=0 max=3 step=.05></label><label class=r>Glow reach<input type=range id=gls min=.3 max=3 step=.05></label><div class="spec-card"><h4>Atmo edge <small>(works on every world, incl. the Moon · set strength to 0 to turn off)</small></h4><p class=hint>Soft colored glow at the day/night boundary; it fades out in full daylight and full night.</p><label class=r>Atmo edge strength<input type=range id=edgeStrength min=0 max=2 step=.01></label><label class="r color-row">Atmo edge color<input type=color id=edgeColor value="#bfe9ff" aria-label="Atmo edge color"></label></div></details>
 <details><summary>Surface</summary>
 <label class=r>Specular<input type=range id=spec min=0 max=1 step=.01></label><label class=r>Water waves<input type=range id=wat min=0 max=1 step=.01></label><label class=r>Terrain relief<input type=range id=bmp min=0 max=2 step=.01></label><label class=r>Reflective<input type=range id=rfl min=0 max=1 step=.01></label><label class=r>Water detect<input type=range id=wbl min=.8 max=1.5 step=.01></label><label class=r>Ice threshold<input type=range id=ice min=150 max=255 step=1></label></details>
-<details><summary>Ocean physics 🌊</summary><p class=hint>Wind-driven sea: wave size, speed, whitecaps and colour follow real ocean physics (wind spectrum, depth-dependent wave speed, shoaling and breaking). <b>Water waves</b> above sets the wind strength; storms add to it.</p><label class=r>Wave travel direction (°)<input type=range id=wdir min=0 max=360 step=1></label><label class=r>Whitecaps &amp; foam<input type=range id=wfoam min=0 max=1.5 step=.01></label><label class=r>Wave choppiness<input type=range id=wchop min=0 max=1 step=.01></label><label class=r>Water clarity<input type=range id=wclar min=0 max=1 step=.01></label><label class=r>Cross-sea (2nd wave train)<input type=range id=wcross min=0 max=1 step=.01></label><label class=r>Wave steepness<input type=range id=wsteep min=.4 max=2.5 step=.01></label><label class=r>Sun glitter<input type=range id=wglit min=0 max=2 step=.01></label><label class=r>Gusts &amp; patchiness<input type=range id=wgust min=0 max=1 step=.01></label><label class=r>Reflected clouds<input type=range id=wcl min=0 max=1.2 step=.01></label><label class=r>Mie scattering (sun haze)<input type=range id=wmie min=0 max=2 step=.01></label></details><details id=rsbox><summary>Live water physics 💧</summary><p class=hint>A real-time simulation of the sea surface around you. Splashes send out trains of rings (long waves first, short ripples behind) that pass through each other and interfere; boats and floating models leave V-shaped wakes; waves slow down, bend and break on beaches and bounce off cliffs and islands. Hot impacts heat the water: it steams, boils above 100 °C and the boiled-off water is really lost, so the sea rushes in. The area follows the camera: the lower you fly, the finer the detail.</p><label class="fade-switch"><input type=checkbox id=rsOn><span>Live water physics</span></label><label class=r>Detail<select id=rsQ><option value=0>Low · 256×256 (phones)</option><option value=1>High · 512×512</option><option value=2>Ultra · 1024×1024 (fast GPU)</option></select></label><label class=r>Tap the water to drop<select id=rsDrop><option value=0>Off</option><option value=1>Pebble · 3 cm</option><option value=2>Stone · 25 cm</option><option value=3>Boulder · 2 m</option><option value=4>Car · 4.5 m</option><option value=5>Bus · 12 m</option><option value=6>Ship · 60 m</option></select></label><label class=r>Drop height <small id=rsDhv></small><input type=range id=rsDh min=1 max=300 step=1></label><label class="fade-switch"><input type=checkbox id=rsSwell><span>Ocean swell rolls in (surf on beaches, waves wrap round islands)</span></label><label class="fade-switch"><input type=checkbox id=rsHot><span>Dropped things are red-hot (steam &amp; boiling)</span></label><button id=rsCalm type=button>Calm the water</button><p class=hint id=rsstat></p></details>
+<details><summary>Ocean physics 🌊</summary><p class=hint>Wind-driven sea: wave size, speed, whitecaps and colour follow real ocean physics (wind spectrum, depth-dependent wave speed, shoaling and breaking). <b>Water waves</b> above sets the wind strength; storms add to it.</p><label class=r>Wave travel direction (°)<input type=range id=wdir min=0 max=360 step=1></label><label class=r>Whitecaps &amp; foam<input type=range id=wfoam min=0 max=1.5 step=.01></label><label class=r>Wave choppiness<input type=range id=wchop min=0 max=1 step=.01></label><label class=r>Water clarity<input type=range id=wclar min=0 max=1 step=.01></label><label class=r>Cross-sea (2nd wave train)<input type=range id=wcross min=0 max=1 step=.01></label><label class=r>Wave steepness<input type=range id=wsteep min=.4 max=2.5 step=.01></label><label class=r>Sun glitter<input type=range id=wglit min=0 max=2 step=.01></label><label class=r>Gusts &amp; patchiness<input type=range id=wgust min=0 max=1 step=.01></label><label class=r>Reflected clouds<input type=range id=wcl min=0 max=1.2 step=.01></label><label class=r>Mie scattering (sun haze)<input type=range id=wmie min=0 max=2 step=.01></label></details><details id=rsbox><summary>Live water physics 💧</summary><p class=hint>A real-time simulation of the sea surface around you. Splashes send out trains of rings (long waves first, short ripples behind) that pass through each other and interfere; boats and floating models leave V-shaped wakes; waves slow down, bend and break on beaches and bounce off cliffs and islands. Hot impacts heat the water: it steams, boils above 100 °C and the boiled-off water is really lost, so the sea rushes in. The area follows the camera: the lower you fly, the finer the detail.</p><label class="fade-switch"><input type=checkbox id=rsOn><span>Live water physics</span></label><label class=r>Detail<select id=rsQ><option value=0>Low · 256×256 (phones)</option><option value=1>High · 512×512</option><option value=2>Ultra · 1024×1024 (fast GPU)</option></select></label><label class=r>Tap the water to drop<select id=rsDrop><option value=0>Off</option><option value=1>Pebble · 3 cm</option><option value=2>Stone · 25 cm</option><option value=3>Boulder · 2 m</option><option value=4>Car · 4.5 m</option><option value=5>Bus · 12 m</option><option value=6>Ship · 60 m</option></select></label><label class=r>Drop height <small id=rsDhv></small><input type=range id=rsDh min=1 max=300 step=1></label><label class="fade-switch"><input type=checkbox id=rsSwell><span>Ocean swell rolls in (surf on beaches, waves wrap round islands)</span></label><label class="fade-switch"><input type=checkbox id=rsHot><span>Dropped things are red-hot (steam &amp; boiling)</span></label><button id=rsCalm type=button>Calm the water</button><p class=hint id=rsstat></p><label class="fade-switch"><input type=checkbox id=td294on><span>Tides &amp; whole-planet water (moved only by gravity: every moon, planet and star pulls on it)</span></label><label class=r>Tap the globe to pour water<select id=pr294><option value=0>Off</option><option value=1>Lake · 1,000 km³</option><option value=2>Inland sea · 100,000 km³</option><option value=3>Ocean · 10 million km³</option></select></label><p class=hint id=td294st>Poured water runs downhill and fills basins. It boils away in thin air or heat and freezes on cold worlds. Speed up time to watch it spread (cells are ~60 km).</p></details>
 <details><summary>Volcanoes 🌋</summary><p class=hint>Huge impacts in the sea raise molten land that grows volcanoes. They are solid ground (rocks, models and the camera collide with them), erupt lava fountains and ash, send lava flows downhill that cool and crack, and explode into steam where lava reaches the sea, building new black land.</p><label class="fade-switch"><input type=checkbox id=volon><span>Volcanoes form from huge impacts</span></label><label class=r>Volcano height<input type=range id=volh min=.3 max=3 step=.05></label><label class=r>Lava activity<input type=range id=vola min=.2 max=2 step=.05></label><div class="r bt"><button id=volnow>🌋 Erupt a volcano here</button><button id=volclr>🧹 Clear volcanoes</button></div><p class=hint id=volinfo></p></details>
 <details><summary>Time of day</summary>
 <label class=r>Auto rotate<input type=checkbox id=ar></label><label class=r><span id=spsL>Time speed</span><input type=range id=sps min=0 max=1 step=.001></label><label class=r>Day length (hours)<input type=number id=dayH min=.5 max=10000 step=.5 inputmode=decimal></label><label class=r>Planet spin<input type=range id=spin min=0 max=1 step=.01></label><p class=hint>0 = the sun and stars move around a still planet. 1 = the planet itself turns (with its layers, clouds and night map) under a steady sun. Spin applies from orbit; near the ground the sun moves instead.</p><p class=hint id=seasonnote></p><label class=r>Axial tilt (°)<input type=range id=tilt min=0 max=45 step=.1></label><label class="fade-switch"><input type=checkbox id=seaOn><span>Real seasons: snow, melt and seasonal ground (Earth-like worlds)</span></label><label class="fade-switch"><input type=checkbox id=seaV><span>Seasons 2.0: regional greenery wave (green-up and browning follow local temperature, altitude and tropical wet/dry seasons). Untick for the classic 1.0 seasons.</span></label><label class=r>Green-up patchiness (2.0)<input type=range id=seaPt min=0 max=1 step=.01></label><label class=r>Snow cover<input type=range id=seaSn min=0 max=1 step=.01></label><label class=r>Sea ice &amp; cap melt<input type=range id=seaIc min=0 max=1 step=.01></label><p class=hint>Snow line, sea ice and caps follow a simple climate: air temperature from latitude, season, axial tilt and (with a height map) altitude. Tilt 0 means no seasons; a bigger tilt means bigger swings. Close to the ground the surface swaps through 13 real photo tiles through the year: snow, thaw, blossom, dandelions, clover, pale grass, dry grass, straw. The southern hemisphere runs half a year behind. Seasons 2.0 no longer flips the whole hemisphere on the same day: each place greens up when its own air temperature (latitude, altitude, tilt) crosses the thaw line and browns when it falls again, so spring climbs from the south and up the mountains and autumn comes down from the north. Tropics follow a moving rain belt instead (Sahel, India and the Amazon fringe go green in their wet season and straw-brown in the dry one; rainforest stays green). Tile changes spread as patches instead of one flat cross-fade. Not included in image exports.</p></details>
@@ -552,7 +552,7 @@ window.__pxCap=q=>{try{if(!matchMedia('(pointer:coarse)').matches)return q;const
 window.__PRCAP=(()=>{try{const c=matchMedia('(pointer:coarse)').matches,m=navigator.deviceMemory||8,h=navigator.hardwareConcurrency||8;return c&&(m<=4||h<=4)?1.5:2}catch(e){return 2}})();const r=new T.WebGLRenderer({antialias:window.__PRCAP>=2&&!matchMedia('(pointer:coarse)').matches,alpha:false,powerPreference:'high-performance'}),mx=r.capabilities.getMaxAnisotropy(),sc=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.0004,1e5);document.body.appendChild(r.domElement);
 const av=[1,1,1,1,1,1],ph=new T.DataTexture(new Uint8Array([128,128,128,255]),1,1);ph.needsUpdate=true;
 const U={nsbT:{value:new V(1,1,1)},pRing:{value:0},asharp:{value:1},atmK:{value:1},uDk:{value:1},uSkyC:{value:new V(.55,.68,1)},lhz:{value:.6},uReliefAx:{value:new V(0,1,0)},cshad:{value:ph},hasShad:{value:0},shadAmt:{value:.6},shadOff:{value:0},cflow:{value:new V(0,0,1)},shadH:{value:.00105},sunL:{value:new V(1,0,0)},gmask:{value:ph},hasGM:{value:0},hasDK:{value:0},gmInv:{value:0},usat:{value:1},ddim:{value:0},nsb:{value:.028},nlb:{value:1},tg:{value:ph},ts:{value:ph},tn:{value:ph},to:{value:ph},tk:{value:ph},tkm:{value:ph},hasTm:{value:0},av:{value:av},mode:{value:0},Nk:{value:10008},on:{value:new T.Vector4(1,0,1,0)},bm:{value:ph},hasB:{value:0},bmS:{value:0},uBl:{value:1.05},uIc:{value:.784},sun:{value:new V(1,0,0)},cen:{value:new V()},spec:{value:.5},wat:{value:.5},rfl:{value:.5},isE:{value:1},tm:{value:0}};
-U.q21O={value:Array.from({length:12},()=>new T.Vector4())};U.q21P={value:new T.Vector4(0,.00465,1,1)};U.q21SM={value:ph};U.q21SMat={value:new T.Matrix4()};U.q21SP={value:new T.Vector4(1/2048,1,1,0)};U.q21SQ={value:new T.Vector4(.00465,0,0,0)};U.q21L={value:Array.from({length:6},()=>new T.Vector4())};U.q21Lc={value:Array.from({length:6},()=>new T.Vector4(1,.6,.3,.1))};U.q21Bp={value:Array.from({length:4},()=>new T.Vector4())};U.q21Bc={value:Array.from({length:4},()=>new T.Vector4())};U.q21Q={value:new T.Vector4(1,1,0,1)};U.pfOc={value:Array.from({length:4},()=>new T.Vector4())};U.pfAx={value:Array.from({length:4},()=>new T.Vector4())};U.pfOcN={value:0};U.pfCv={value:ph};U.pfCvP={value:new T.Vector4()};U.moffS={value:new T.Vector2()};U.seaP={value:new T.Vector4(0,127,1,1)};U.seaT={value:0};U.bmA={value:0};U.seaQ={value:new T.Vector4(1,.8,1,0)};U.volE={value:Array.from({length:8},()=>new T.Vector2())};U.volP={value:Array.from({length:8},()=>new T.Vector4())};U.volQ={value:Array.from({length:8},()=>new T.Vector4())};U.owoff={value:new T.Vector2()};U.owoffL={value:new T.Vector2()};U.owhd={value:new T.Vector2(1,0)};U.owprm={value:new T.Vector4(.61,1,.8,.6)};U.owp2={value:new T.Vector4(.55,1,.5,1.25)};U.owsk={value:new T.Vector2(.7,1)};U.tfOn={value:0};U.terK={value:new T.Vector2(typeof S.trn==='number'?S.trn:1,1)};{const e=$('trn');if(e){e.value=U.terK.value.x;e.oninput=()=>{S.trn=+e.value;U.terK.value.x=S.trn;sv()}}}U.stormK={value:0};U.gwA={value:Array.from({length:6},()=>new T.Vector4())};U.gwB={value:Array.from({length:6},()=>new T.Vector4())};U.gwO={value:new T.Vector2()};U.gwOn={value:0};U.rpT={value:ph};U.rpS={value:ph};U.rpP={value:new T.Vector4()};U.rpSM={value:new T.Matrix3()};U.rpMd={value:new T.Vector4()};U.rpMc={value:new V()};U.rgA={value:new T.Vector4(0,0,0,0)};U.rgL={value:1};U.wetK={value:0};U.rainK={value:0};U.moff={value:new T.Vector2()};U.fogK={value:0};U.mDet={value:1};U.tvD={value:30};U.tStat={value:1};U.impA={value:Array.from({length:8},()=>new T.Vector4())};U.rsPh={value:ph};U.rsR={value:ph};U.rsP={value:new T.Vector4(0,256,1,0)};U.rsC={value:new T.Vector2()};U.rsH={value:new T.Vector2(1,1)};U.impB={value:Array.from({length:8},()=>new T.Vector4())};U.ivOn={value:new T.Vector2(1,1)};U.impE={value:Array.from({length:8},()=>new T.Vector2())};U.impAir={value:1};U.lvKill={value:1};U.lvP={value:Array.from({length:8},()=>new T.Vector4())};U.lvQ={value:Array.from({length:8},()=>new T.Vector4())};U.lvA={value:(()=>{const t=new T.DataTexture(new Uint8Array([40,10,5,255]),1,1,T.RGBAFormat);t.needsUpdate=true;return t})()};U.sbm={value:new T.DataTexture(new Uint8Array([128,110,80,255]),1,1,T.RGBAFormat)};U.sbm.ph=U.sbm.value;U.sbm.value.needsUpdate=true;U.hasSb={value:0};U.sbFar={value:1};U.sbLH={value:new T.Vector2(.15,.8)};U.drainLv={value:0};U.wsT={value:(()=>{const t=new T.DataTexture(new Float32Array([0,0,0,1]),1,1,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t})()};U.wsOn={value:0};U.wsN={value:64};U.wsC={value:new T.Vector2()};U.wsH={value:new T.Vector2(1,1)};
+U.q21O={value:Array.from({length:12},()=>new T.Vector4())};U.q21P={value:new T.Vector4(0,.00465,1,1)};U.q21SM={value:ph};U.q21SMat={value:new T.Matrix4()};U.q21SP={value:new T.Vector4(1/2048,1,1,0)};U.q21SQ={value:new T.Vector4(.00465,0,0,0)};U.q21L={value:Array.from({length:6},()=>new T.Vector4())};U.q21Lc={value:Array.from({length:6},()=>new T.Vector4(1,.6,.3,.1))};U.q21Bp={value:Array.from({length:4},()=>new T.Vector4())};U.q21Bc={value:Array.from({length:4},()=>new T.Vector4())};U.q21Q={value:new T.Vector4(1,1,0,1)};U.pfOc={value:Array.from({length:4},()=>new T.Vector4())};U.pfAx={value:Array.from({length:4},()=>new T.Vector4())};U.pfOcN={value:0};U.pfCv={value:ph};U.pfCvP={value:new T.Vector4()};U.moffS={value:new T.Vector2()};U.seaP={value:new T.Vector4(0,127,1,1)};U.seaT={value:0};U.bmA={value:0};U.seaQ={value:new T.Vector4(1,.8,1,0)};U.volE={value:Array.from({length:8},()=>new T.Vector2())};U.volP={value:Array.from({length:8},()=>new T.Vector4())};U.volQ={value:Array.from({length:8},()=>new T.Vector4())};U.owoff={value:new T.Vector2()};U.owoffL={value:new T.Vector2()};U.owhd={value:new T.Vector2(1,0)};U.owprm={value:new T.Vector4(.61,1,.8,.6)};U.owp2={value:new T.Vector4(.55,1,.5,1.25)};U.owsk={value:new T.Vector2(.7,1)};U.tfOn={value:0};U.terK={value:new T.Vector2(typeof S.trn==='number'?S.trn:1,1)};{const e=$('trn');if(e){e.value=U.terK.value.x;e.oninput=()=>{S.trn=+e.value;U.terK.value.x=S.trn;sv()}}}U.stormK={value:0};U.gwA={value:Array.from({length:6},()=>new T.Vector4())};U.gwB={value:Array.from({length:6},()=>new T.Vector4())};U.gwO={value:new T.Vector2()};U.gwOn={value:0};U.td294={value:new T.Vector4()};/* v294: tide sea level near the camera (km, slope east, slope north, on) */U.rpT={value:ph};U.rpS={value:ph};U.rpP={value:new T.Vector4()};U.rpSM={value:new T.Matrix3()};U.rpMd={value:new T.Vector4()};U.rpMc={value:new V()};U.rgA={value:new T.Vector4(0,0,0,0)};U.rgL={value:1};U.wetK={value:0};U.rainK={value:0};U.moff={value:new T.Vector2()};U.fogK={value:0};U.mDet={value:1};U.tvD={value:30};U.tStat={value:1};U.impA={value:Array.from({length:8},()=>new T.Vector4())};U.rsPh={value:ph};U.rsR={value:ph};U.rsP={value:new T.Vector4(0,256,1,0)};U.rsC={value:new T.Vector2()};U.rsH={value:new T.Vector2(1,1)};U.impB={value:Array.from({length:8},()=>new T.Vector4())};U.ivOn={value:new T.Vector2(1,1)};U.impE={value:Array.from({length:8},()=>new T.Vector2())};U.impAir={value:1};U.lvKill={value:1};U.lvP={value:Array.from({length:8},()=>new T.Vector4())};U.lvQ={value:Array.from({length:8},()=>new T.Vector4())};U.lvA={value:(()=>{const t=new T.DataTexture(new Uint8Array([40,10,5,255]),1,1,T.RGBAFormat);t.needsUpdate=true;return t})()};U.sbm={value:new T.DataTexture(new Uint8Array([128,110,80,255]),1,1,T.RGBAFormat)};U.sbm.ph=U.sbm.value;U.sbm.value.needsUpdate=true;U.hasSb={value:0};U.sbFar={value:1};U.sbLH={value:new T.Vector2(.15,.8)};U.drainLv={value:0};U.wsT={value:(()=>{const t=new T.DataTexture(new Float32Array([0,0,0,1]),1,1,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t})()};U.wsOn={value:0};U.wsN={value:64};U.wsC={value:new T.Vector2()};U.wsH={value:new T.Vector2(1,1)};
 const CL=`uniform float atmK;uniform float uDk;uniform vec3 uSkyC;uniform float isE,uBl,uIc;
 float ICE(vec3 s){float mn=min(s.r,min(s.g,s.b));return smoothstep(uIc-.04,uIc,mn)*(1.-smoothstep(.07,.11,max(s.r,max(s.g,s.b))-mn));}
 float WM(vec3 s){float blue=s.b-max(s.r,s.g);float ratio=s.b/max(max(s.r,s.g),.004)-uBl;float darkOcean=smoothstep(.015,.08,blue)*smoothstep(.22,.04,dot(s,vec3(.3,.6,.1)));return isE*max(smoothstep(0.,.045,ratio),darkOcean)*(1.-ICE(s));}`;
@@ -1188,7 +1188,7 @@ const SEAT="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFB
 function seaUni(){const v=U.seaP.value,q=U.seaQ.value;v.x=(tt.sea&&(S.sea||Math.abs(U.seaT.value)>6)&&!moonTilesOn())?1:0;try{U.bmA.value=localStorage.getItem('ls3d_autobump_'+S.body)==='1'?1:0}catch(e){}v.y=((+S.doy%365)+365)%365;v.z=Math.max(0,S.tilt/23.44);v.w=S.seaSn==null?1:S.seaSn;q.x=S.seaIc==null?1:S.seaIc;q.y=1;q.z=3;q.w=(S.seaV===0||S.seaV===false)?0:1+Math.max(0,Math.min(1,S.seaPt==null?.55:S.seaPt))}
 (function(){const im=new Image();im.onload=()=>{const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=Math.min(8,(typeof mx==='number'?mx:4));t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.needsUpdate=true;tt.sea=t;applyMoonTiles();apply(1)};setTimeout(()=>{im.src=SEAT},5200)})();
 [['m',0],['m2',1]].forEach(([k,i])=>{const im=new Image();im.onload=()=>{const t=new T.Texture(im);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;tt[k]=t;const q=document.createElement('canvas');q.width=q.height=16;const x=q.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let sm=0;for(let j=0;j<d.length;j+=4)sm+=.3*d[j]+.6*d[j+1]+.1*d[j+2];avM[i]=sm/256/255;applyMoonTiles();apply(1)};setTimeout(()=>{im.src=TILES[k]},4200+i*450)});
-const GWC=`uniform vec4 gwA[6],gwB[6];uniform vec2 gwO;uniform float gwOn;
+const GWC=`uniform vec4 gwA[6],gwB[6];uniform vec2 gwO;uniform float gwOn;uniform vec4 td294;
 /* v219 perf: 6 Gerstner waves. gwA=(cycles E, cycles N per 4.096 km, amplitude km, steepness Q), gwB=(phase rad, wavelength km, k rad/km, -); gwB[0].w = summed amplitude km.
    fp<0: vertex mode, each wave fades by distance so the ring mesh can resolve it. fp>=0: pixel mode, only the part the mesh could not resolve (fades by pixel size). Shallow water shrinks and caps the waves. */
 vec4 gwave(vec2 en,float att,float dm,float fp,out vec2 D){vec4 o=vec4(0.);D=vec2(0.);if(gwOn<.5||att<=.001)return o;float r=max(abs(en.x),abs(en.y));vec2 p=en+gwO;
@@ -1254,7 +1254,8 @@ void main(){vec2 en=position.xz*lvS+snp;float lod=max(0.,log2(lvS*mapW/(6.283185
  h+=wsEtaV(en);hx+=wsEtaV(en+vec2(d,0.));hz+=wsEtaV(en+vec2(0.,d));h+=rsEtaV(en);hx+=rsEtaV(en+vec2(d,0.));hz+=rsEtaV(en+vec2(0.,d));
  /* v219: water mask + depth (m, from the map's blueness, same rule as the full shader) and the 3D Gerstner sea: vertices rise, fall and lean toward the crests, following the globe's curvature */
  vec2 gD2=vec2(0.);{vec2 dq=vec2(en.x/(6.2831853*R*cpAt(en.y)),en.y/(3.14159265*R));vec3 sq=textureLod(map,uv0+dq,lod).rgb;float wq=smoothstep(.5,.95,WM(sq)),gq=smoothstep(.045,.5,sq.b/max(max(sq.r,sq.g),.004)-uBl),dm=.4+400.*gq*gq*gq,gwJ=1.;
-  if(gwOn>.5&&wq>.001){vec4 gw=gwave(en,wq,dm,-1.,gD2);h+=gw.x;hx+=gw.x+gw.y*d;hz+=gw.x+gw.z*d;gwJ=1.-gw.w;}vGW=vec3(gwJ,wq,dm);}
+  if(gwOn>.5&&wq>.001){vec4 gw=gwave(en,wq,dm,-1.,gD2);h+=gw.x;hx+=gw.x+gw.y*d;hz+=gw.x+gw.z*d;gwJ=1.-gw.w;}
+  /* v294: the tide (OCEAN294, moved by every body's pull) raises and lowers the sea here */if(td294.w>.5&&wq>.001){float te=td294.x+td294.y*en.x+td294.z*en.y;h+=wq*te;hx+=wq*(te+td294.y*d);hz+=wq*(te+td294.z*d);}vGW=vec3(gwJ,wq,dm);}
  float c=hd.x,s=hd.y,x=(en.x+gD2.x)*c-(en.y+gD2.y)*s,z=-(en.x+gD2.x)*s-(en.y+gD2.y)*c,y=h-mix(h0*h0k,h0L,h0w)-(x*x+z*z)/(2.*R),ge=-(hx-h)/d,gn=-(hz-h)/d;
  vN=vec3(ge*c-gn*s+x/R,1.,-ge*s-gn*c+z/R);vEN=en;vG=vec2(ge,gn);vW=vec3(x,y,z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);gl_Position.z+=gl_Position.w*lvI*1.2e-7;}`;
 const WCO=`/* v292: exact map colour up close (texels per pixel tpp < .5): uv0+dl only resolves ~1 m (x) / 0.5 m (y) on a 16000 km map, so the coast and relief stepped in 1 m squares */
@@ -6706,7 +6707,7 @@ const PW=(()=>{const N=6000,pos=new Float32Array(N*3),size=new Float32Array(N),c
  const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{ps:psU,sunV:{value:new V(0,1,0)},upV:{value:new V(0,1,0)},day:{value:1}},
   vertexShader:`attribute float size;attribute vec4 col;uniform float ps;varying vec4 vC;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float raw=size*ps/max(-mv.z,1e-4);vC=col;vC.a*=clamp(raw/3.,.5,1.);gl_PointSize=clamp(raw,3.5,${maxPS.toFixed(1)});}`,
   fragmentShader:`uniform vec3 sunV,upV;uniform float day;varying vec4 vC;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;vec3 N=vec3(q.x,-q.y,sqrt(1.-d)),R=reflect(vec3(0.,0.,-1.),N);float fr=.03+.97*pow(1.-N.z,4.);
-   vec3 sky=mix(vec3(.80,.88,1.),vec3(.25,.45,.85),clamp(dot(R,upV)*.5+.5,0.,1.))*(.25+.75*day),body=vec3(.74,.88,1.)*(.3+.7*day)*(.5+.5*max(dot(N,sunV),0.));
+   vec3 sky=mix(vec3(.80,.88,1.),vec3(.25,.45,.85),clamp(dot(R,upV)*.5+.5,0.,1.))*(.25+.75*day),body=vec3(.80,.90,1.)*(.3+.7*day)*(.78+.22*max(dot(N,sunV),0.));/* v294: a water drop is clear: light comes through it from every side (it was shaded like an opaque ball, so spray read as grey dots) */
    vec3 c=mix(body,sky,fr)+vec3(1.,.97,.9)*pow(max(dot(R,sunV),0.),80.)*day*4.;gl_FragColor=vec4(c,clamp(vC.a*(.55+.6*(1.-N.z)),0.,1.)*smoothstep(1.,.78,d));}`});
  const mesh=new T.Points(geo,mat);mesh.frustumCulled=false;mesh.renderOrder=12;mesh.layers.set(1);sc.add(mesh);const f=n=>new Float64Array(n);
  return{N,head:0,pos,size,col,a1,a2,a3,mat,px:f(N),py:f(N),pz:f(N),vx:f(N),vy:f(N),vz:f(N),age:f(N).fill(1e9),life:f(N).fill(1),d:f(N),gen:new Uint8Array(N),n:0}})();
@@ -6736,14 +6737,14 @@ function rbStep(dt){for(let k=RB.length-1;k>=0;k--){const r=RB[k];r.t+=dt;const 
  for(let n=0;r.a>=1&&n<60;n++,r.a--){const th=rnd(0,6.2832),rr=r.Rs*(.4+5.5*Math.sqrt(Math.random())),h=r.Hc*rnd(.35,1.05)*(1-.25*Math.min(1,rr/(r.Rs*3.7))),vo=r.Rs*rnd(0,.25)/r.T,d=clamp(r.Rs*.012*Math.exp(.7*rndn()),1e-6,Math.min(r.Rs*.12,.6));
   const p=new V().copy(r.C).addScaledVector(r.e,Math.cos(th)*rr).addScaledVector(r.o,Math.sin(th)*rr).addScaledVector(r.n,h);
   emW(p,new V().addScaledVector(r.e,Math.cos(th)*vo).addScaledVector(r.o,Math.sin(th)*vo),d,rnd(1.1,1.6)*Math.sqrt(2*h/r.g)+1)}}}
-const SPLF=`uniform vec3 sun,upW;uniform float t,T,sd;varying vec3 vW;varying vec2 vU;varying float vF;
+const SPLF=`uniform vec3 sun,upW;uniform float t,T,sd,ae;varying vec3 vW;varying vec2 vU;varying float vF;
 float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
 vec4 shadeW(float rim,float foam,float thick){vec3 V=normalize(cameraPosition-vW),N=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(N,V)<0.)N=-N;
  float nv=max(dot(N,V),0.),fr=.03+.97*pow(1.-nv,5.),day=smoothstep(-.12,.2,dot(upW,sun));vec3 R=reflect(-V,N),H=normalize(sun+V);
  vec3 sky=mix(vec3(.78,.87,1.),vec3(.22,.42,.85),clamp(dot(R,upW),0.,1.))*(.22+.78*day);float spc=pow(max(dot(N,H),0.),220.)*day*3.5,tr=pow(max(dot(-V,sun),0.),4.)*day;
  vec3 body=vec3(.50,.74,.84)*(.18+.82*day)*(.4+.6*abs(dot(N,sun)))+vec3(.85,.97,1.)*tr*.8,col=mix(body,sky,fr)+spc;
- col=mix(col,vec3(.94,.97,1.)*(.35+.65*day),clamp(rim*.75+foam*.75,0.,1.));return vec4(col,clamp(.16+.55*fr+.5*rim+.6*foam+.35*thick,0.,.94));}`;
+ col=mix(col,vec3(.94,.97,1.)*(.35+.65*day),clamp(rim*.75+foam*.75+ae*.7,0.,1.));return vec4(col,clamp(max(.16+.55*fr+.5*rim+.6*foam+.35*thick,ae*(.55+.35*thick/.35)),0.,.94));}`;/* v294: ae = aeration from the Weber number: a fast, big entry tears the sheet into white spray (opaque); a pebble's sheet stays clear */
 const SPL_CV=`uniform float t,Rs,vz,vr,T,g,N1,s1,s2;varying vec3 vW;varying vec2 vU;varying float vF;
 void main(){float v=position.y+.5,th=uv.x*6.2831853,x=clamp(t/T,0.,1.),h=max(vz*t-.5*g*t*t,0.),fg=sin(N1*th+s1)*.6+sin(1.73*N1*th+s2)*.4,am=.2+.6*x;
  float y=v*h*mix(1.,1.+.45*fg*am,v*v),rb=Rs*(.9+.55*(1.-exp(-3.*t/T))),rr=(Rs*1.1+vr*T*.5*(1.-exp(-2.*t/T)))*(1.+.07*fg*am);
@@ -6758,7 +6759,7 @@ void main(){float v=position.y+.5,th=uv.x*6.2831853,tau=t-tc,hy=tau>0.?max(vj*ta
 const SPL_JF=SPLF+`void main(){vec4 c=shadeW(0.,smoothstep(.25,1.,vU.y)*.55,.8);gl_FragColor=vec4(c.rgb,c.a*vF);}`;
 const SPL=[];let SPLP=null;
 function splPool(){if(SPLP)return SPLP;const gC=new T.CylinderGeometry(1,1,1,168,28,true),gJ=new T.CylinderGeometry(1,1,1,28,56,true),F=()=>({value:0});
- const mk=(geo,vs,fs,u)=>{const m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,extensions:{derivatives:true},uniforms:Object.assign({sun:U.sun,upW:{value:new V(0,1,0)},sd:F(),t:F(),T:F()},u),vertexShader:vs,fragmentShader:fs}),o=new T.Mesh(geo,m);o.frustumCulled=false;o.renderOrder=13;o.layers.set(1);o.visible=false;sc.add(o);return o};
+ const mk=(geo,vs,fs,u)=>{const m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,extensions:{derivatives:true},uniforms:Object.assign({sun:U.sun,upW:{value:new V(0,1,0)},sd:F(),t:F(),T:F(),ae:F()},u),vertexShader:vs,fragmentShader:fs}),o=new T.Mesh(geo,m);o.frustumCulled=false;o.renderOrder=13;o.layers.set(1);o.visible=false;sc.add(o);return o};
  SPLP=[];for(let i=0;i<3;i++)SPLP.push({busy:false,c:mk(gC,SPL_CV,SPL_CF,{Rs:F(),vz:F(),vr:F(),g:F(),N1:F(),s1:F(),s2:F()}),j:mk(gJ,SPL_JV,SPL_JF,{tc:F(),vj:F(),r0:F(),Rs:F(),g:F()})});return SPLP}
 const fingF=(th,N1,s1,s2)=>Math.sin(N1*th+s1)*.6+Math.sin(1.73*N1*th+s2)*.4;
 function modelSplash(C,b,L,vin){const g=(GSv[S.body]||9.81)/1000,air=hasAtm(),Rs=Math.max(L*.55,.0004),vv=clamp(vin,.001,.25),Fr=vv*vv/(g*Math.max(L,1e-4)),f42=Math.pow(Fr,.42);
@@ -6766,10 +6767,10 @@ function modelSplash(C,b,L,vin){const g=(GSv[S.body]||9.81)/1000,air=hasAtm(),Rs
  const pl=splPool();let k=pl.find(x=>!x.busy);if(!k){const o=SPL.shift();k=o.k}k.busy=true;
  const s={k,C:C.clone(),e:b.e.clone(),n:b.n.clone(),Z:new V().crossVectors(b.e,b.n),Rs,vz,vr,T:T0,tc,vj,g,N1:Math.round(14+rnd(0,12)),s1:rnd(0,6.28),s2:rnd(0,6.28),t:0,aR:0,aJ:0,aM:0,jc:false,tEnd:Math.max(T0*1.12,tc+2*vj/g)+.2,rr:air?clamp(rho0()*(S.ad||1)/1.2,.03,8):0,air};
  const cu=k.c.material.uniforms,ju=k.j.material.uniforms,sd=rnd(0,50);cu.Rs.value=Rs;cu.vz.value=vz;cu.vr.value=vr;cu.T.value=T0;cu.g.value=g;cu.N1.value=s.N1;cu.s1.value=s.s1;cu.s2.value=s.s2;cu.sd.value=sd;
- ju.tc.value=tc;ju.vj.value=vj;ju.r0.value=Rs*.28;ju.Rs.value=Rs;ju.g.value=g;ju.T.value=T0;ju.sd.value=sd;k.c.visible=k.j.visible=true;SPL.push(s);
+ {const We=1000*Math.pow(vv*1000,2)*Math.max(L*1000,1e-3)/.072,ae=Math.min(1,Math.max(0,(Math.log10(We)-4.5)/2.5));s.ae=ae;cu.ae.value=ju.ae.value=ae}/* v294: Weber number rho v^2 L / sigma */ju.tc.value=tc;ju.vj.value=vj;ju.r0.value=Rs*.28;ju.Rs.value=Rs;ju.g.value=g;ju.T.value=T0;ju.sd.value=sd;k.c.visible=k.j.visible=true;SPL.push(s);
  const P3=(x,y,z)=>new V().copy(s.C).addScaledVector(s.e,x).addScaledVector(s.Z,z).addScaledVector(s.n,y),dsz=()=>clamp(Rs*.014*Math.exp(.75*rndn()),1e-6,Rs*.16);
- for(let i=0,n=clamp(Math.round(420+130*Math.sqrt(Fr)),420,1400);i<n;i++){const a=rnd(0,6.2832),el=rnd(.25,1.35),sp=vz*rnd(.35,1.5),rr=Rs*rnd(.9,1.3),ch=Math.cos(el)*sp;
-  emW(P3(Math.cos(a)*rr,Rs*.05,Math.sin(a)*rr),new V().addScaledVector(s.e,Math.cos(a)*ch).addScaledVector(s.Z,Math.sin(a)*ch).addScaledVector(s.n,Math.sin(el)*sp),dsz(),rnd(4,9))}
+ for(let i=0,n=clamp(Math.round((420+130*Math.sqrt(Fr))*(1+1.6*s.ae)),420,3000);i<n;i++){const a=rnd(0,6.2832),el=rnd(.25,1.35),sp=vz*rnd(.35,1.5),rr=Rs*rnd(.9,1.3),ch=Math.cos(el)*sp;
+  emW(P3(Math.cos(a)*rr,Rs*.05,Math.sin(a)*rr),new V().addScaledVector(s.e,Math.cos(a)*ch).addScaledVector(s.Z,Math.sin(a)*ch).addScaledVector(s.n,Math.sin(el)*sp),dsz()*(1+2*s.ae*Math.random())/* v294: torn sheet = clumps of spray */,rnd(4,9))}
  if(air){for(let i=0;i<110;i++){const a=rnd(0,6.2832),rr=Rs*rnd(.8,1.3);em(2,P3(Math.cos(a)*rr,Rs*.1,Math.sin(a)*rr),new V().addScaledVector(s.e,Math.cos(a)*vr*.5).addScaledVector(s.Z,Math.sin(a)*vr*.5).addScaledVector(s.n,vz*rnd(.1,.6)),rnd(1.5,4),Rs*.05,Rs*rnd(.2,.5),1.5,0,0)}}
  for(let i=0;i<90;i++){const a=rnd(0,6.2832),rr=Math.sqrt(Math.random())*Rs*1.8;em(2,P3(Math.cos(a)*rr,0,Math.sin(a)*rr),new V().addScaledVector(s.e,Math.cos(a)*vr*.12).addScaledVector(s.Z,Math.sin(a)*vr*.12),rnd(6,14),Rs*.2,Rs*.6,.3,0,0)}
  for(let i=0;i<160;i++){const a=rnd(0,6.2832),rr=Rs*rnd(.9,2.6),vs=vr*rnd(.02,.12);em(2,P3(Math.cos(a)*rr,0,Math.sin(a)*rr),new V().addScaledVector(s.e,Math.cos(a)*vs).addScaledVector(s.Z,Math.sin(a)*vs),rnd(9,22),Rs*.12,Rs*rnd(.3,.7),.25,0,1)}
@@ -7080,7 +7081,7 @@ function tossImpact(m,vin,L,la,lo){
   const camD0=Math.hypot(tmp.copy(C).applyQuaternion(P.quaternion).add(P.position).x,tmp.y-st.alt,tmp.z);try{thud(ph.Mt,camD0,false,air)}catch(e){}
   A.last=`${m.name} lands (${(vin*1000).toFixed(1)} m/s)`;return type}
  const Rl=clamp(L*2+ph.Df*.6,0,2500),Rm=clamp(ph.Df*1.6+L*2,0,3000);let tfo=S.mtf!==false&&U.isE.value&&(water?Rl>=8:Rm>=8)&&tfInit(),ice=false;if(tfo&&!water)ice=tfIce(la,lo);
- if(water||ice){const fb0=water?fbOf(ph.Mt):0;imp.fb=fb0;let okS=false;if(water){try{modelSplash(C,b,L,vin);okS=true}catch(e){console.warn('splash',e)}if(window.RS&&performance.now()-RS.lastTook<80){imp.dep=1e-7;try{const sp=SPL[SPL.length-1];if(sp&&sp.k&&sp.k.c)sp.k.c.visible=false}catch(e){}}try{if(!(window.RS&&performance.now()-RS.lastTook<80)&&wsSpawn(la,lo,Math.max(ph.Df*.5,L*.6,.0003))&&SPL.length){const sp=SPL[SPL.length-1];if(sp&&sp.k&&sp.k.c)sp.k.c.visible=false}}catch(e){console.warn('ws',e)}}if(!okS){spawnLand(C,b,{Rc:sc,min:.0004},true,fb0);splashJet(C,b,Math.max(ph.Df,sc*2),ph.Mt)}}
+ if(water||ice){const fb0=water?fbOf(ph.Mt):0;imp.fb=fb0;let okS=false;if(water){try{modelSplash(C,b,L,vin);okS=true}catch(e){console.warn('splash',e)}if(window.RS&&performance.now()-RS.lastTook<80){imp.dep=1e-7;/* v294: the live wave sim makes the cavity and the rings on the surface; the crown sheet and jet thrown UP into the air stay (hiding them left only a flat foam disc) */}try{if(!(window.RS&&performance.now()-RS.lastTook<80)&&wsSpawn(la,lo,Math.max(ph.Df*.5,L*.6,.0003))&&SPL.length){const sp=SPL[SPL.length-1];if(sp&&sp.k&&sp.k.c)sp.k.c.visible=false}}catch(e){console.warn('ws',e)}}if(!okS){spawnLand(C,b,{Rc:sc,min:.0004},true,fb0);splashJet(C,b,Math.max(ph.Df,sc*2),ph.Mt)}}
  else{// dust: thick air billows and lingers, thin air throws it far, no air = silent ballistic arcs
   const rr=air?clamp(rho0()*(S.ad||1)/1.2,.03,8):0,n=clamp(Math.round(80+60*Math.log10(1+sc*1e4)),80,420),vv=new V(),pp=new V();
   for(let i=0;i<n;i++){const a=rnd(0,6.283),sp=sc*rnd(.3,1.5)*(air?1/(1+.3*rr):2.4);vv.copy(b.e).multiplyScalar(Math.cos(a)*sp).addScaledVector(b.no,Math.sin(a)*sp).addScaledVector(b.n,sp*(air?.3:1.2)*rnd(.3,1));pp.copy(C).addScaledVector(b.n,sc*.03);
@@ -7320,7 +7321,7 @@ function lkStep(dt){if(!LK.on)return;const c=LK.c;if(!c||(c.k==='r'?!c.rk.alive:
 cv.addEventListener('pointerdown',e=>{LK.x=e.clientX;LK.y=e.clientY;LK.t=performance.now()},true);
 cv.addEventListener('pointermove',e=>{if(LK.on&&pr.size&&Math.hypot(e.clientX-LK.x,e.clientY-LK.y)>10)LK.on=false},true);
 cv.addEventListener('pointerup',e=>{if(multi||pr.size>1)return;if(performance.now()-LK.t>400||Math.hypot(e.clientX-LK.x,e.clientY-LK.y)>10)return;try{lkTap(e.clientX,e.clientY)}catch(err){}},true);
-return A.api={shock:shockAdd,tossImpact,terraReset,disrupt,OB,obLaunch,obClear,pre,post,sk:A.sk,get drop(){return A.drop},throwAt,throwCenter,throwRandom,clear,calc,isWater,state:A,COMP,SIZES,spawnLand,explode,newRock,rockBreak,kill,get rocks(){return A.rocks},imps:A.imps,em,strk,rnd,llOf,basis,crackField};
+return A.api={shock:shockAdd,tossImpact,terraReset,disrupt,OB,obLaunch,obClear,pre,post,sk:A.sk,get drop(){return A.drop},throwAt,throwCenter,throwRandom,clear,calc,isWater,state:A,COMP,SIZES,spawnLand,explode,newRock,rockBreak,kill,get rocks(){return A.rocks},get spl(){return SPL}/* v294: for tests */,imps:A.imps,em,strk,rnd,llOf,basis,crackField};
 })();
 
 // ==================== MODEL PHYSICS: floating on water + asteroid / shockwave destruction ====================
@@ -7365,7 +7366,7 @@ function groundAt(p,r){_gd.set(p.x/r,p.y/r,p.z/r);const _la=Math.asin(clamp(_gd.
 const _bHq=new V(),_bQ0=new T.Quaternion(),BG4=[-.8611363,-.3399810,.3399810,.8611363],BW4=[.3478548,.6521452,.6521452,.3478548],BG2=[-.5773503,.5773503],_bEta=new Float64Array(8),_bX=new Float64Array(8),_bY=new Float64Array(8),_bW=new Float64Array(8);
 function buoy(m,f,d,dt,hx,zc,dE,dN,wh,wr){const b=f._b,L=d.L,H=d.H,k=m.baseScale*m.scale/100,Wd=Math.max(Math.min(m.sz[0],m.sz[2])*k,L*.12),longE=m.sz[0]>=m.sz[2],a=L/2,bb=Wd/2,s=clamp(m.dr==null?.35:m.dr,.05,.95),dr=s*H,ww=1;
  // extra water motion (impact waves, live water physics) as a plane through the 5-point stencil, minus the base sea
- const eC=zc-b.bc,eE=(dE-b.bE)/(2*hx),eN=(dN-b.bN)/(2*hx),hq=_bHq.set(longE?1:0,0,longE?0:1).applyQuaternion(m.localQ||_bQ0),hl=Math.hypot(hq.x,hq.z)||1,cE=hq.x/hl,cN=-hq.z/hl;let sx2=0,sy2=0;
+ const eC=zc-b.bc+(window.__td294?__td294(m.lat,m.lon):0)/* v294: the model rides the tide */,eE=(dE-b.bE)/(2*hx),eN=(dN-b.bN)/(2*hx),hq=_bHq.set(longE?1:0,0,longE?0:1).applyQuaternion(m.localQ||_bQ0),hl=Math.hypot(hq.x,hq.z)||1,cE=hq.x/hl,cN=-hq.z/hl;let sx2=0,sy2=0;
  for(let i=0;i<4;i++)for(let j=0;j<2;j++){const q=i*2+j,u=BG4[i]*a,v=BG2[j]*bb,x=u*cE-v*cN,y=u*cN+v*cE,w=BW4[i]*.25;_bX[q]=x;_bY[q]=y;_bW[q]=w;sx2+=w*u*u;sy2+=w*v*v;
   let base;if(b.enM)base=OWG.h(b.enM[0]+x,b.enM[1]+y,f._dm)*ww;else base=amb(f.wv,b.A,b.x0+x,b.y0+y,b.t);_bEta[q]=base+eC+eE*x+eN*y}
  let em=0;for(let q=0;q<8;q++)em+=_bW[q]*_bEta[q];const gp=b.t-(f._emt==null?-1:f._emt),ev=gp>0&&gp<.2?clamp((em-f._em)/gp,-.01,.01):0;f._em=em;f._emt=b.t;sx2=Math.max(sx2,1e-12);sy2=Math.max(sy2,1e-12);const w0=wh,w1=wr,n=Math.min(8,Math.max(1,Math.ceil(dt*w0/.25))),h=dt/n;
@@ -7383,7 +7384,9 @@ function pose(m,dt){
  const up=!!(m.up||m.fl),f=m.fx||(m.fx=newFx());
  if(!up&&Math.abs(f.aE)+Math.abs(f.aN)+Math.abs(f.aEv)+Math.abs(f.aNv)+Math.abs(f.h)+Math.abs(f.hv)<1e-6){m.fxLift=undefined;return null}
  const fr=frame(m),d=dims(m),R=Rb(),L=d.L,H=d.H;
- f.tw-=dt;if(f.tw<=0){f.tw=.35;f.wt=(m.fl&&U.isE.value&&m.alt<Math.max(.06,L)&&AP.isWater(m.lat,m.lon))?1:0}
+ /* v294: resized model: the bobbing / heave / tilt state belonged to the old size (a car made 156 km big then shrunk to 4.5 m kept a 150 m deep heave and was drawn far under the sea, so it vanished when it hit the water) */
+ if(f.Ls&&Math.abs(L/f.Ls-1)>.05){f.h=f.hv=f.aE=f.aEv=f.aN=f.aNv=0;f.sink=0;f.capT=0;f.sinking=false;f._b=null}f.Ls=L;
+ f.tw-=dt;if(f.tw<=0){f.tw=.35;f.wt=(m.fl&&U.isE.value&&m.alt<Math.max(.06,L)&&!(m.tos&&!m.tos.held&&m.tos.h>Math.max(L*.5,.002))/* v294: flying high above the sea is not floating */&&AP.isWater(m.lat,m.lon))?1:0}
  f.wk+=(f.wt-f.wk)*(1-Math.exp(-dt*2.5));const wk=f.wk<.003?0:f.wk;
  let zc=0,zE1=0,zE2=0,zN1=0,zN2=0;const hx=Math.max(L*.4,1e-6);
  if(wk>0){
@@ -12816,7 +12819,9 @@ const fmtKm=x=>{if(!isFinite(x))return'–';if(x>=.1*AU)return(x/AU).toFixed(x>=
 const fmtT=s=>{if(!isFinite(s)||s<=0)return'–';const h=s/3600,d=s/86400,y=d/365.25;if(h<48)return h.toFixed(h<10?1:0)+' h';if(d<730)return d.toFixed(d<10?2:1)+' days';return y.toFixed(y<10?2:1)+' years'};
 const fmtSig=(x,n)=>{if(!isFinite(x))return'–';if(x===0)return'0';const a=Math.abs(x);if(a>=1e5||a<1e-3)return x.toExponential(n-1).replace('e+','e');return(+x.toPrecision(n)).toLocaleString('en-US')};
 /* v290: one mass unit rule for every body: 0.3 Suns and up shows Suns, below that Earths (about 99,900 Earths and down), whole numbers from 1,000 Earths */
-const fmtMass=kg=>{const s=kg/MSUN;if(s>=.3)return fmtSig(s,4)+' Suns';const e=kg/MEARTH;return(e>=1000?Math.round(e).toLocaleString('en-US'):fmtSig(e,3))+' Earths'};
+/* v294: everything in Earths (the Sun = 332,946 Earths); from 0.3 Suns the Suns follow in brackets; big numbers in words */
+const bigN294=x=>{const W=[[1e15,'quadrillion'],[1e12,'trillion'],[1e9,'billion'],[1e6,'million']];for(const[v,w]of W)if(x>=v)return fmtSig(x/v,3)+' '+w;return x>=1000?Math.round(x).toLocaleString('en-US'):fmtSig(x,3)};
+const fmtMass=kg=>{const s=kg/MSUN,e=kg/MEARTH;return bigN294(e)+(Math.abs(e-1)<5e-4?' Earth':' Earths')+(s>=.3?' ('+bigN294(s)+(Math.abs(s-1)<5e-4?' Sun':' Suns')+')':'')};
 const sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const len3=a=>Math.hypot(a[0],a[1],a[2]);
 
@@ -13115,7 +13120,7 @@ const PRE={
  planet:[{k:'earth',n:'Earth-like',m:1,r:6371,atm:.7,ac:'#8fbfff',spin:24,tilt:23.4},{k:'rocky',n:'Rocky',m:.3,r:4400,spin:30,tilt:12},{k:'ice',n:'Ice',m:.6,r:6100,atm:.25,ac:'#cfe8ff',spin:20,tilt:18},{k:'lava',n:'Lava',m:.8,r:5900,atm:.3,ac:'#ff9a5a',spin:16,tilt:7},{k:'gas',n:'Gas giant',m:318,r:69911,atm:.45,ac:'#e8d2a8',spin:10,tilt:3}],
  moon:[{k:'mrock',n:'Rocky',m:.0123,r:1737,tilt:1.5},{k:'mice',n:'Icy',m:.008,r:1560,tilt:2}],
  asteroid:[{k:'ast',n:'Rocky',m:2.2e-7,r:50},{k:'metal',n:'Metal',m:5e-8,r:25}]};
-const RANGE={star:{m:[.08,100],r:[30000,2e7]},planet:{m:[1e-3,5000],r:[300,200000]},moon:{m:[1e-6,.5],r:[20,8000]},asteroid:{m:[1e-13,1e-4],r:[.5,1000]}};
+const RANGE={star:{m:[5000*MEARTH/MSUN,1e10]/* v294: 5,000 Earths up to 10 billion Suns */,r:[30000,2e7]},planet:{m:[1e-3,5000],r:[300,200000]},moon:{m:[1e-6,.5],r:[20,8000]},asteroid:{m:[1e-13,1e-4],r:[.5,1000]}};
 const TYPES=['star','planet','moon','asteroid'],TNAME={star:'Star',planet:'Planet',moon:'Moon',asteroid:'Asteroid'};
 let rockImg=null;try{rockImg=new Image();rockImg.src=APTEX}catch(e){rockImg=null}
 function h3(x,y,z){let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(z|0,1274126177);h=Math.imul(h^(h>>>13),1103515245);return((h^(h>>>16))>>>0)/4294967296}
@@ -14494,6 +14499,191 @@ window.__hm293=()=>{try{return hm}catch(e){return null}};
  }catch(e){if(!window.__h293e){window.__h293e=1;console.warn('heat v293',e)}}}
  setInterval(tick,250);tick();
 }catch(e){console.warn('heat v293',e)}})();
+</script>
+<script id="ocean294-solver">
+/* v294 OCEAN294: shallow water on a whole planet, moved only by physics.
+   Grid: an icosphere (no poles, every cell about the same size). Water depth h sits on each node over the ground height b.
+   Between neighbouring nodes water flows through "pipes" (the shallow-water momentum equation on the graph):
+     dQ/dt = -g * depth_on_edge * width * (H_b - H_a) / length,   H = ground + water + tidal potential / g
+   so water only moves because of gravity (downhill, filling basins, spreading out), the tidal pull of every other body
+   (the exact differential potential, not a formula for the bulge), its own inertia (waves, sloshing) and bottom friction.
+   Fluxes are limited so a node never gives more water than it has: mass is conserved exactly, land can flood and dry.
+   Shared by the water lab test page and the game (same file). */
+(function(G){
+function ico(sub){
+ const t=(1+Math.sqrt(5))/2;let V=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(v=>{const l=Math.hypot(...v);return v.map(x=>x/l)});
+ let F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+ for(let s=0;s<sub;s++){const mid=new Map(),nf=[];const m=(a,b)=>{const k=a<b?a*1e6+b:b*1e6+a;let i=mid.get(k);if(i===undefined){const p=[V[a][0]+V[b][0],V[a][1]+V[b][1],V[a][2]+V[b][2]],l=Math.hypot(...p);i=V.length;V.push(p.map(x=>x/l));mid.set(k,i)}return i};
+  for(const[a,b,c]of F){const ab=m(a,b),bc=m(b,c),ca=m(c,a);nf.push([a,ab,ca],[b,bc,ab],[c,ca,bc],[ab,bc,ca])}F=nf}
+ return{V,F}}
+function make(o){
+ const sub=o.sub||5,R=o.R,{V,F}=ico(sub),N=V.length;
+ const U=new Float32Array(N*3);V.forEach((v,i)=>{U[i*3]=v[0];U[i*3+1]=v[1];U[i*3+2]=v[2]});
+ const IDX=new Uint32Array(F.length*3);F.forEach((f,i)=>{IDX[i*3]=f[0];IDX[i*3+1]=f[1];IDX[i*3+2]=f[2]});
+ const es=new Set(),EA=[],EB=[];for(const[a,b,c]of F)for(const[x,y]of[[a,b],[b,c],[c,a]]){const k=x<y?x*1e6+y:y*1e6+x;if(!es.has(k)){es.add(k);EA.push(Math.min(x,y));EB.push(Math.max(x,y))}}
+ const E=EA.length,ea=Int32Array.from(EA),eb=Int32Array.from(EB),L=new Float32Array(E),Wd=new Float32Array(E),Q=new Float64Array(E),HE=new Float64Array(E);
+ const A=new Float32Array(N),deg=new Uint8Array(N);
+ // node area = a third of the touching triangles (spherical, R^2 * solid angle)
+ for(const[a,b,c]of F){const p=V[a],q=V[b],r=V[c];const cx=(q[1]-p[1])*(r[2]-p[2])-(q[2]-p[2])*(r[1]-p[1]),cy=(q[2]-p[2])*(r[0]-p[0])-(q[0]-p[0])*(r[2]-p[2]),cz=(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);const ar=.5*Math.hypot(cx,cy,cz)*R*R/3;A[a]+=ar;A[b]+=ar;A[c]+=ar}
+ for(let e=0;e<E;e++){const a=ea[e],b=eb[e];const d=U[a*3]*U[b*3]+U[a*3+1]*U[b*3+1]+U[a*3+2]*U[b*3+2];L[e]=R*Math.acos(Math.min(1,d));deg[a]++;deg[b]++}
+ // pipe width: the shared edge of the two dual cells, about L/sqrt(3) on a hexagonal grid; from the node areas so total flow capacity is consistent
+ for(let e=0;e<E;e++){const a=ea[e],b=eb[e];Wd[e]=(A[a]/deg[a]*2+A[b]/deg[b]*2)/2/L[e]}
+ const b=new Float64Array(N),h=new Float64Array(N),H=new Float64Array(N),phi=new Float64Array(N),out=new Float64Array(N),K=new Float64Array(N),spd=new Float32Array(N);
+ const S={N,E,U,IDX,ea,eb,L,A,b,h,H,phi,Q,spd,R,g:o.g||9.81,cf:o.cf==null?.0025:o.cf,rl:o.rl==null?1.2e-5:o.rl,time:0,
+  volume(){let v=0;for(let i=0;i<N;i++)v+=h[i]*A[i];return v},
+  maxDt(){let hm=1;for(let i=0;i<N;i++)if(h[i]>hm)hm=h[i];let lm=1e30;for(let e=0;e<E;e++)if(L[e]<lm)lm=L[e];return .45*lm/Math.sqrt(S.g*(hm+1))},
+  step(dt){const g=S.g,cf=S.cf;
+   for(let i=0;i<N;i++)H[i]=b[i]+h[i]+phi[i]/g;
+   for(let e=0;e<E;e++){const a=ea[e],c=eb[e],Ha=H[a],Hc=H[c];
+    // water depth available over the higher of the two grounds (flow over a ridge only when the water stands above it)
+    const he=Math.max(0,Math.max(b[a]+h[a],b[c]+h[c])-Math.max(b[a],b[c]));
+    HE[e]=he;if(he<=1e-3){Q[e]=0;continue}
+    let q=Q[e]-dt*g*he*Wd[e]*(Hc-Ha)/L[e];
+    const u=Math.abs(q)/(Wd[e]*he);q/=1+dt*(cf*u/he+S.rl);// bottom friction (quadratic, ~ Chezy) + linear loss (internal tides, eddies: a global tide forgets its start in about a day)
+    Q[e]=q}
+   out.fill(0);for(let e=0;e<E;e++){const q=Q[e];if(q>0)out[ea[e]]+=q*dt;else out[eb[e]]-=q*dt}
+   for(let i=0;i<N;i++){const v=h[i]*A[i];K[i]=out[i]>v?v/out[i]:1}
+   spd.fill(0);
+   for(let e=0;e<E;e++){let q=Q[e];q*=q>0?K[ea[e]]:K[eb[e]];Q[e]=q;const a=ea[e],c=eb[e];h[a]-=q*dt/A[a];h[c]+=q*dt/A[c];if(q!==0){const s=Math.abs(q)/(Wd[e]*Math.max(HE[e],.05));spd[a]+=s;spd[c]+=s}}/* current speed on the edge = flux / (width x depth on the edge) */
+   for(let i=0;i<N;i++){if(h[i]<0)h[i]=0;spd[i]/=deg[i]}
+   S.time+=dt},
+  /* tidal potential of other bodies at every node: phi = -GM [ 1/|d-r| - 1/|d| - r.d/|d|^3 ] (pull on the water minus pull on the planet as a whole).
+     bodies: [{x,y,z (m, planet frame), gm (m^3/s^2), r (m, their radius: no closer than that)}] */
+  tides(bodies){phi.fill(0);for(const B of bodies){const dx=B.x,dy=B.y,dz=B.z,d2=dx*dx+dy*dy+dz*dz,d=Math.sqrt(d2),i3=1/(d2*d),c0=1/d;
+    for(let i=0;i<N;i++){const rx=U[i*3]*R,ry=U[i*3+1]*R,rz=U[i*3+2]*R,qx=dx-rx,qy=dy-ry,qz=dz-rz;const s=Math.max(Math.sqrt(qx*qx+qy*qy+qz*qz),B.r||1);
+     phi[i]+=-B.gm*(1/s-c0-(rx*dx+ry*dy+rz*dz)*i3)}}},
+  /* run for a span of time with as many stable steps as needed (at most maxSteps) */
+  advance(T,maxSteps){if(!(T>0))return 0;const md=S.maxDt();const n=Math.min(maxSteps||64,Math.max(1,Math.ceil(T/md)));const dt=T/n;if(dt>md*1.6)return -1;for(let k=0;k<n;k++)S.step(dt);return n},
+  near(x,y,z){let bi=0,bd=-2;for(let i=0;i<N;i++){const d=U[i*3]*x+U[i*3+1]*y+U[i*3+2]*z;if(d>bd){bd=d;bi=i}}return bi},
+  nbr:null};
+ // neighbour lists (for spreading displaced water)
+ const nb=Array.from({length:N},()=>[]);for(let e=0;e<E;e++){nb[ea[e]].push(eb[e]);nb[eb[e]].push(ea[e])}S.nbr=nb;
+ return S}
+G.OCEAN294={make,ico};
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+<script id="ocean294-js">
+/* v294: OCEAN294 in the game. The focused planet's seas (and any water you pour) are a shallow-water layer on an icosphere
+   (the same solver as the water lab test page). Water only moves by physics: gravity downhill, the tidal pull of EVERY other
+   body from the real n-body positions (SOL2.tideList: pull on the water minus pull on the planet), its own inertia and bottom friction.
+   - tides: the sea surface near you rises and falls (tile water vertices follow it, floating models ride it); a moon that comes close
+     raises tides big enough to flood coasts, shown from space by a flood layer drawn over the land (and seabed left dry).
+   - pour: drop water anywhere (Water panel): it runs downhill and fills basins; it boils away when the air is too thin
+     (below the vapour pressure) or the planet too hot, and stops flowing (freezes) when the planet is below freezing.
+   - no lag: at most a few ms per tick; when the game clock runs faster than the solver can follow, it shows the
+     equilibrium tide (the shape a damped sea settles into) instead of falling behind. */
+(function(){try{
+ const OC=window.OC294={on:false,body:null,O:null,mode:'',eta0:0,gE:0,gN:0,pours:[],stats:{}};
+ const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+ const gOf=()=>(window.GSv&&GSv[S.body])||9.81;
+ const hmNow=()=>{try{return window.__hm293?__hm293():null}catch(e){return null}};let hmRef=null,O=null,b0=null,ocn=null,lastCal=null,acc=0,shell=null,imgRef=null,lastBuildT=0,ice=false,boil=0;
+ function cal(){try{return SOL2.cal()}catch(e){return null}}
+ function tempInfo(){try{return SOL2.temp264(SOL2.focusId())}catch(e){return null}}
+ function liquid(){const T=tempInfo();return{oc:T&&T.oc>0?T.oc:0,ev:T?(T.ev||0):0,Ts:T?T.Ts:288,P:T&&T.P!=null?T.P:(B[S.body]&&B[S.body][1]?1:0)}}
+ function build(){
+  const Rkm=B[S.body][0],sub=(LOWMEM284||S.mob)?4:5,L=liquid();
+  if(shell){/* v294: a new grid needs a new flood layer */sc.remove(shell);shell.geometry.dispose();shell.material.dispose();if(hTex)hTex.dispose();hTex=null;shell=null}O=OCEAN294.make({sub,R:Rkm*1000,g:gOf()});OC.O=O;OC.body=S.body;imgRef=bt&&bt.img;hmRef=hmNow();
+  const N=O.N,U3=O.U;b0=new Float64Array(N);ocn=new Uint8Array(N);
+  for(let i=0;i<N;i++){const x=U3[i*3],y=U3[i*3+1],z=U3[i*3+2],la=Math.asin(Math.max(-1,Math.min(1,y))),lo=Math.atan2(-z,x);let w=false;try{w=AST.isWater(la,lo)}catch(e){}
+   if(w&&L.oc>.005&&L.ev<.5){ocn[i]=1}else{let hh=0;try{hh=Math.max(0,hCPU(la,lo))*1000}catch(e){}O.b[i]=hh}}
+  // ocean depth: open ocean ~3.7 km (Earth's mean), shelf ~150 m next to land
+  for(let i=0;i<N;i++)if(ocn[i]){let shelf=false;for(const j of O.nbr[i])if(!ocn[j]){shelf=true;break}O.b[i]=shelf?-150:-3700}
+  b0.set(O.b);
+  for(let i=0;i<N;i++)O.h[i]=ocn[i]?-O.b[i]:0;
+  lastCal=cal();acc=0;OC.on=true;OC.mode='dyn';
+  try{forceTides();equil()}catch(e){}
+  lastBuildT=performance.now()}
+ /* tidal potential from every other body (positions km in the planet-fixed frame, mu km^3/s^2) */
+ function forceTides(){let L=null;try{L=SOL2.tideList()}catch(e){}const bs=[];if(L)for(const q of L){const R=O.R,d=q.d.length()*1000,amp=q.mu*1e9*R*R/(d*d*d)/O.g;if(amp<1e-3)continue;bs.push({x:q.d.x*1000,y:q.d.y*1000,z:q.d.z*1000,gm:q.mu*1e9,r:Math.max(1,(q.R||0)*1000)})}O.tides(bs);OC.stats.bodies=bs.length}
+ /* the equilibrium tide: the sea surface lies on an equipotential (-phi/g + const), the constant set so the water volume stays the same */
+ /* only the sea connected to the ocean basins is levelled (poured lakes inland keep their own water); the region grows over land the level covers */
+ const reg=[];let inR=null;
+ function region(c){const N=O.N,g=O.g;if(!inR||inR.length!==N)inR=new Uint8Array(N);inR.fill(0);reg.length=0;for(let i=0;i<N;i++)if(ocn[i]){inR[i]=1;reg.push(i)}
+  for(let k=0;k<reg.length;k++){const i=reg[k];for(const j of O.nbr[i])if(!inR[j]&&c-O.phi[j]/g-O.b[j]>0){inR[j]=1;reg.push(j)}}return reg}
+ function equil(){const g=O.g;let vol=0;region(0);for(const i of reg)vol+=O.h[i]*O.A[i];if(!(vol>0))return;
+  let lo=-2e4,hi=2e4,c=0;for(let it=0;it<34;it++){c=(lo+hi)/2;region(c);let v=0;for(const i of reg){const d=c-O.phi[i]/g-O.b[i];if(d>0)v+=d*O.A[i]}if(v>vol)hi=c;else lo=c}
+  c=(lo+hi)/2;region(c);for(const i of reg){O.h[i]=Math.max(0,c-O.phi[i]/g-O.b[i])}for(let e=0;e<O.E;e++)if(inR[O.ea[e]]||inR[O.eb[e]])O.Q[e]=0}
+ function step(budgetMs){const c=cal();if(c==null||lastCal==null){lastCal=c;return}let dT=(c-lastCal)*86400;lastCal=c;if(!(dT>0))return;
+  const L=liquid();ice=L.Ts<262;// frozen: the water stays where it is
+  // boiling: below the vapour pressure (0.006 atm at the triple point, 1 atm at 373 K) water boils away; hot planets dry their pools
+  const Tb=373+30*Math.log(Math.max(L.P,.006));boil=L.P<.006?1:sm(Tb-15,Tb+10,L.Ts);
+  if(boil>0){const r=boil*.02*dT;for(let i=0;i<O.N;i++)if(!ocn[i]&&O.h[i]>0)O.h[i]=Math.max(0,O.h[i]-r)}
+  // pours (m^3/s spread over the node and its neighbours)
+  for(let k=OC.pours.length-1;k>=0;k--){const p=OC.pours[k],dt=Math.min(dT,p.left);const ids=[p.i,...O.nbr[p.i]];let A=0;for(const j of ids)A+=O.A[j];for(const j of ids)O.h[j]+=p.rate*dt/A;p.left-=dt;if(p.left<=0)OC.pours.splice(k,1)}
+  if(ice){OC.mode='frozen';return}
+  forceTides();acc+=dT;const md=O.maxDt(),t0=performance.now();let n=0;
+  // stepping only when enough time has built up for one stable step (real-time play: one step every ~half a minute of game time)
+  while(acc>=Math.min(md,30)&&performance.now()-t0<budgetMs){const dt=Math.min(acc,md);O.step(dt);acc-=dt;n++}
+  if(acc>3*3600){/* the clock runs far ahead of what the sea can be stepped through without lag: the ocean shows the settled (equilibrium) tide; lakes keep flowing at the pace the budget allows */equil();acc=0;OC.mode='equilibrium'}else OC.mode='dynamic';
+  OC.stats.steps=n;OC.stats.ms=performance.now()-t0}
+ // the sea level at the camera (m, relative to rest) and its slope east / north, for the ground tiles
+ const _v=new T.Vector3();
+ function local(){const la=st.lat,lo=st.lon,x=Math.cos(la)*Math.cos(lo),y=Math.sin(la),z=-Math.cos(la)*Math.sin(lo);const i=O.near(x,y,z);
+  const eta=j=>O.b[j]+O.h[j]-(ocn[j]?0:b0[j]);// wet sea surface relative to the resting sea (0)
+  if(!ocn[i]&&O.h[i]<.5){OC.eta0=0;OC.gE=OC.gN=0;OC.here=null;return}
+  const e0=eta(i),R=O.R;const eE=[-Math.sin(lo),0,-Math.cos(lo)],eN=[-Math.sin(la)*Math.cos(lo),Math.cos(la),Math.sin(la)*Math.sin(lo)];
+  let sxx=0,sxy=0,syy=0,sxe=0,sye=0;for(const j of O.nbr[i]){if(!ocn[j]&&O.h[j]<.5)continue;const dx=(O.U[j*3]-x)*R,dy=(O.U[j*3+1]-y)*R,dz=(O.U[j*3+2]-z)*R,a=dx*eE[0]+dy*eE[1]+dz*eE[2],b=dx*eN[0]+dy*eN[1]+dz*eN[2],de=eta(j)-e0;sxx+=a*a;sxy+=a*b;syy+=b*b;sxe+=a*de;sye+=b*de}
+  const det=sxx*syy-sxy*sxy;let gE=0,gN=0;if(Math.abs(det)>1e-6){gE=(syy*sxe-sxy*sye)/det;gN=(sxx*sye-sxy*sxe)/det}
+  // the camera sits between nodes: move the value from node i to the camera along the slope
+  const dx=(x-O.U[i*3])*R,dy=(y-O.U[i*3+1])*R,dz=(z-O.U[i*3+2])*R;const e=e0+gE*(dx*eE[0]+dy*eE[1]+dz*eE[2])+gN*(dx*eN[0]+dy*eN[1]+dz*eN[2]);
+  OC.eta0=e;OC.gE=gE;OC.gN=gN;OC.here=i}
+ // tide at any spot (km), for floating models
+ window.__td294=(la,lo)=>{if(!OC.on||OC.here==null||OC.body!==S.body)return 0;const Rk=B[S.body][0];let dl=lo-st.lon;dl-=Math.round(dl/6.283185307)*6.283185307;const dE=dl*Math.cos(la)*Rk,dN=(la-st.lat)*Rk;if(Math.abs(dE)>300||Math.abs(dN)>300)return 0;return(OC.eta0+(OC.gE*dE+OC.gN*dN)*1000)*.001};/* km, near the camera (where floating models are drawn) */
+ /* flood layer seen from space: water standing on land (flooded coasts, poured lakes) and seabed left dry by the tide */
+ function dkOf(){let lm=0;for(let e=0;e<O.E;e++)lm+=O.L[e];lm/=O.E*O.R;return B[S.body][0]*lm*lm*.5+4}/* km: sag of the cells + relief */
+ /* v294: the flood layer draws water wherever the solver's water level stands above the real ground of the height map (1024x512), so a flooded coast or a poured lake follows the terrain's contours instead of the coarse cells. Sea on the map is left to the planet's own ocean. */
+ let hTex=null;function mkHTex(){const h=hmNow();if(!h||!h.o||!(h.W>8))return null;const W=h.W,H=h.H,d=new Uint8Array(W*H*2);for(let k=0;k<W*H;k++){d[k*2]=Math.max(0,Math.min(255,Math.round(h.o[k]*255)));d[k*2+1]=h.w&&h.w[k]?255:0}
+  const t=new T.DataTexture(d,W,H,T.LuminanceAlphaFormat,T.UnsignedByteType);t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.magFilter=t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t}
+ function mkShell(){const N=O.N,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*3),3));g.setAttribute('lv',new T.BufferAttribute(new Float32Array(N),1));g.setAttribute('gb',new T.BufferAttribute(new Float32Array(N),1));g.setAttribute('dr',new T.BufferAttribute(new Float32Array(N),1));g.setIndex(new T.BufferAttribute(O.IDX,1));
+  hTex=mkHTex();
+  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{sun:U.sun,ice:{value:0},dk:{value:dkOf()},hT:{value:hTex},hasT:{value:hTex?1:0},hs:{value:1000}},
+   /* the coarse cells are flat triangles that sag km below the round ground; each vertex is moved toward the camera along its own view line (same spot on screen, only the depth changes) so the ground does not hide it */
+   vertexShader:`attribute float lv,gb,dr;uniform float dk;varying float vl,vg,vd;varying vec3 vn,vw,vp;void main(){vl=lv;vg=gb;vd=dr;vp=position;vec4 w=modelMatrix*vec4(position,1.);vw=w.xyz;vn=normalize(mat3(modelMatrix)*position);vec3 tc=cameraPosition-w.xyz;w.xyz+=tc*min(dk/max(length(tc),1e-3),.5);gl_Position=projectionMatrix*viewMatrix*w;}`,
+   fragmentShader:`uniform vec3 sun;uniform float ice,hasT,hs;uniform sampler2D hT;varying float vl,vg,vd;varying vec3 vn,vw,vp;void main(){vec3 q=normalize(vp);vec2 uv=vec2(atan(-q.z,q.x)/6.2831853+.5,.5-asin(clamp(q.y,-1.,1.))/3.1415927);
+    vec2 t=hasT>.5?texture2D(hT,uv).ra:vec2(vg/max(hs,1.),0.);float gr=t.x*hs,sea=step(.5,t.y),dep=vl-gr,qz=hs/255.;
+    float a=smoothstep(qz*.6+.5,qz*1.6+4.,dep)*(1.-sea),b=smoothstep(.5,1.,vd)*sea;if(a+b<.02)discard;vec3 n=normalize(vn),L=normalize(sun),V=normalize(cameraPosition-vw);
+    float dif=max(dot(n,L),0.),F=.02+.98*pow(1.-max(dot(n,V),0.),5.),sp=pow(max(dot(normalize(L+V),n),0.),60.)*step(0.,dot(n,L));
+    vec3 deep=vec3(.01,.06,.16),shal=vec3(.05,.28,.36),w=mix(shal,deep,smoothstep(5.,800.,dep))*(.12+.9*dif)+vec3(.45,.6,.85)*F*(.2+.8*dif)+sp*.7;
+    w=mix(w,vec3(.82,.88,.94)*(.2+.8*dif),ice);vec3 mud=vec3(.36,.31,.24)*(.15+.85*dif);
+    gl_FragColor=vec4(a>0.?w:mud,a>0.?a*mix(.72,.95,smoothstep(5.,300.,dep)):b*.9);}`});
+  shell=new T.Mesh(g,m);shell.frustumCulled=false;shell.renderOrder=2;shell.visible=false;shell.onBeforeRender=()=>{shell.position.copy(P.position);shell.quaternion.copy(P.quaternion);shell.updateMatrixWorld()};sc.add(shell)}
+ function updShell(){if(!shell)mkShell();const N=O.N,Rk=B[S.body][0],A=shell.geometry.attributes,p=A.position.array,lv=A.lv.array,gb=A.gb.array,dr=A.dr.array;let any=0;
+  shell.material.uniforms.hs.value=Math.max(1,(+U.bmS.value||0)*1000);
+  const wet=i=>ocn[i]?O.h[i]>.5:O.h[i]>.5;
+  for(let i=0;i<N;i++){const land=!ocn[i];let L=-1e5;if(wet(i))L=O.b[i]+O.h[i];else{/* a dry cell next to water: the neighbours' water surface carries on into it, so low ground inside the cell floods and higher ground stays dry */for(const j of O.nbr[i])if(wet(j))L=Math.max(L,O.b[j]+O.h[j])}
+   lv[i]=L;gb[i]=land?b0[i]:0;const d=ocn[i]&&O.h[i]<.5?1:0;dr[i]=d;if((land&&O.h[i]>.5)||d)any++;
+   const r=Rk+Math.max(0,(land?b0[i]:0)+O.h[i]*(land?1:0))*.001+.05;p[i*3]=O.U[i*3]*r;p[i*3+1]=O.U[i*3+1]*r;p[i*3+2]=O.U[i*3+2]*r}
+  OC.stats.flooded=any;shell.visible=any>0&&(+st.alt||0)>120;/* far view only: up close the ground tiles draw the coast and the tide on the sea */if(any){for(const k in A)A[k].needsUpdate=true;shell.geometry.computeBoundingSphere()}
+  shell.material.uniforms.ice.value=ice?1:0}
+ let shT=0;
+ function tick(){try{
+  if(S.tide294===false){if(OC.on){OC.on=false;U.td294.value.w=0;if(shell)shell.visible=false}return}
+  if(!B[S.body]||(B[S.body][0]||0)<50){U.td294.value.w=0;return}
+  if(!O||OC.body!==S.body||((bt&&bt.img!==imgRef||hmNow()!==hmRef)&&performance.now()-lastBuildT>3000&&!OC.pours.length))build();/* rebuilt when the planet's map or height map changes */
+  step((LOWMEM284||S.mob)?3:5);
+  local();U.td294.value.set(OC.eta0*.001,OC.gE,OC.gN,Math.abs(OC.eta0)>1e-4||OC.gE||OC.gN?1:0);
+  const now=performance.now();if(now-shT>400){shT=now;updShell()}else if(shell&&OC.stats.flooded)shell.visible=(+st.alt||0)>120;
+ }catch(e){if(!window.__oc294e){window.__oc294e=1;console.warn('ocean v294',e)}}}
+ setInterval(tick,100);
+ /* pour water at a spot: vol m^3 over secs seconds of game time */
+ OC._sh=()=>shell;/* v294: for tests */OC.pour=(la,lo,vol,secs)=>{if(!O)build();const i=O.near(Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo));secs=secs||600;OC.pours.push({i,rate:vol/secs,left:secs});return i};
+ OC.reset=()=>{O=null;OC.pours.length=0};
+
+ /* UI: switch + pour picker in the Water panel, and a live status line */
+ (function(){const $i=id=>document.getElementById(id),on=$i('td294on'),pr=$i('pr294'),stE=$i('td294st');if(!on)return;
+  on.checked=S.tide294!==false;on.onchange=()=>{S.tide294=on.checked;try{sv()}catch(e){}};
+  const VOL=[0,1e12,1e14,1e16];let d0=null;const cv=r.domElement;
+  cv.addEventListener('pointerdown',e=>{d0={x:e.clientX,y:e.clientY,t:performance.now()}});
+  cv.addEventListener('pointerup',e=>{const k=+pr.value||0;if(!k||!d0)return;const mv=Math.hypot(e.clientX-d0.x,e.clientY-d0.y),dt=performance.now()-d0.t;d0=null;if(mv>8||dt>600)return;
+   try{const R=B[S.body][0],rc=cv.getBoundingClientRect(),x=2*(e.clientX-rc.left)/rc.width-1,y=1-2*(e.clientY-rc.top)/rc.height,th=Math.tan(cam.fov*Math.PI/360),
+    d=new T.Vector3(x*th*cam.aspect,y*th,-1).normalize().applyQuaternion(cam.quaternion),o=cam.position.clone(),oc=o.clone().sub(P.position),b=oc.dot(d),c=oc.dot(oc)-R*R,disc=b*b-c;
+    if(disc<0||-b-Math.sqrt(disc)<=0)return;const q=o.addScaledVector(d,-b-Math.sqrt(disc)).sub(P.position).applyQuaternion(P.quaternion.clone().invert()).normalize();
+    const la=Math.asin(Math.max(-1,Math.min(1,q.y))),lo=Math.atan2(-q.z,q.x);OC.pour(la,lo,VOL[k],3600);try{toast('💧 Pouring '+pr.options[k].text.split('·')[1].trim()+' of water: it runs downhill by gravity',2600)}catch(_){}}catch(err){console.warn('pour v294',err)}});
+  setInterval(()=>{try{const det=document.getElementById('td294on').closest('details');if(det&&!det.open)return;if(!OC.on||!OC.O){stE.textContent='Whole-planet water is off.';return}
+   const e=OC.eta0,mode=OC.mode==='equilibrium'?' (clock too fast to step: settled tide shown)':OC.mode==='frozen'?' · frozen solid':'';
+   stE.textContent=(OC.here!=null?'Sea level here: '+(e>=0?'+':'')+(Math.abs(e)<10?e.toFixed(2):Math.round(e).toLocaleString('en-US'))+' m (tide)':'No sea under you')+' · '+(OC.stats.bodies||0)+' bodies pulling'+(OC.stats.flooded?' · '+OC.stats.flooded+' flooded or dried cells':'')+(OC.pours.length?' · pouring…':'')+mode}catch(_){}},1000);
+ })();
+}catch(e){console.warn('ocean v294',e)}})();
 </script>
 <script id="back-v263">
 /* v263: the phone's Back button works inside the app: each press closes the top panel (or ends follow / playback / UI-off);
