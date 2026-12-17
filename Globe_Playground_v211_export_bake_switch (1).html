@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><script>/* v271: Google sign-in and Drive switch belong to this device: never written into save files, never wiped by loading one */function GP_PRIV(k){return/^ls3d_(gd_|gcid$|cloud$)/.test(k)}</script><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Globe Playground</title><meta name="application-name" content="Globe Playground"><meta name="apple-mobile-web-app-title" content="Globe Playground">
+<!DOCTYPE html><html><head><script>/* v271: Google sign-in and Drive switch belong to this device: never written into save files, never wiped by loading one */function GP_PRIV(k){return/^ls3d_(gd_|gcid$|cloud$)/.test(k)}/* v300: a browser with no settings at all is a fresh visit or cleared data: the built-in Earth pack also brings back its settings */try{if(!localStorage.getItem('ls3d'))localStorage.setItem('gp_e300f','1');const q=localStorage.getItem('gp_e300ls');if(q){/* the settings of a finished Earth install are written here, before any game code, so the page that downloaded it can't overwrite them while it unloads */const m=JSON.parse(q);Object.keys(m).forEach(k=>{if(m[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,m[k])});localStorage.removeItem('gp_e300ls');localStorage.removeItem('gp_e300f')}}catch(e){}</script><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Globe Playground</title><meta name="application-name" content="Globe Playground"><meta name="apple-mobile-web-app-title" content="Globe Playground">
 <style id="zoom292">/* v292: every element blocks pinch-zoom and double-tap zoom by default (any explicit touch-action rule still wins: :where has no specificity). Inside the Blogger iframe a pinch on a label, popup or button used to zoom the whole Blogger page */:where(*){touch-action:pan-x pan-y}</style><script>
 // Block BROWSER/page zoom only. The globe's own pinch zoom uses pointer events, which these handlers leave alone.
 (function(){
@@ -2585,7 +2585,33 @@ async function txnDrop(){const ks=(await dbKeys())||[];for(const k of ks)if(/^__
 async function txnBoot(){let tx=null;try{tx=JSON.parse(localStorage.getItem('gp_txn')||'null')}catch(e){}if(!tx)return;
  if(tx.st==='commit'){const cp=$('cp');cp.classList.add('on');const gp=(p,a,b)=>{$('cb').style.width=p+'%';$('ct').textContent=a;$('cs').textContent=b||''};gp(80,'Finishing the restore that was interrupted','');try{await txnCommit(gp)}catch(e){await txnDrop();window.__imp=0;cp.classList.remove('on');toast('The interrupted restore could not be finished, so nothing was changed.',8000)}return}
  await txnDrop();toast('The last restore stopped part way, so nothing was changed: your globe is exactly as it was before.',9000)}
-txnBoot();
+/* v300: the built-in Earth is the owner's Earth. Folder earth300/ beside the game holds its pictures (lossless; same pixels as
+   the owner's save of 2026-12-17) and pack.json its settings. Whenever Earth is the globe and this browser has no Earth picture
+   (first visit, cleared site data, storage evicted by the browser), the pack is put back and the page reloads.
+   Fresh browser (gp_e300f): every setting of the pack. Existing settings: only Earth's own (layers, specular, atmosphere, clouds look);
+   the rest of the user's settings stay. gp_e300 (device only) = {k: pack keys, z: size of the Earth picture} so the Drive
+   "browser looks empty" check still offers a restore when nothing but the built-in Earth is here. */
+const E300LOOK=['nlay','spec','spm','spopacity','spcolor','spfade','gmn','gminv','cop','ccolor','cvol','cvd','cfade','cshadow','cshadamt','cshadlen','hd','hI','hb','hcol','usat','nsb','nlb','sbmax','sbfar','bmp','bmm','tilt','ice','sea','seaSn','seaIc','seaVg','seaV','seaPt','seaTs','seaSp'];
+function e300Only(b){try{const g=JSON.parse(localStorage.getItem('gp_e300')||'null');if(!g)return false;if(b&&b.size!==g.z)return false;const K=new Set(g.k);return!keyset||[...keyset].every(k=>K.has(k))}catch(e){return false}}
+async function e300Boot(){let tx=null;try{tx=localStorage.getItem('gp_txn')}catch(e){}if(tx||window.__imp||location.protocol==='file:')return;
+ if((S.body||'earth')!=='earth')return;let have=null;try{have=await dbopRaw('get','earth')}catch(e){}if(have instanceof Blob)return;
+ const cp=$('cp'),gp=(p,a,b)=>{$('cb').style.width=p+'%';$('ct').textContent=a;$('cs').textContent=b||''};
+ try{const base=new URL('earth300/',location.href).href,r0=await fetch(base+'pack.json',{cache:'no-cache'});if(!r0.ok)throw new Error('pack '+r0.status);const pk=await r0.json();
+  const fresh=localStorage.getItem('gp_e300f')==='1';window.__imp=1;cp.classList.add('on');$('cx').onclick=()=>{};gp(2,'Loading the built-in Earth','');await nf();
+  const files={},tot=pk.blobs.reduce((a,b)=>files[b.f]?a:(files[b.f]=1,a+b.z),0);let got=0;const F={};
+  for(const f of Object.keys(files)){let r=null;for(let t=0;t<3&&!(r&&r.ok);t++){try{r=await fetch(base+f)}catch(e){r=null}}if(!r||!r.ok)throw new Error('could not download '+f);
+   const rd=r.body&&r.body.getReader?r.body.getReader():null;let blob;if(rd){const parts=[];for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;gp(3+85*got/tot,'Loading the built-in Earth',(got/1048576).toFixed(0)+' of '+(tot/1048576).toFixed(0)+' MB')}blob=new Blob(parts)}else{blob=await r.blob();got+=blob.size}F[f]=blob}
+  gp(90,'Putting Earth in place','');const ord=pk.blobs.filter(b=>b.k!=='earth').concat(pk.blobs.filter(b=>b.k==='earth'));
+  for(const b of ord){let v;try{v=new File([F[b.f]],b.n||b.k,{type:b.t})}catch(e){v=new Blob([F[b.f]],{type:b.t})}await dbop('put',b.k,v)}
+  const M={},LS=k=>k in M?M[k]:localStorage.getItem(k);
+  if(fresh){Object.keys(pk.ls).forEach(k=>M[k]=pk.ls[k]);try{if(LOWMEM284&&pk.dev&&!localStorage.getItem('gp_gfx288')){M.gp_gfx288=JSON.stringify(pk.dev);const o=JSON.parse(M.ls3d);Object.assign(o,pk.dev);M.ls3d=JSON.stringify(o)}}catch(e){}}
+  else{Object.keys(pk.ls).forEach(k=>{if(/_earth/.test(k))M[k]=pk.ls[k]});Object.keys(localStorage).forEach(k=>{if(/^ls3d_specname_earth/.test(k)&&!(k in pk.ls))M[k]=null});
+   const o=JSON.parse(localStorage.getItem('ls3d')||'{}'),n=JSON.parse(pk.ls.ls3d);E300LOOK.forEach(k=>{if(k in n)o[k]=n[k]});o.cg=Object.assign({},o.cg||{},{earth:n.cg.earth});M.ls3d=JSON.stringify(o)}
+  const a=JSON.parse(LS('ls3d_atm246')||'{}')||{};a.earth=pk.atm;M.ls3d_atm246=JSON.stringify(a);
+  localStorage.setItem('gp_e300',JSON.stringify({k:pk.blobs.map(b=>b.k),z:F[pk.blobs.find(b=>b.k==='earth').f].size,t:Date.now()}));localStorage.setItem('gp_e300ls',JSON.stringify(M));
+  gp(100,'Earth is back','Reloading…');await new Promise(r2=>setTimeout(r2,500));location.reload()}
+ catch(e){window.__imp=0;cp.classList.remove('on');try{toast('The built-in Earth could not be loaded right now ('+(e&&e.message||e)+'). It will try again next time.',7000)}catch(e2){}}}
+txnBoot();e300Boot();
 const SP_IGN=/^ls3d_(backup|keys|probe|lost|restored|vr2|abpend)$/;
 /* 💾 lights up only for YOUR changes: a slider, picker, switch, file or button you used in the last 4 s. The game's own
    background writes (orbit clock, camera, health checks) and dragging or zooming the globe never count. */
@@ -14348,7 +14374,7 @@ function paintAll(){for(const el of mounts){if(!el.isConnected){mounts.delete(el
 async function refresh(force){dev=await devUse();paintAll();if(signed())fetchProf(force)}
 async function signIn(){try{await gdToken(true);gd276On();hideGsp(1);say('☁ Signed in. Drive backup is on: every 💾 save is copied to your Google Drive.',6000);await refresh(1);afterSignIn()}catch(e){say('⚠ '+((e&&e.message)||e),6000)}}
 /* right after signing in: if this browser looks empty (for example after it cleared its storage) and Drive has a backup, offer to bring it back; otherwise make the first backup */
-async function afterSignIn(){try{const L=await gdFind(gdTok);let empty=true;try{const b=await dbop('get',S.body);if(b instanceof Blob)empty=false}catch(e){}try{if(keyset&&keyset.size)empty=false}catch(e){}try{if((slMeta()||[]).some(Boolean))empty=false}catch(e){}
+async function afterSignIn(){try{const L=await gdFind(gdTok);let empty=true;try{const b=await dbop('get',S.body);if(b instanceof Blob&&!e300Only(b))empty=false}catch(e){}try{if(keyset&&keyset.size&&!e300Only())empty=false}catch(e){}try{if((slMeta()||[]).some(Boolean))empty=false}catch(e){}
  /* v282: pictures or slots the browser deleted count as empty too (the planets and orbits survive in a different store, which used to hide this) */try{if(+localStorage.getItem('ls3d_lost')>0)empty=true;const k=await dbKeys();if(k&&slMeta().some((m,i)=>m&&k.indexOf('__slot'+(i+1))<0))empty=true}catch(e){}
  if(L.length&&empty){ask282('Welcome back!','Your Google Drive has a backup of your planets from '+new Date(L[0].modifiedTime).toLocaleString()+'.\n\nSaved pictures or slots are missing in this browser. Restore them now?',[['☁ Restore',()=>cloudRestore(),1],['Not now']])}
  else if(!L.length&&!empty){window.__gxBg=1;cloudBackup(false).finally(()=>{window.__gxBg=0})}}catch(e){}}
