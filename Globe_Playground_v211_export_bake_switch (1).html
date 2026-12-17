@@ -5304,7 +5304,7 @@ function mnLook(m){
  if(b*b-(oc.dot(oc)-R*R)>=0&&-b-Math.sqrt(b*b-(oc.dot(oc)-R*R))>0){$('moonStat').textContent=m.name+' is below the horizon right now. Move the time of day forward, or use Fly to moon.';return}
  MN.look={id:m.id,t:0};tgt=0;$('moonStat').textContent='Turning to '+m.name+'…'}
 function mnLookStep(dt){
- const l=MN.look,m=MN.items.find(x=>x.id===l.id);if(!m||pr.size||FALL.on){MN.look=null;return}
+ const l=MN.look,m=l.id==='__g299'?(window.__g299p&&window.__g299p()?{pos:window.__g299p()}:null):MN.items.find(x=>x.id===l.id);/* v299d: or the body being placed (Add/Alter ghost) */if(!m||pr.size||FALL.on){MN.look=null;return}
  l.t+=dt;const d=m.pos.clone().sub(new V(0,st.alt,0)).normalize(),wantHd=Math.atan2(d.x,-d.z),wantPt=Math.atan2(d.y,Math.hypot(d.x,d.z)),kk=1-Math.exp(-dt*3.2);
  let dh=wantHd;if(dh>Math.PI)dh-=MN_TAU;if(dh<-Math.PI)dh+=MN_TAU;st.hd+=dh*kk;st.pt+=(clamp(wantPt,-1.5,1.3)-st.pt)*kk;
  if((Math.abs(dh)<.01&&Math.abs(wantPt-st.pt)<.01)||l.t>4)MN.look=null}
@@ -5594,7 +5594,7 @@ let RB259=0,SD259=null;function frameBody(t){if(busy)return;const R=B[S.body][0]
  if((hl.sl||hl.sr)&&!FALL.on&&!MN.cam){const v=Math.min(Math.max(st.alt,.004)*.9,R*.3)*dt*S.msp*(hl.sr?1:-1);if(!(window.UWX&&UWX.swim(dt,0,hl.sr?1:-1)))mv(v*Math.cos(st.hd),-v*Math.sin(st.hd))}
  if(!FALL.on&&!MN.cam&&!pr.size&&st.alt>=3&&(st.pv[0]||st.pv[1])){mvO234(st.pv[0]*dt,st.pv[1]*dt);const k=Math.exp(-dt*3);st.pv[0]*=k;st.pv[1]*=k;if(Math.hypot(st.pv[0],st.pv[1])<st.alt*1e-4)st.pv=[0,0]}if(DRIVE.on)driveStep(dt);
  {const kz=1-Math.exp(-dt*st.zr);st.alt=Math.exp(Math.log(st.alt)+(Math.log(st.zt)-Math.log(st.alt))*kz)}SG('cinematic',()=>cinStep(dt));SG('okstep',()=>okStep(dt));const a=Math.min(st.alt,3e9)/* v232: past ~20 AU the camera stays put for precision; the HUD and the Sun glow use the true distance */;
- if(tgt&&tgt<50&&a<R*.5){const k=clamp(1-Math.log(a/50)/Math.log(R*.5/50),0,1);st.pt+=(-.15-st.pt)*.06*k}if(a>R*1.2&&!tgt&&!MN.cam&&!MN.look&&!CIN.playing&&!(CIN.hold>performance.now()))st.pt+=(-1.5708-st.pt)*.05;
+ if(tgt&&tgt<50&&a<R*.5){const k=clamp(1-Math.log(a/50)/Math.log(R*.5/50),0,1);st.pt+=(-.15-st.pt)*.06*k}if(a>R*1.2&&!tgt&&!MN.cam&&!MN.look&&!(window.__g299on&&window.__g299on())&&!CIN.playing&&!(CIN.hold>performance.now()))st.pt+=(-1.5708-st.pt)*.05;
  try{lvl260()}catch(e){}SG('asteroid-pre',()=>AST.pre(dt));const cl=Math.cos(st.lat),sl=Math.sin(st.lat),co=Math.cos(st.lon),so=Math.sin(st.lon),n=new V(cl*co,sl,-cl*so),e=new V(-so,0,-co),no=new V(-sl*co,cl,sl*so),ch=Math.cos(st.hd),sh=Math.sin(st.hd),f=no.clone().multiplyScalar(ch).addScaledVector(e,sh);
  X.crossVectors(f,n);Z.copy(f).negate();q4.makeBasis(X,n,Z);P.quaternion.setFromRotationMatrix(q4.clone().transpose());try{U.uReliefAx.value.set(0,1,0).applyQuaternion(P.quaternion)}catch(_e){};const wgt=1-clamp((a-100)/60,0,1)/* v217: detailed terrain + ocean surface stays on up to 100 km camera height (was 25 km, gone by 90) */,hR=hCPU(st.lat,st.lon),kAlt=1-clamp((a-1)/Math.max(3,2*hR),0,1),kClr=hR>1e-4?1-(a-.5)/(1.5*hR+1):0,kT=clamp(Math.max(kAlt,kClr),0,1);if(st.hk==null)st.hk=kT;st.hk+=(kT-st.hk)*(1-Math.exp(-dt*6));GU.h0k.value=st.hk;{/* Terrain-follow offset: the GPU used the camera-point height every frame, so crossing relief/coast slid the whole world (and horizon) up and down. Follow it slowly instead, and only snap to exact when the camera would get within 30% of its altitude of the ground (or is within ~100 m of it). */let hc=hR;try{if(hm){const q=hFullAt(st.lat,st.lon,0,0)+impHcpu(0,0);if(isFinite(q))hc=q}}catch(_e){}let _gpr=null,_hcCpu=hc;try{_gpr=gpuGround(a,R);if(_gpr&&isFinite(_gpr[0]))hc=_gpr[0];else _gpr=null}catch(_e){_gpr=null}let _gwc=-1e9;try{if(OWG.on&&!(hc>0)){const ec=OWG.enOf(st.lat,st.lon),gw=OWG.h(ec[0],ec[1],OWG.dmAt(st.lat,st.lon));if(isFinite(gw)&&gw>0)_gwc=gw}}catch(_e){}if(st.mk==null)st.mk=1;{let md=0;try{md=(window.__tfMod||(typeof AST!=='undefined'&&AST&&AST.imps&&AST.imps.length))?1:0}catch(_e){}st.mk+=((md?0:1)-st.mk)*(1-Math.exp(-dt*4));if(!isFinite(st.mk))st.mk=1}/* v88: camera and terrain are decoupled. The old offset was hc*hk where hk (a function of ALTITUDE) went 0.9 -> 0 between ~1 and ~6 km, so zooming out slid the whole ground up/down by ~hc*dhk (about 2 km over a plateau), and the raw per-frame ground height under the camera made the world bob whenever the camera moved. Now the offset target depends on the ground under the camera only, fades out solely at orbital altitudes (same 25-90 km window as the tile/sphere crossfade), is smoothed over time, and a clearance floor (30% of altitude, evaluated in the tile shader with the GPU's own camera-point height) keeps the camera above the ground without the world following every bump. *//* v94: ring radii and the fall-back speed no longer have 12/40/90 m floors, so at 2-20 m the camera follows the ground under it instead of hovering over the highest bump within 90 m */ /* v91 camera hitbox: the clearance floor now checks the highest ground in a ring around the camera (radius ~0.6a and ~1.5a), not just the single point under it, so walls and ridges lift the camera before it can sink into them */let hcm=Math.max(hc,_gwc),_hardF=-1e9;if(hm&&a<50){try{/* v92 hitbox: wider rings (3rd ring ~4a, only low down) cover how far the camera travels in a frame or two (it moves ~0.9a per second), so walls and ridges are seen before the camera reaches them */const _r1=Math.min(2,Math.max(.0012,.6*a)),_r2=Math.min(5,Math.max(.003,1.5*a)),_r3=Math.min(8,Math.max(.006,4*a)),_n=a<5?24:16;for(let _i=0;_i<_n;_i++){const _r=_i<8?_r1:_i<16?_r2:_r3,_g=(_i&7)*.78539816+(_i>=16?.3927:0),_ex=_r*Math.cos(_g),_ey=_r*Math.sin(_g),_la=st.lat+_ey/R,_lo=st.lon+_ex/(R*cpEN(_ey,R)),_q=(_gpr&&isFinite(_gpr[1+_i]))?_gpr[1+_i]:hFullAt(_la,_lo,_ex,_ey)+impHcpu(_ex,_ey);{/* v96: low down, ground that is farther away may be higher by up to ~0.8 m per m of distance (about 39 degrees) before it lifts the camera; steeper walls still do. Without this, steep bump-map relief lifted the camera 5-10 m above the ground under it */const _qe=_q-_r*.8*clamp(1-a/.05,0,1);if(isFinite(_qe)&&_qe>hcm)hcm=_qe}}/* hard floor: never below ~55% of the normal clearance above the highest ground found, whatever the smoothing is doing */_hardF=hcm-a+Math.max(.002,.3*a)}catch(_e){}}const Lx=hc*wgt,sw=1,Ls0=Math.max(0,hcm-a+Math.max(.002,.3*a));{let _dl=st.lon-(st._Llo==null?st.lon:st._Llo);_dl-=6.283185307*Math.round(_dl/6.283185307);const _jd=Math.hypot(_dl*R*Math.max(.05,Math.cos(st.lat)),(st.lat-(st._Lla==null?st.lat:st._Lla))*R);st._Lla=st.lat;st._Llo=st.lon;/* v97: the camera-height offset (Ls) and clearance floor (Lf) are eased over time, but when the bump strength, terrain slider or bump map changes the ground under the camera changes INSTANTLY (CPU and GPU both read the new value). The eased offset then lagged behind, so with bump going down the ground sank away under a camera that still believed it was at the old height (floating), and going up the ground rose into it. Now any change to the terrain relief snaps both smoothers straight to the new ground height. */let _bsg='';try{_bsg=(U.bmS?+U.bmS.value:0).toFixed(5)+'|'+(GU.bmp?+GU.bmp.value:0).toFixed(5)+'|'+((bt&&bt.bt&&bt.bt.uuid)||'')+'|'+(hm?(hm.__sid||(hm.__sid=Math.random().toString(36).slice(2))):'')}catch(_e){}const _bch=(st._bsg!==undefined&&st._bsg!==_bsg);st._bsg=_bsg;st._bchF=_bch;if(st.Ls==null||st.Lb!==S.body||_jd>Math.max(25,6*a)||_bch){st.Ls=st.Ls1=Lx;st.Lb=S.body;st.Lf=st.Lf1=Ls0}}/* v90: two-stage easing (no sudden velocity changes) so the world glides instead of snapping */if(st.Ls1==null||!isFinite(st.Ls1))st.Ls1=st.Ls;{const k=1-Math.exp(-dt*(3+7*clamp(1-a/.05,0,1)));st.Ls1+=(Lx-st.Ls1)*k;st.Ls+=(st.Ls1-st.Ls)*k}/* v89: the clearance floor used to be the raw per-frame ground height under the camera (CPU) plus a second raw GPU copy in the tile shader, so the world snapped up with every bump and then released slowly = terrain jumping up and down. Now one smoothed floor: quick to rise (stays inside the 30% clearance), slow to fall. */if(st.Lf==null||!isFinite(st.Lf))st.Lf=Ls0;if(st.Lf1==null||!isFinite(st.Lf1))st.Lf1=st.Lf;{const _fl=3+7*clamp(1-a/.05,0,1),k1=1-Math.exp(-dt*(Ls0>st.Lf1?16:_fl));st.Lf1+=(Ls0-st.Lf1)*k1;const k2=1-Math.exp(-dt*(st.Lf1>st.Lf?16:_fl));st.Lf+=(st.Lf1-st.Lf)*k2}/* soft max: no corner when the follow offset and the clearance floor swap places */{let _k=(MN.k230||0)+(((MN.cam&&MN.cam.mode!=='back')?1:0)-(MN.k230||0))*(1-Math.exp(-dt*4));MN.k230=_k<1e-4?0:_k>.9999?1:_k}/* v230: eased */const _A=st.Ls,_B=st.Lf,_w=Math.max(.001,.1*a+(Math.min(.1*a,5)-.1*a)*MN.k230)/* v230: while the camera follows a moon / star / planet the smooth-max must not push the planet 2.5% of the altitude away (it put far bodies off-centre) */,_d=Math.abs(_A-_B),Lm=Math.max(_A,_B)+(_d<_w?(_w-_d)*(_w-_d)/(4*_w):0),Le=Math.max(Lm,_hardF);if(Le>Lm){/* keep the smoothed floor in step so it can't pull back under the hard floor next frame */st.Lf1=Math.max(st.Lf1,_hardF);st.Lf=Math.max(st.Lf,_hardF)}/* v98 hover ceiling: the eased offset (Ls/Lf) falls slowly, so walking DOWN a slope left the camera floating well above the ground it reported (HUD: lift 6.8 m above the ground at 2 m altitude). Close to the ground the offset may now be at most ~30% of the altitude (min 0.6 m) above the collision floor (highest ground in the hitbox ring), and the smoothers are pulled down with it so nothing rebounds. Fades out between 20 and 40 m altitude. */let Le2=Le;if(hm&&a<.04){const _cw=clamp(1-(a-.02)/.02,0,1),_ce=hcm+Math.max(.3*a,.0006);if(_cw>0&&Le2>_ce){Le2-=_cw*(Le2-_ce);const _pull=v=>v>Le2?v-_cw*(v-_ce):v;st.Ls=_pull(st.Ls);st.Ls1=_pull(st.Ls1);st.Lf=_pull(st.Lf);st.Lf1=_pull(st.Lf1)}}/* v99 (from reading v77): in the older versions the camera offset below 20 m was EXACTLY the ground under the camera (sw=0 -> Le=Lx, no smoothing) and only the high-altitude view was eased. v96-v98 smoothed it at every altitude, which is why the camera lagged behind the bump terrain. Now below 20 m the offset is the instant collision floor (highest ground in the hitbox ring): it rises immediately, falls with a very fast 40/s follow (and snaps on a bump change), then blends back to the eased offset between 20 and 100 m. */{const _sl=clamp((a-.02)/.08,0,1);if(hm&&_sl<1&&_hardF>-1e8){const _tq=Math.max(0,_hardF);if(st.Lq==null||!isFinite(st.Lq)||st.Lb2!==S.body){st.Lq=_tq;st.Lb2=S.body}else if(_tq>st.Lq||st._bchF)st.Lq=_tq;else st.Lq+=(_tq-st.Lq)*(1-Math.exp(-dt*40));Le2=st.Lq*(1-_sl)+Le2*_sl}else st.Lq=null}st.Leff=Le2;st.Geff=Le2;st.h0=Le2;st.dbg=[hc,hcm,Le2,_hardF,st.Ls,st.Lf,_gpr?1:0,_hcCpu];GU.h0L.value=Le2;GU.h0w.value=sw}P.position.set(0,-R-st.h0-.01-AST.drop,0);P.scale.setScalar(R);SG('mods',()=>modTick(dt));try{lmTick(a,R)}catch(e){if(!window.__lmerr){window.__lmerr=1;console.warn("bootprint",e)}}try{mnTick(dt,a,R)}catch(e){if(!window.__mnerr){window.__mnerr=1;console.warn('moons',e)}}try{rgTick(a,R)}catch(e){if(!window.__rgerr){window.__rgerr=1;console.warn('red giant',e)}}try{sbTick(a,R)}catch(e){if(!window.__sberr){window.__sberr=1;console.warn('sun',e)}}try{updateClouds(a,R)}catch(e){}SG('fall-shells',()=>FALL.shells());
  // Crossfade the orbit sphere out as the full-detail terrain tiles fade in. Without this, both render the same uploaded map at once near the surface.
@@ -13538,7 +13538,10 @@ addEventListener('pointerdown',e=>{if(!AB.on||e.target!==cvs||!AB.mode241||e.__p
 addEventListener('pointermove',e=>{const ad=AB.aimDrag;if(!AB.on||!ad||e.pointerId!==ad.id)return;e.stopImmediatePropagation();e.preventDefault();aimAt241(e.clientX,e.clientY)},true);
 const aimUp241=e=>{const ad=AB.aimDrag;if(ad&&e.pointerId===ad.id&&!e.__p230)AB.aimDrag=null};addEventListener('pointerup',aimUp241,true);addEventListener('pointercancel',aimUp241,true);
 // the aim arrow: shows where the body will go, always while placing
-(function arrowLoop(){requestAnimationFrame(arrowLoop);try{if(!AB.on||!ghost){if(arrow241)arrow241.visible=false;return}
+/* v299d: while Adjust position / direction is on, the camera turns to the body being placed: when adjusting starts and after each drag (not during it, or the body would run from the finger), never after Launch / Apply */
+window.__g299p=()=>AB.on&&ghost?ghost.position:null;window.__g299on=()=>!!(AB.on&&AB.mode241&&ghost);
+(function arrowLoop(){requestAnimationFrame(arrowLoop);try{if(AB.on&&ghost&&AB.mode241&&!AB.drag&&!AB.aimDrag&&!MN.cam){const gp=ghost.position,dc=gp.distanceTo(cam.position);if(!AB.lk299||AB.lk299.m!==AB.mode241||AB.lk299.p.distanceTo(gp)>dc*.03){AB.lk299={p:gp.clone(),m:AB.mode241};MN.look={id:'__g299',t:0};tgt=0}}else if(!AB.mode241)AB.lk299=null;
+ if(!AB.on||!ghost){if(arrow241)arrow241.visible=false;return}
  if(!arrow241){const mt=new THREE.MeshBasicMaterial({color:0x7fd8ff,depthTest:false,transparent:true,opacity:.95}),sh=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,10),mt),hd=new THREE.Mesh(new THREE.ConeGeometry(1,1,14),mt);sh.renderOrder=hd.renderOrder=22;
   arrow241=new THREE.Group();arrow241.add(sh,hd);arrow241.userData={sh,hd,mt};arrow241.frustumCulled=false;sh.frustumCulled=hd.frustumCulled=false;
   arrow241.setDirection=function(w){this.quaternion.setFromUnitVectors(new V3(0,1,0),w)};
@@ -13629,7 +13632,7 @@ async function launch(){if(!AB.on)return;const p=get(AB.par);if(!p)return;if(AB.
    pos:[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]],vel:[p.vel[0]+vd[0]*AB.vel,p.vel[1]+vd[1]*AB.vel,p.vel[2]+vd[2]*AB.vel],parent:p.id,tidal:t==='star'?0:AB.lock,spinH:pre.spin||24,tilt:t==='star'?0:+AB.tilt||0,atm:t==='star'?0:ATM246.glow(AB.air),atmCol:AB.air?AB.air.c:pre.ac,atmH:AB.air&&AB.air.on?+AB.air.h:0,air:t!=='star'&&AB.air?Object.assign({},AB.air):undefined,alive:true,settings:null};
   const blob=AB.file||null;if(blob)b.upl=1;SYS.bodies.push(b);const mm=/(\d+)$/.exec(nm);if(mm&&nm.indexOf(TNAME[t])===0)SYS.seq[t]=Math.max(SYS.seq[t]||0,+mm[1]);
   try{await makeProxy(b,blob)}catch(e){SYS.bodies=SYS.bodies.filter(x=>x!==b);b.alive=false;note((e&&e.message)||'Could not add the body.');go.disabled=false;return}
-  SYS.dirty=1;saveNow();closeAdd(true);pickRef(false);note('🚀 '+nm+' launched around '+bodyName(p)+'.',3000);cam299(b)}
+  SYS.dirty=1;saveNow();closeAdd(true);pickRef(false);note('🚀 '+nm+' launched around '+bodyName(p)+'.',3000)}
  catch(e){err('launch',e);go.disabled=false}}
 
 // ---------- v244: "Alter" an existing body with the same panel (mass, radius, speed, Orbit helper, Adjust position / direction), then Apply
@@ -13778,7 +13781,7 @@ function applyAlter(p){const b=get(AB.edit);if(!b||!b.alive){closeAdd(false);ret
   const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(m&&m.name!==bodyName(b)){m.name=bodyName(b);try{mnPersist()}catch(e){}}
   if(b.id==='sun'){try{syncSun()}catch(e){}}
   const k='x_'+b.id;if(XB[k]){XB[k]=xbEntry(b);xbSave()}   // the body's own globe gets its new size next time it is opened
-  SYS.dirty=1;saveNow();const n=bodyName(b);try{trDrop(b.id)}catch(e){}closeAdd(true);pickRef(false);note('✔ '+n+' altered.',2500);cam299(b)}
+  SYS.dirty=1;saveNow();const n=bodyName(b);try{trDrop(b.id)}catch(e){}closeAdd(true);pickRef(false);note('✔ '+n+' altered.',2500)}
  catch(e){err('alter',e)}}
 
 // ---------- "+ Add body" pill (the old round add-planet button, restyled; its old mode stays in the code for saved gravity planets)
@@ -15167,18 +15170,20 @@ function make(opt){
  const lat=new Float64Array(ny),cl=new Float64Array(ny),clh=new Float64Array(ny+1);
  for(let j=0;j<ny;j++){lat[j]=-Math.PI/2+(j+.5)*Math.PI/ny;cl[j]=Math.cos(lat[j])}
  for(let j=0;j<=ny;j++)clh[j]=Math.cos(-Math.PI/2+j*Math.PI/ny);
- const T=new Float64Array(N),snow=new Float64Array(N),grn=new Float64Array(N),ice=new Float64Array(N),oc=new Float32Array(N),a0=new Float32Array(N),hk=new Float32Array(N),Q=new Float64Array(N);
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,lo=-Math.PI+(i+.5)*2*Math.PI/nx;oc[k]=opt.oc?opt.oc(lat[j],lo):0;a0[k]=opt.alb?opt.alb(lat[j],lo):.25;hk[k]=opt.h?Math.max(0,opt.h(lat[j],lo)):0}
+ const vg=new Float32Array(N),Ts=new Float64Array(N),T=new Float64Array(N),snow=new Float64Array(N),grn=new Float64Array(N),ice=new Float64Array(N),oc=new Float32Array(N),a0=new Float32Array(N),hk=new Float32Array(N),Q=new Float64Array(N);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,lo=-Math.PI+(i+.5)*2*Math.PI/nx;oc[k]=opt.oc?opt.oc(lat[j],lo):0;a0[k]=opt.alb?opt.alb(lat[j],lo):.25;hk[k]=opt.h?Math.max(0,opt.h(lat[j],lo)):0;vg[k]=opt.veg?opt.veg(lat[j],lo):.5}
  /* water vapour comes from the sea: each cell inland keeps 80% of its neighbours' moisture (~2,000 km to drop to a third) */
- const hum=new Float32Array(N);for(let k=0;k<N;k++)hum[k]=oc[k];
- for(let it=0;it<60;it++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;if(oc[k]>=1)continue;
-  const a=hum[j*nx+(i+1)%nx],b=hum[j*nx+(i+nx-1)%nx],c=j>0?hum[k-nx]:hum[k],d=j<ny-1?hum[k+nx]:hum[k];hum[k]=oc[k]+(1-oc[k])*.94*(a+b+c+d)/4}
+ const hum=new Float32Array(N),src=new Float32Array(N);for(let k=0;k<N;k++){src[k]=Math.max(oc[k],.6*vg[k]);hum[k]=src[k]}/* v299d: plants give water back (transpiration), so a rainforest stays humid far inland */
+ for(let it=0;it<60;it++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;if(src[k]>=1)continue;
+  const a=hum[j*nx+(i+1)%nx],b=hum[j*nx+(i+nx-1)%nx],c=j>0?hum[k-nx]:hum[k],d=j<ny-1?hum[k+nx]:hum[k];hum[k]=src[k]+(1-src[k])*.94*(a+b+c+d)/4}
  const M={nx,ny,N,lat,T,snow,grn,ice,oc,a0,hk,Q,hum,t:0,
   P:1,g:9.81,tau:.836,wet:1,Tf:273.15,life:1,spin:OME,K0:1.1e6,KY0:1.9e6,/* v299c: north-south K from Earth's measured poleward heat flow (~5.5 PW at 35 deg with ~0.7 K per degree) */Cw:4.18e6*60,Cl:1.2e6};
  const sc=new Float64Array(Math.max(nx,ny)*4),A=new Float64Array(Math.max(nx,ny)),B=new Float64Array(Math.max(nx,ny)),Cc=new Float64Array(Math.max(nx,ny)),D=new Float64Array(Math.max(nx,ny)),X=new Float64Array(Math.max(nx,ny)),Cap=new Float64Array(N);
- M.init=T0=>{T.fill(T0||288);snow.fill(0);grn.fill(.5);ice.fill(0)};
+ M.init=T0=>{T.fill(T0||288);Ts.fill(T0||288);snow.fill(0);grn.fill(.5);ice.fill(0)};
  const cair=()=>M.P*101325/M.g*1004;
- let GHK=.85;const gh=(Tk,k)=>1+GHK*M.tau*Math.pow(Math.exp(-hk[k]/8.5),1.08)*(M.wet>0?Math.min(1.3,.55+.45*Math.exp(.05*(Tk-288)))*(.85+.15*Math.min(1,hum[k]*1.5)):1);/* v299c: water vapour follows temperature (Clausius-Clapeyron: exponential, so cold winter air holds little and lets heat out; winds mix it far inland), only a little less over dry ground; less air above high ground = less greenhouse */
+ let GHK=.86;const gh=(Tk,k)=>1+GHK*M.tau*Math.pow(Math.exp(-hk[k]/8.5),1.08)*(M.wet>0?Math.min(1.3,.55+.45*Math.exp(.05*(Tk-288)))*(.85+.15*Math.min(1,hum[k]*1.5)):1);/* v299c: water vapour follows temperature (Clausius-Clapeyron: exponential, so cold winter air holds little and lets heat out; winds mix it far inland), only a little less over dry ground; less air above high ground = less greenhouse */
+ /* near-ground air (what a thermometer at 2 m reads): between the air column and the ground skin; with no air it is the ground itself */
+ const t2of=k=>{const l=1-oc[k];return l<.05?T[k]:T[k]+l*(M.P>0?.6:1)*(Ts[k]-T[k])};M.t2=t2of;M.Ts=Ts;
  function albedo(k){const ik=ice[k],sk=Math.min(1,snow[k]/.05),land=1-oc[k],as=.75-.4*grn[k];/* trees stick out of snow: snowy forest reflects ~.35, snowy bare ground ~.75 */
   let a=oc[k]*(.07*(1-ik)+.6*ik)+land*(a0[k]*(1-sk)+as*sk);
   const c=M.P>.05&&M.wet>0?.1+.55*Math.pow(hum[k],1.5):0;/* clouds need water vapour (from the sea): ~.65 over oceans, ~.25 over deserts far inland; they reflect .45 and hide the ground */
@@ -15206,23 +15211,31 @@ function make(opt){
     cyc(A,B,Cc,D,X,nx,sc);for(let i=0;i<nx;i++)T[j*nx+i]=X[i]}
    for(let i=0;i<nx;i++){for(let j=0;j<ny;j++){const k=j*nx+i,f=ca*Ky*dt/(dy*dy*cl[j]*Cap[k]),rm=j>0?f*clh[j]:0,rp=j<ny-1?f*clh[j+1]:0;A[j]=-rm;Cc[j]=-rp;B[j]=1+rm+rp;D[j]=T[k]}
     tri(A,B,Cc,D,X,ny,sc);for(let j=0;j<ny;j++)T[j*nx+i]=X[j]}}
-  /* 3) water: snow, melt (latent heat), sea ice, plants */
-  const pr=M.P>.02?M.wet*1.0/3.156e7:0,yr=dt/86400;
-  for(let k=0;k<N;k++){const land=1-oc[k];let t=T[k];
-   if(land>.05){if(t<M.Tf)snow[k]+=pr*hum[k]*dt*Math.exp(.07*(t-M.Tf-15));/* cold air holds less water (Clausius-Clapeyron, ~7% per K): 1 m/yr of water at 15 C, ~0.3 m at 0 C, ~0.07 at -20 C */
-    else if(snow[k]>0){const m=Math.min(snow[k],(t-M.Tf)*Cap[k]/(LF*RHOW));snow[k]-=m;t-=m*LF*RHOW/Cap[k]}
+  /* 2b) v299d: the ground skin under the air (land only). Sunlight that reaches the ground + downward heat glow of the air (grey air: emissivity 2-2/greenhouse)
+     - the ground's own glow + mixing with the air (stronger in thicker air, ~3x weaker when the ground is colder than the air above it: a stable night / winter inversion)
+     - evaporation takes part of the surplus on wet or green ground. Thin air (Mars) = weak mixing = big day / night swings; no air = the bare ground. */
+  {const hP=M.P>0?8*Math.min(3,M.P):0;
+   for(let k=0;k<N;k++){const land=1-oc[k],ta=T[k];if(land<.05){Ts[k]=ta;continue}
+    const g=gh(ta,k),ea=M.P>0?Math.min(1,Math.max(0,2-2/g)):0,ts=Ts[k],H=hP*(ts<ta?.3:1),be=M.wet>0?Math.min(.75,.2*Math.min(1,hum[k]*2)+.6*vg[k]*Math.max(grn[k],.4)):0;/* soil water: forests and grassland evaporate (roots reach water even in a heat wave), deserts hardly */
+    let net=Q[k]*.8+ea*SIG*ta*ta*ta*ta-SIG*ts*ts*ts*ts;if(net>0)net*=1-be;
+    Ts[k]=ts+dt*(net+H*(ta-ts))/(M.Cl+dt*(4*SIG*ts*ts*ts+H))}}
+  /* 3) water: snow, melt (latent heat), sea ice, plants: they follow the near-ground air (t2) */
+  const pr=M.P>.02?M.wet*.6/3.156e7:0,yr=dt/86400;
+  for(let k=0;k<N;k++){const land=1-oc[k];let t=T[k];const t2=t2of(k);
+   if(land>.05){if(t2<M.Tf)snow[k]+=pr*hum[k]*dt*Math.exp(.07*(t-M.Tf-15));/* cold air holds less water (Clausius-Clapeyron, ~7% per K): 1 m/yr of water at 15 C, ~0.3 m at 0 C, ~0.07 at -20 C */
+    else if(snow[k]>0){const m=Math.min(snow[k],(t2-M.Tf)*Cap[k]/(LF*RHOW));snow[k]-=m;t-=m*LF*RHOW/Cap[k]}
     if(snow[k]>3)snow[k]=3}
    else snow[k]=0;
    ice[k]=oc[k]>.02?Math.min(1,Math.max(0,(M.Tf-1.8-t)/3)):0;
    T[k]=t;
-   const gw=M.life*(t>M.Tf&&snow[k]<.005?Math.exp(-Math.pow((t-295.93)/11,2)):0),tg=gw>grn[k]?25:40;/* 295.93 K = 73 F */
+   const gw=M.life*(t2>M.Tf&&snow[k]<.005?Math.exp(-Math.pow((t2-295.93)/11,2)):0),tg=gw>grn[k]?25:40;/* 295.93 K = 73 F */
    grn[k]+=(gw-grn[k])*(1-Math.exp(-yr/tg))}
   M.t+=dt};
- M.mean=()=>{let s=0,w=0;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){s+=T[j*nx+i]*cl[j];w+=cl[j]}return s/w};
+ M.mean=()=>{let s=0,w=0;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){s+=t2of(j*nx+i)*cl[j];w+=cl[j]}return s/w};
  M.at=(la,lo)=>{const j=Math.min(ny-1,Math.max(0,Math.floor((la+Math.PI/2)/Math.PI*ny))),i=((Math.floor((lo+Math.PI)/(2*Math.PI)*nx)%nx)+nx)%nx;return j*nx+i};
  /* RGBA bytes for the shader: R = sea-level temperature (T + 6.5 K/km x ground height) as 100 K below .. 100 K above freezing,
     G = plants, B = snow pack (0..5 cm water), A = sea ice. Row 0 = south pole (flipY off). */
- M.tex=(out)=>{out=out||new Uint8Array(N*4);for(let k=0;k<N;k++){const tsl=T[k]+6.5*hk[k]-M.Tf;out[k*4]=Math.max(0,Math.min(255,Math.round((tsl+100)/200*255)));out[k*4+1]=Math.round(grn[k]*255);out[k*4+2]=Math.round(Math.min(1,snow[k]/.05)*255);out[k*4+3]=Math.round(ice[k]*255)}return out};
+ M.tex=(out)=>{out=out||new Uint8Array(N*4);for(let k=0;k<N;k++){const tsl=t2of(k)+6.5*hk[k]-M.Tf;out[k*4]=Math.max(0,Math.min(255,Math.round((tsl+100)/200*255)));out[k*4+1]=Math.round(grn[k]*255);out[k*4+2]=Math.round(Math.min(1,snow[k]/.05)*255);out[k*4+3]=Math.round(ice[k]*255)}return out};
  return M}
 G.CLIM299={make,SIG,OME};
 })(typeof window!=='undefined'?window:globalThis);
@@ -15249,6 +15262,8 @@ G.CLIM299={make,SIG,OME};
   const M=CLIM299.make({nx:NX,ny:NY,R:(SOL2.focused().radius||6371),
    oc:(la,lo)=>Math.min(1,Math.max(0,sub(la,lo,(a,b)=>wAt(a,b)>.5?1:0))),
    alb:(la,lo)=>{const i=Math.min(191,Math.floor((lo/6.283185307+.5)*192)),j=Math.min(95,Math.floor((.5-la/Math.PI)*96)),k=(j*192+i)*4,l=(.3*px[k]+.6*px[k+1]+.1*px[k+2])/255;return Math.min(.38,Math.max(.08,.08+.34*Math.pow(l,1.2)))},
+   veg:(la,lo)=>{const i=Math.min(191,Math.floor((lo/6.283185307+.5)*192)),j=Math.min(95,Math.floor((.5-la/Math.PI)*96)),k=(j*192+i)*4,r=px[k],g=px[k+1],bl=px[k+2],l=(.3*r+.6*g+.1*bl)/255;
+    return Math.min(1,Math.max(0,(g-Math.max(r,bl)+6)/18))*(1-Math.min(1,Math.max(0,(l-.45)/.2)))},/* v299d: green, not bright = plants with soil water (lets the ground evaporate) */
    h:(la,lo)=>{try{return Math.max(0,sub(la,lo,(a,b)=>hCPU0(a,b)))}catch(e){return 0}}});
   params(M);return M}
  function orbit(){try{const F=SOL2.focused(),s=SOL2.lightStar&&SOL2.lightStar();if(!F||!s||s===F)return null;
@@ -15283,7 +15298,14 @@ G.CLIM299={make,SIG,OME};
  let pk=0;const pchk=setInterval(()=>{try{if(++pk>40){clearInterval(pchk);return}const pp=r.properties.get(P.material),pr=pp.currentProgram||pp.program;if(!pr)return;clearInterval(pchk);
   const dg=pr.diagnostics;if(dg&&dg.runnable===false){const gl=r.getContext();CL.shaderFail=1;console.warn('globe shader failed',gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS),dg.programLog);const m='⚠ This phone could not build the planet shader ('+gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)+' texture slots). Please send a screenshot.';if(typeof note==='function')note(m,9000);else{const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:12px;right:12px;top:120px;z-index:99999;background:#402;color:#fff;padding:10px;border-radius:10px;font:13px system-ui';document.body.appendChild(d);setTimeout(()=>d.remove(),9000)}}}catch(e){}},500);
  try{const cb=document.getElementById('clim299');if(cb){cb.checked=S.clim299!==0;cb.onchange=()=>{S.clim299=cb.checked?1:0;try{sv()}catch(e){}tick()}}}catch(e){}
- try{const cv=document.getElementById('clv299');if(cv){cv.checked=!!S.clv299;cv.onchange=()=>{S.clv299=cv.checked?1:0;try{sv()}catch(e){}tick()}}}catch(e){}
+ /* v299d: "Heat map" tap box in the Atmosphere panel (beside Atmosphere / Methane), same switch as Settings -> Show heat map */
+ const hmSync=()=>{try{for(const bx of document.querySelectorAll('#atm247 .tb297,#set249 .tb297')){let bt_=bx.querySelector('.hm299');
+   if(!bt_){bt_=document.createElement('button');bt_.type='button';bt_.className='hm299';bt_.setAttribute('aria-pressed','false');
+    bt_.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 14.8V4a2 2 0 1 0-4 0v10.8a4 4 0 1 0 4 0z"/><path d="M12 9v8"/></svg><span>Heat map<small>temperature colours</small></span>';
+    bt_.onclick=e=>{e.stopPropagation();S.clv299=S.clv299?0:1;try{sv()}catch(er){}const cv=document.getElementById('clv299');if(cv)cv.checked=!!S.clv299;tick();hmSync()};bx.appendChild(bt_)}
+   const on=!!S.clv299;bt_.classList.toggle('on',on);bt_.setAttribute('aria-pressed',on?'true':'false');const sv_=bt_.querySelector('svg');if(sv_){sv_.style.opacity=on?'1':'.55';sv_.style.color=on?'#ff9a6b':''}}}catch(e){}};
+ hmSync();setInterval(hmSync,1000);
+ try{const cv=document.getElementById('clv299');if(cv){cv.checked=!!S.clv299;cv.onchange=()=>{S.clv299=cv.checked?1:0;try{sv()}catch(e){}tick();hmSync()}}}catch(e){}
 }catch(e){console.warn('clim299 init',e)}})();
 
 </script>
