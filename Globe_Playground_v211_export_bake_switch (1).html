@@ -958,7 +958,13 @@ vec3 lvEm(int i,float r,vec2 pp,inout vec3 c,float wm,float ty){
  c=mix(c,tc*vec3(.5,.45,.42)*(1.-.6*glow)+vec3(.012),alpha*.92);
  return e*alpha;}
 `;
-const SEAG=`uniform vec4 seaP,seaQ;uniform sampler2D clT299;uniform vec4 clP299;uniform float seaT,bmA,mth297;/* v297: mth297 = 1 for methane seas (freeze at 90.7 K, not 273 K) *//* v293: seaT = how much warmer (+) or colder (-) the whole planet is than Earth's climate (°C, from the heat model); bmA = 1 when the relief map was made automatically from the colours (not real heights: kept out of snow lines) */float seaSnow=0.,seaGr=0.,seaDE=200.,seaTr=0.,seaNz=.5,seaEv=0.;vec3 seaCls=vec3(0.);
+const SEAG=`uniform vec4 seaP,seaQ;
+#ifdef CL299V
+varying vec4 vCl299;
+#else
+uniform sampler2D clT299;
+#endif
+uniform vec4 clP299;uniform float seaT,bmA,mth297;/* v297: mth297 = 1 for methane seas (freeze at 90.7 K, not 273 K) *//* v293: seaT = how much warmer (+) or colder (-) the whole planet is than Earth's climate (°C, from the heat model); bmA = 1 when the relief map was made automatically from the colours (not real heights: kept out of snow lines) */float seaSnow=0.,seaGr=0.,seaDE=200.,seaTr=0.,seaNz=.5,seaEv=0.;vec3 seaCls=vec3(0.);
 float sH2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float sV2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 a=mod(i,512.),b=mod(i+1.,512.);return mix(mix(sH2(a),sH2(vec2(b.x,a.y)),f.x),mix(sH2(vec2(a.x,b.y)),sH2(b),f.x),f.y);}
 float sVc(vec2 p,float cnt){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 a=mod(i,cnt),b=mod(i+1.,cnt);return mix(mix(sH2(a),sH2(vec2(b.x,a.y)),f.x),mix(sH2(vec2(a.x,b.y)),sH2(b),f.x),f.y);}
@@ -1027,7 +1033,13 @@ vec3 seaS(vec3 s0,vec2 uv,vec3 d,vec2 W,float fw){
  float wm=WM(s0),ice0=ICE(s0)*isE,land=(1.-wm)*(1.-ice0);
  if(clP299.x>.5){/* v299: no calendar, no latitude rules: temperature, plants, snow and sea ice come from the heat grid (CLIM299, physics on the real
    sun direction). Ground higher than the cell average is colder by the 6.5 K/km lapse rate. */
-  vec4 cg=texture2D(clT299,uv);float Tsl=cg.r*200.-100.,hk=max(hr*2.-1.,0.)*clP299.y*hb,Tl=Tsl-6.5*hk+(fb2-.5)*1.5+fine*.8;
+  
+#ifdef CL299V
+  vec4 cg=vCl299;/* v299b: the globe sphere reads the heat grid per vertex: its pixel shader is already at the phone limit of texture slots */
+#else
+  vec4 cg=texture2D(clT299,uv);
+#endif
+  float Tsl=cg.r*200.-100.,hk=max(hr*2.-1.,0.)*clP299.y*hb,Tl=Tsl-6.5*hk+(fb2-.5)*1.5+fine*.8;
   vec3 s=s0;
   if(ice0>.02){float m=smoothstep(.35,.65,smoothstep(-1.5,1.5,Tl+(fb-.5)*4.+fine*2.)*seaQ.x);s=mix(s,vec3(.33,.31,.22)*(.75+.5*fb2),m*ice0);}/* map ice melts only where the grid is above freezing */
   if(wm>.02){float crack=1.-abs(2.*sF3L(d*60.+5.,pw*60.)-1.),lead=smoothstep(.9,.97,crack)*(1.-smoothstep(.03,.12,pw*60.))*(1.-smoothstep(.6,.95,cg.a));
@@ -1133,8 +1145,8 @@ vec3 seaGround(vec3 c,vec3 s,float wm,vec2 Tt,float dist){
  tl*=mix(nv,1.,snowW)*(.88+.24*sVc(Tt*.5+17.,32.));
  return mix(c,tl,tw*.92*tvf);}
 `;
-const PV=`uniform sampler2D map,bm;uniform float hasB,bmS,R,uBl,uIc,isE,pRing;varying vec3 vP,vW;void main(){vec3 d=normalize(position);vec2 u=vec2(atan(-d.z,d.x)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5);vec3 col=texture2D(map,u).rgb;float mn=min(col.r,min(col.g,col.b)),ice=smoothstep(uIc-.04,uIc,mn)*(1.-smoothstep(.07,.11,max(col.r,max(col.g,col.b))-mn));float blue=col.b-max(col.r,col.g),ratio=col.b/max(max(col.r,col.g),.004)-uBl,darkOcean=smoothstep(.015,.08,blue)*smoothstep(.22,.04,dot(col,vec3(.3,.6,.1)));float water=isE*max(smoothstep(0.,.045,ratio),darkOcean)*(1.-ice);float h=hasB>.5?texture2D(bm,u).r:.5;float disp=hasB>.5?(1.-water)*clamp((h-.5)*bmS*.0004,-.0018,.0018):0.;/* v215: under the detailed terrain rings this coarse sphere (triangles ~200 km wide) stays flat and just below sea level, so its raised plateaus can no longer hang over valleys as a see-through sheet */if(pRing>0.){float dc=length((modelMatrix*vec4(position,1.)).xyz-cameraPosition),k=smoothstep(pRing*.75,pRing,dc);disp=mix(-.00008,disp,k);}vec3 pp=position+d*disp;vP=pp;vW=(modelMatrix*vec4(pp,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`;
-const P=new T.Mesh(new T.SphereGeometry(1,192,96),new T.ShaderMaterial({transparent:true,depthWrite:true,opacity:1,uniforms:Object.assign({rBlur:{value:0},mapT:{value:(()=>{const t=new T.DataTexture2DArray(new Uint8Array([128,128,128,255]),1,1,1);t.needsUpdate=true;return t})()},hasMT:{value:0},mtG:{value:new T.Vector2(1,1)},map:{value:null},nt:{value:null},hasN:{value:0},specMap:{value:ph},hasSpec:{value:0},specMapF:{value:ph},hasSpecF:{value:0},lyFade:{value:1},spm:{value:1},spopacity:{value:1},spfade:{value:.55},edgeStrength:{value:.35},specColor:{value:new T.Color(1,1,1)},edgeColor:{value:new T.Color(.75,.91,1)},R:{value:6371},fsS:{value:16},pRingSk:{value:0},pCv:{value:new T.Vector4()}},U),extensions:{derivatives:true},vertexShader:PV,fragmentShader:COM+SEAG+`uniform sampler2D map,nt;
+const PV=`uniform sampler2D map,bm,clT299;uniform float hasB,bmS,R,uBl,uIc,isE,pRing;varying vec3 vP,vW;varying vec4 vCl299;void main(){vec3 d=normalize(position);vec2 u=vec2(atan(-d.z,d.x)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5);vCl299=texture2D(clT299,u);vec3 col=texture2D(map,u).rgb;float mn=min(col.r,min(col.g,col.b)),ice=smoothstep(uIc-.04,uIc,mn)*(1.-smoothstep(.07,.11,max(col.r,max(col.g,col.b))-mn));float blue=col.b-max(col.r,col.g),ratio=col.b/max(max(col.r,col.g),.004)-uBl,darkOcean=smoothstep(.015,.08,blue)*smoothstep(.22,.04,dot(col,vec3(.3,.6,.1)));float water=isE*max(smoothstep(0.,.045,ratio),darkOcean)*(1.-ice);float h=hasB>.5?texture2D(bm,u).r:.5;float disp=hasB>.5?(1.-water)*clamp((h-.5)*bmS*.0004,-.0018,.0018):0.;/* v215: under the detailed terrain rings this coarse sphere (triangles ~200 km wide) stays flat and just below sea level, so its raised plateaus can no longer hang over valleys as a see-through sheet */if(pRing>0.){float dc=length((modelMatrix*vec4(position,1.)).xyz-cameraPosition),k=smoothstep(pRing*.75,pRing,dc);disp=mix(-.00008,disp,k);}vec3 pp=position+d*disp;vP=pp;vW=(modelMatrix*vec4(pp,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`;
+const P=new T.Mesh(new T.SphereGeometry(1,192,96),new T.ShaderMaterial({transparent:true,depthWrite:true,opacity:1,uniforms:Object.assign({rBlur:{value:0},mapT:{value:(()=>{const t=new T.DataTexture2DArray(new Uint8Array([128,128,128,255]),1,1,1);t.needsUpdate=true;return t})()},hasMT:{value:0},mtG:{value:new T.Vector2(1,1)},map:{value:null},nt:{value:null},hasN:{value:0},specMap:{value:ph},hasSpec:{value:0},specMapF:{value:ph},hasSpecF:{value:0},lyFade:{value:1},spm:{value:1},spopacity:{value:1},spfade:{value:.55},edgeStrength:{value:.35},specColor:{value:new T.Color(1,1,1)},edgeColor:{value:new T.Color(.75,.91,1)},R:{value:6371},fsS:{value:16},pRingSk:{value:0},pCv:{value:new T.Vector4()}},U),extensions:{derivatives:true},vertexShader:PV,fragmentShader:'#define CL299V\n'+COM+SEAG+`uniform sampler2D map,nt;
 uniform highp sampler2DArray mapT;uniform float hasMT;uniform vec2 mtG;
 /* v224: ultra planet texture = 8 tiles (4 across, 2 down) in one texture array, so a 32k x 16k map fits under the 8k / 16k texture limit */
 vec4 mapX(vec2 u){if(hasMT<.5)return texture2D(map,u);vec2 g=vec2(4.,2.),q=vec2(fract(u.x),clamp(1.-u.y,0.,.99999))*g,c=floor(min(q,g-.00001)),dx=dFdx(u)*g,dy=dFdy(u)*g;if(abs(dx.x)>1.)dx.x=0.;if(abs(dy.x)>1.)dy.x=0.;
@@ -15267,6 +15279,9 @@ G.CLIM299={make,SIG,OME};
   try{const F=SOL2.focused();if(F)F.th293=M.mean()}catch(e){}/* the planet's average temperature (chip, boiling, models) now comes from the grid */
  }catch(e){console.warn('clim299',e)}}
  setInterval(tick,250);CL.tick=tick;
+ /* v299b: if the globe's shader ever fails to build on this device (too many textures for the GPU), say so instead of showing an empty planet */
+ let pk=0;const pchk=setInterval(()=>{try{if(++pk>40){clearInterval(pchk);return}const pp=r.properties.get(P.material),pr=pp.currentProgram||pp.program;if(!pr)return;clearInterval(pchk);
+  const dg=pr.diagnostics;if(dg&&dg.runnable===false){const gl=r.getContext();CL.shaderFail=1;console.warn('globe shader failed',gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS),dg.programLog);const m='⚠ This phone could not build the planet shader ('+gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)+' texture slots). Please send a screenshot.';if(typeof note==='function')note(m,9000);else{const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:12px;right:12px;top:120px;z-index:99999;background:#402;color:#fff;padding:10px;border-radius:10px;font:13px system-ui';document.body.appendChild(d);setTimeout(()=>d.remove(),9000)}}}catch(e){}},500);
  try{const cb=document.getElementById('clim299');if(cb){cb.checked=S.clim299!==0;cb.onchange=()=>{S.clim299=cb.checked?1:0;try{sv()}catch(e){}tick()}}}catch(e){}
  try{const cv=document.getElementById('clv299');if(cv){cv.checked=!!S.clv299;cv.onchange=()=>{S.clv299=cv.checked?1:0;try{sv()}catch(e){}tick()}}}catch(e){}
 }catch(e){console.warn('clim299 init',e)}})();
