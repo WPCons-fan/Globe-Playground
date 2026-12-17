@@ -211,3 +211,21 @@ Read this first in every session. It records how the owner wants work done, plus
 - Orbit another body: changing the parent in the panel keeps no old height (`AB.yoff=0`) and `orbitV` uses the 3D distance. Moon → Mars: was e 0.065 (129k–161k km), now e 0 at launch.
 - Not changed yet: the tide look ("looks off"): need the owner's screenshot. Full-mode GFS still lacks the v297 shader detail.
 - Tests (scratchpad): `vg1-8.js` plants, `hp1.js` heights, `al1.js` panel, `ap1.js` far placement, `pz1.js` pinch, `ol1.js` orbit lines, `ob2.js` orbit another body, `tdv*.js` tide views.
+
+## Real heat grid instead of rule seasons, camera follows Add/Alter (v299)
+- Owner: seasons were "super fake"; wanted pure thermodynamics (sunlight by angle, radiation to space, heat carried by the air biased by rotation, colour from local temperature, 73 °F = ideal for plants), tested standalone first.
+- Standalone test: `heat-sphere-test.html` (rotating sphere + sun, sliders for time speed, day length, tilt, star power; surface / temperature view). Same core as the game.
+- `CLIM299` (script `clim299-js`, core shared with the test page) = 96×48 lat-lon energy-balance grid:
+  - sunlight per cell = cos(angle to every star) averaged over the step (substeps while the planet turns, or the exact daily mean for long steps), × (1 − albedo);
+  - radiation out σT⁴ / greenhouse (implicit); greenhouse = 1 + .84·tau·(thins with height)·(water vapour: humidity and warmth);
+  - heat carried by the air: implicit diffusion, K0 1.1e6 m²/s, east-west stronger and north-south weaker on fast spinners (√(spin/Earth spin)), energy conserved;
+  - heat capacity: 60 m ocean mixed layer, land soil 1.2e6 + .4 × air column;
+  - humidity from the ocean (diffused inland) → clouds (.2 + .45·hum) and snowfall (Clausius–Clapeyron); snow melts with latent heat; sea ice from temperature;
+  - plants `grn` relax toward exp(−((T − 295.93 K)/11)²) (295.93 K = 73 °F), 25 days to green, 40 to brown; none under snow or on methane worlds.
+- Glue `window.CL299`: runs on physics time `SOL2.physT299()` (= SYS.t, not the calendar, which can run ahead of the bodies); 3-year spin-up along the real orbit on load; 4 ms per 250 ms tick budget; texture `U.clT299` (R temp, G green, B snow, A sea ice) + `U.clP299` (on, km per bump unit, wet, heat-map view). The planet's average (`F.th293`) comes from the grid.
+- SEAG branch `clP299.x>.5`: map ice melts where warm, snow from the grid plus mountain lapse rate (6.5 K/km), sea ice, vegetated land between dormant brown and lush; heat-map view with `clP299.w`.
+- Settings: `#clim299` "Real heat & seasons" (`S.clim299`, on by default), `#clv299` "Show heat map" (`S.clv299`).
+- Measured (owner's 4K Earth, 190 days of physics time to late November): global mean 13.9 °C (chip 57 °F), Siberia −11.9, Europe 0.8, Canada 1.2, Sahara 11.7, Amazon 24.7, Australia 20.3. ~1.5 ms per tick.
+- `cam299(b)`: after Add (launch) or Alter (Apply) the camera flies to that body (`mnFlyTo` its proxy; the globe planet → `mnBack`). Old build stayed on the previous planet.
+- Not done yet: "planets show through the atmosphere" (needs the owner's screenshot), tidal water lifted off the body and boiled in space.
+- Tests (scratchpad): `www/th299/t1-4.js` model, `th1-2.js` test page, `ss1.js` subsolar point, `cl1-3.js` game cells and winter shots, `cm1.js` camera, `hs1.js` test page errors; `mk299.py` rebuilds the game script from `www/th299/clim299.js` + `clim299_glue.js`.
