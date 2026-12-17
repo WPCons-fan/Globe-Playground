@@ -2594,23 +2594,45 @@ async function txnBoot(){let tx=null;try{tx=JSON.parse(localStorage.getItem('gp_
 const E300LOOK=['nlay','spec','spm','spopacity','spcolor','spfade','gmn','gminv','cop','ccolor','cvol','cvd','cfade','cshadow','cshadamt','cshadlen','hd','hI','hb','hcol','usat','nsb','nlb','sbmax','sbfar','bmp','bmm','tilt','ice','sea','seaSn','seaIc','seaVg','seaV','seaPt','seaTs','seaSp'];
 function e300Only(b){try{const g=JSON.parse(localStorage.getItem('gp_e300')||'null');if(!g)return false;if(b&&b.size!==g.z)return false;const K=new Set(g.k);return!keyset||[...keyset].every(k=>K.has(k))}catch(e){return false}}
 async function e300Boot(){let tx=null;try{tx=localStorage.getItem('gp_txn')}catch(e){}if(tx||window.__imp||location.protocol==='file:')return;
- if((S.body||'earth')!=='earth')return;let have=null;try{have=await dbopRaw('get','earth')}catch(e){}if(have instanceof Blob)return;
+ if((S.body||'earth')!=='earth')return;
+ /* v300b: the pack also holds the owner's Moon, Venus, Jupiter, Saturn and Titan (pictures + orbit records, group g = body id).
+    They are added on a fresh browser or to a system that has only the Sun and Earth (the default); a body already in the system
+    whose pictures were lost gets them back; a body the user removed from a customised system is never added again. */
+ const has=async k=>{try{return(await dbopRaw('get',k))instanceof Blob}catch(e){return false}};
+ let sys=null;try{sys=JSON.parse(localStorage.getItem('ls3d_sol2_earth')||'null')}catch(e){}const sb=sys&&Array.isArray(sys.bodies)?sys.bodies:[];
+ const base0=!sb.length||sb.every(b=>b&&(b.id==='sun'||b.id==='home')),fresh=localStorage.getItem('gp_e300f')==='1';
+ let needE=!(await has('earth'));if(!needE&&(fresh||base0)){/* checked below once the pack is known */}
  const cp=$('cp'),gp=(p,a,b)=>{$('cb').style.width=p+'%';$('ct').textContent=a;$('cs').textContent=b||''};
- try{const base=new URL('earth300/',location.href).href,r0=await fetch(base+'pack.json',{cache:'no-cache'});if(!r0.ok)throw new Error('pack '+r0.status);const pk=await r0.json();
-  const fresh=localStorage.getItem('gp_e300f')==='1';window.__imp=1;cp.classList.add('on');$('cx').onclick=()=>{};gp(2,'Loading the built-in Earth','');await nf();
-  const files={},tot=pk.blobs.reduce((a,b)=>files[b.f]?a:(files[b.f]=1,a+b.z),0);let got=0;const F={};
-  for(const f of Object.keys(files)){let r=null;for(let t=0;t<3&&!(r&&r.ok);t++){try{r=await fetch(base+f)}catch(e){r=null}}if(!r||!r.ok)throw new Error('could not download '+f);
-   const rd=r.body&&r.body.getReader?r.body.getReader():null;let blob;if(rd){const parts=[];for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;gp(3+85*got/tot,'Loading the built-in Earth',(got/1048576).toFixed(0)+' of '+(tot/1048576).toFixed(0)+' MB')}blob=new Blob(parts)}else{blob=await r.blob();got+=blob.size}F[f]=blob}
-  gp(90,'Putting Earth in place','');const ord=pk.blobs.filter(b=>b.k!=='earth').concat(pk.blobs.filter(b=>b.k==='earth'));
+ const baseU=new URL('earth300/',location.href).href;let pk=null;
+ if(!needE&&!base0){/* customised system: only bodies it still lists, and only when their globe picture is gone */let miss=0;for(const b of sb){if(/^(bmxkrco017zc|bmxksirgoxe4|bmxkutx0bdqm|bmxl8fxfwbqw|bmxl8xainpb9)$/.test(b.id)&&!(await has('x_'+b.id)))miss=1}if(!miss)return}
+ try{const r0=await fetch(baseU+'pack.json',{cache:'no-cache'});if(!r0.ok)throw new Error('pack '+r0.status);pk=await r0.json()}catch(e){if(needE)try{toast('The built-in Earth could not be loaded right now ('+(e&&e.message||e)+'). It will try again next time.',7000)}catch(e2){}return}
+ const PB=pk.bodies||[],ids=new Set(sb.map(b=>b.id)),addAll=fresh||base0;const want=new Set();if(needE)want.add('earth');
+ for(const b of PB){if(addAll||ids.has(b.id)){if(!(await has('x_'+b.id))||(addAll&&!ids.has(b.id)))want.add(b.id)}}
+ if(!want.size)return;
+ try{window.__imp=1;cp.classList.add('on');$('cx').onclick=()=>{};const lbl=want.has('earth')?'Loading the built-in Earth':'Loading the built-in Moon and planets';gp(2,lbl,'');await nf();
+  const sel=pk.blobs.filter(b=>want.has(b.g||'earth'));
+  const files={},tot=sel.reduce((a,b)=>files[b.f]?a:(files[b.f]=1,a+b.z),0);let got=0;const F={};
+  for(const f of Object.keys(files)){let r=null;for(let t=0;t<3&&!(r&&r.ok);t++){try{r=await fetch(baseU+f)}catch(e){r=null}}if(!r||!r.ok)throw new Error('could not download '+f);
+   const rd=r.body&&r.body.getReader?r.body.getReader():null;let blob;if(rd){const parts=[];for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;gp(3+85*got/tot,lbl,(got/1048576).toFixed(0)+' of '+(tot/1048576).toFixed(0)+' MB')}blob=new Blob(parts)}else{blob=await r.blob();got+=blob.size}F[f]=blob}
+  gp(90,'Putting them in place','');const main=b=>b.k==='earth'||/^x_/.test(b.k),ord=sel.filter(b=>!main(b)).concat(sel.filter(main));
   for(const b of ord){let v;try{v=new File([F[b.f]],b.n||b.k,{type:b.t})}catch(e){v=new Blob([F[b.f]],{type:b.t})}await dbop('put',b.k,v)}
-  const M={},LS=k=>k in M?M[k]:localStorage.getItem(k);
-  if(fresh){Object.keys(pk.ls).forEach(k=>M[k]=pk.ls[k]);try{if(LOWMEM284&&pk.dev&&!localStorage.getItem('gp_gfx288')){M.gp_gfx288=JSON.stringify(pk.dev);const o=JSON.parse(M.ls3d);Object.assign(o,pk.dev);M.ls3d=JSON.stringify(o)}}catch(e){}}
-  else{Object.keys(pk.ls).forEach(k=>{if(/_earth/.test(k))M[k]=pk.ls[k]});Object.keys(localStorage).forEach(k=>{if(/^ls3d_specname_earth/.test(k)&&!(k in pk.ls))M[k]=null});
-   const o=JSON.parse(localStorage.getItem('ls3d')||'{}'),n=JSON.parse(pk.ls.ls3d);E300LOOK.forEach(k=>{if(k in n)o[k]=n[k]});o.cg=Object.assign({},o.cg||{},{earth:n.cg.earth});M.ls3d=JSON.stringify(o)}
-  const a=JSON.parse(LS('ls3d_atm246')||'{}')||{};a.earth=pk.atm;M.ls3d_atm246=JSON.stringify(a);
-  localStorage.setItem('gp_e300',JSON.stringify({k:pk.blobs.map(b=>b.k),z:F[pk.blobs.find(b=>b.k==='earth').f].size,t:Date.now()}));localStorage.setItem('gp_e300ls',JSON.stringify(M));
-  gp(100,'Earth is back','Reloading…');await new Promise(r2=>setTimeout(r2,500));location.reload()}
- catch(e){window.__imp=0;cp.classList.remove('on');try{toast('The built-in Earth could not be loaded right now ('+(e&&e.message||e)+'). It will try again next time.',7000)}catch(e2){}}}
+  const M={},LS=k=>k in M?M[k]:localStorage.getItem(k),J=(k,d)=>{try{return JSON.parse(LS(k)||'null')||d}catch(e){return d}};
+  if(want.has('earth')){
+   if(fresh){Object.keys(pk.ls).forEach(k=>M[k]=pk.ls[k]);try{if(LOWMEM284&&pk.dev&&!localStorage.getItem('gp_gfx288')){M.gp_gfx288=JSON.stringify(pk.dev);const o=JSON.parse(M.ls3d);Object.assign(o,pk.dev);M.ls3d=JSON.stringify(o)}}catch(e){}}
+   else{Object.keys(pk.ls).forEach(k=>{if(/_earth/.test(k))M[k]=pk.ls[k]});Object.keys(localStorage).forEach(k=>{if(/^ls3d_specname_earth/.test(k)&&!(k in pk.ls))M[k]=null});
+    const o=J('ls3d',{}),n=JSON.parse(pk.ls.ls3d);E300LOOK.forEach(k=>{if(k in n)o[k]=n[k]});o.cg=Object.assign({},o.cg||{},{earth:n.cg.earth});M.ls3d=JSON.stringify(o)}
+   const a=J('ls3d_atm246',{});a.earth=pk.atm;M.ls3d_atm246=JSON.stringify(a)}
+  const nb=PB.filter(b=>want.has(b.id));
+  if(nb.length&&pk.sys){
+   if(addAll&&nb.some(b=>!ids.has(b.id))){/* the orbit records only fit together with the same Sun and Earth, so the default system is replaced by the owner's */
+    const sy=JSON.parse(JSON.stringify(pk.sys));if(!fresh&&sb.length){const h0=sb.find(b=>b.id==='home'),h1=sy.bodies.find(b=>b.id==='home');if(h0&&h1&&!want.has('earth')){['settings','cam','look256','air'].forEach(k=>{if(h0[k]!=null)h1[k]=h0[k]})}}M.ls3d_sol2_earth=JSON.stringify(sy)}
+   const sx=J('ls3d_sol2x',{}),at=J('ls3d_atm246',{}),o=J('ls3d',{});o.names=o.names||{};
+   for(const b of nb){if(b.sx)sx[b.x]=b.sx;if(b.atm)at[b.x]=b.atm;if(!o.names[b.x])o.names[b.x]=b.name;Object.keys(b.ls||{}).forEach(k=>M[k]=b.ls[k])}
+   M.ls3d_sol2x=JSON.stringify(sx);M.ls3d_atm246=JSON.stringify(at);M.ls3d=JSON.stringify(o)}
+  const ek=pk.blobs.filter(b=>(b.g||'earth')==='earth');const eb=ek.find(b=>b.k==='earth');
+  localStorage.setItem('gp_e300',JSON.stringify({k:pk.blobs.map(b=>b.k),z:eb?(F[eb.f]?F[eb.f].size:eb.z):0,t:Date.now()}));localStorage.setItem('gp_e300ls',JSON.stringify(M));
+  gp(100,want.has('earth')?'Earth is back':'They are back','Reloading…');await new Promise(r2=>setTimeout(r2,500));location.reload()}
+ catch(e){window.__imp=0;cp.classList.remove('on');try{toast('The built-in worlds could not be loaded right now ('+(e&&e.message||e)+'). It will try again next time.',7000)}catch(e2){}}}
 txnBoot();e300Boot();
 const SP_IGN=/^ls3d_(backup|keys|probe|lost|restored|vr2|abpend)$/;
 /* 💾 lights up only for YOUR changes: a slider, picker, switch, file or button you used in the last 4 s. The game's own
