@@ -1289,7 +1289,7 @@ float hF(vec2 en,float lod,float lamMin){float wm,m,a,rg,sdK,smK,bk,bw;vec2 eg;h
  return (ivOn.x>.5?impH(en):0.)+(ivOn.y>.5?volH(en):0.)+clamp((1.-wm)*max(m*bmS+sm,0.),-.0018*R,.0018*R);}/* v283: crater / volcano loops only run when there are any (empty slots add 0) */
 /* upper bound of hF (the noise can add at most 2.1*a plus the dune term) */
 float hUp(vec2 en,float wm,float m,float a,float sdK){return clamp((1.-wm)*max(m*bmS+2.1*abs(a)+.2*sdK*abs(bmS),0.),-.0018*R,.0018*R);}`;
-const GVS=`uniform sampler2D map,bm;uniform float hasB,bmS,lvS,lvI,h0k,h0L,h0w,alt;uniform vec2 hd,snp,snpC;varying vec3 vW,vN;varying vec2 vEN;varying vec2 vG;uniform vec4 impB[8];uniform vec2 impE[8];uniform sampler2D wsT;uniform float wsOn,wsN;uniform vec2 wsC,wsH;uniform sampler2D rsR;uniform vec4 rsP;uniform vec2 rsC,rsH;
+const GVS=`uniform sampler2D map,bm,clT299;varying vec4 vCl299;/* v302: heat grid read per vertex for the ground tiles too (see GFS) */uniform float hasB,bmS,lvS,lvI,h0k,h0L,h0w,alt;uniform vec2 hd,snp,snpC;varying vec3 vW,vN;varying vec2 vEN;varying vec2 vG;uniform vec4 impB[8];uniform vec2 impE[8];uniform sampler2D wsT;uniform float wsOn,wsN;uniform vec2 wsC,wsH;uniform sampler2D rsR;uniform vec4 rsP;uniform vec2 rsC,rsH;
 `+CL+HF+GWC+'uniform vec2 owoff,owoffL;varying vec3 vSD;'+SURF+`
 vec4 wsSv(vec2 q){vec2 f=q*wsN-.5,i=floor(f),a=f-i,t=vec2(1./wsN);return mix(mix(texture2D(wsT,(i+.5)*t),texture2D(wsT,(i+vec2(1.5,.5))*t),a.x),mix(texture2D(wsT,(i+vec2(.5,1.5))*t),texture2D(wsT,(i+1.5)*t),a.x),a.y);}
 float wsEtaV(vec2 en){if(wsOn<.5)return 0.;vec2 q=(en-wsC)/wsH;float m=max(abs(q.x),abs(q.y));if(m>=1.)return 0.;vec4 w=wsSv(q*.5+.5);if(w.g<=1e-5)return 0.;return max(w.r,-w.g)*(1.-smoothstep(.82,.98,m));}
@@ -1310,7 +1310,7 @@ void main(){vec2 en=position.xz*lvS+snp;float lod=max(0.,log2(lvS*mapW/(6.283185
    vSD=vec3(clamp(Dk,-1.,50.),ug);if(Dk>0.&&Dk<8.){float sl=sfSl(en),cm=d*1000.;h+=wq*sfW(Dk,dm,sl,cm).x;hx+=wq*sfW(Dk+ug.x*d,dm,sl,cm).x;hz+=wq*sfW(Dk+ug.y*d,dm,sl,cm).x;}}}
   /* v294: the tide (OCEAN294, moved by every body's pull) raises and lowers the sea here */if(td294.w>.5&&wq>.001){float te=td294.x+td294.y*en.x+td294.z*en.y;h+=wq*te;hx+=wq*(te+td294.y*d);hz+=wq*(te+td294.z*d);}vGW=vec3(gwJ,wq,dm);}
  float c=hd.x,s=hd.y,x=(en.x+gD2.x)*c-(en.y+gD2.y)*s,z=-(en.x+gD2.x)*s-(en.y+gD2.y)*c,y=h-mix(h0*h0k,h0L,h0w)-(x*x+z*z)/(2.*R),ge=-(hx-h)/d,gn=-(hz-h)/d;
- vN=vec3(ge*c-gn*s+x/R,1.,-ge*s-gn*c+z/R);vEN=en;vG=vec2(ge,gn);vW=vec3(x,y,z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);gl_Position.z+=gl_Position.w*lvI*1.2e-7;}`;
+ vN=vec3(ge*c-gn*s+x/R,1.,-ge*s-gn*c+z/R);vCl299=texture2D(clT299,uv0+vec2(en.x/(6.2831853*R*cpAt(en.y)),en.y/(3.14159265*R)));vEN=en;vG=vec2(ge,gn);vW=vec3(x,y,z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);gl_Position.z+=gl_Position.w*lvI*1.2e-7;}`;
 const WCO=`/* v292: exact map colour up close (texels per pixel tpp < .5): uv0+dl only resolves ~1 m (x) / 0.5 m (y) on a 16000 km map, so the coast and relief stepped in 1 m squares */
 vec3 mapPx(vec2 uv,vec2 dl,float tpp){vec3 a=texture2D(map,uv).rgb;float k=1.-smoothstep(.25,.5,tpp);return k>0.?mix(a,tfx(map,dl).rgb,k):a;}
 /* v292: sharp shoreline. The map's coast is a soft blend one texel wide (Titan: ~11 km), so standing on it you were in half-land half-liquid mush. Close up (a pixel much smaller than a texel) the blend becomes a crisp, world-locked fractal shoreline: land is land, liquid is liquid. From far away it fades back to the map's own blend */
@@ -1320,7 +1320,7 @@ float wmCo(float wm,vec2 en,float fp){wcD=1e3;wcK=0.;if(isE<.5)return wm;float k
  float n=(vn(wq*.25+1.7,64.)-.5)*.5+(vn(wq+4.3,256.)-.5)*.32;if(f1>0.)n+=(vn(wq*4.+2.9,1024.)-.5)*.2*f1;if(f2>0.)n+=(vn(wp*15.625+5.1,64.)-.5)*.12*f2;if(f3>0.)n+=(vn(wp*62.5+8.3,256.)-.5)*.07*f3;if(f4>0.)n+=(vn(wp*250.+1.9,1024.)-.5)*.04*f4;
  float x=wm-.5+n*.8,fx=fwidth(x),e=max(fx*.75,1e-4);wcD=x*fp/max(fx,1e-7);wcK=k;return mix(wm,smoothstep(-e,e,x),k);}/* the edge is one pixel wide (no shimmer), whatever the zoom */
 `;
-const GFS=COM+SEAG+`uniform sampler2D map;uniform vec2 hd,off,b4;uniform vec4 moffK,moffSK;uniform float bkm;uniform float fade,alt,bmp,shS,shG;varying vec3 vW,vN;varying vec2 vEN;varying vec2 vG;
+const GFS=COM+'\n#define CL299V\n'+SEAG+`/* v302: the full-detail tile pixel shader used 18 texture slots (phones allow 16-17): the ground was not drawn (black) with Performance mode off. The heat grid now comes from the vertex shader. */uniform sampler2D map;uniform vec2 hd,off,b4;uniform vec4 moffK,moffSK;uniform float bkm;uniform float fade,alt,bmp,shS,shG;varying vec3 vW,vN;varying vec2 vEN;varying vec2 vG;
 `+HF+WCO+`
 /* v204: land protection. Only texels that are CLEARLY land are found and blended smoothly (bilinear), and the colour-based water mask is scaled down by it: a 1-texel island stays land, but mixed shallow-water texels are left alone, so the coast is as smooth as before and no texel squares appear */
 int wrI(int x,int W){return x-W*int(floor(float(x)/float(W)));}
@@ -1397,7 +1397,7 @@ if(rm>.01){vec2 pm=(en+off)*1000.;vec2 g=rpl(pm,.5,8.,0.)+rpl(pm,1.,4.,5.);float
 wetG=clamp(damp*.55+pudm*.9,0.,1.);}
 csDh=hP/R*ftr;vec3 ctr=cloudShadow(dirOfUv(uv));float cm=terK.x>.01?dot(ctr,vec3(.3333)):1.;vec3 ck=terK.x>.01?vec3(1.):ctr;rgD=dirOfUv(uv);if(hasSb>.5){vec3 sbq=texture2D(sbm,uv).rgb;sbC=pow(sbq,vec3(2.2));sbDk=1.-dot(sbq,vec3(.3,.6,.1));if(drainLv>.001){float d01=sbDep(sbq);sbDk*=clamp((d01-drainLv)/max(d01,.02),0.,1.);}}wetG=max(wetG,wsDry*.85);ocW=ocSet(uv);float q21s=q21Sh(vW,Nm,sun);vec3 col=lit(c,wm,Nm,V,en,wat*1.6/(1.+dist*.006),sh*cm*q21s)*ck+q21Add(c,vW,Nm,wm,sh*cm*q21s,normalize(vW-cen),sun,cameraPosition)+ovl(uv,mix(-.2,dot(N,sun),q22HzS()))+emI+emV;if(fogK>1e-5)col=fogApply(col,dist,V,normalize(vW-cen));col*=sDk(uv);gl_FragColor=vec4(tone(col),al);}`;
 /* v213 Performance terrain: same mesh, same heights and physics as the full terrain, but a light pixel shader: planet texture + seasons, crisp relief close by, a few cheap noises, sun + sky light, and a calm ocean (fine moving ripples, dim sky reflection, sharp sun glint) like a mobile flight game. */
-const GFS_LITE=COM+SEAG+`uniform sampler2D map,ntL;uniform float hasNL,nlbL;uniform vec2 hd;uniform float fade,alt,shS;varying vec3 vW,vN;varying vec2 vEN;varying vec2 vG;varying vec3 vGW;
+const GFS_LITE=COM+'\n#define CL299V\n'+SEAG+`uniform sampler2D map,ntL;uniform float hasNL,nlbL;uniform vec2 hd;uniform float fade,alt,shS;varying vec3 vW,vN;varying vec2 vEN;varying vec2 vG;varying vec3 vGW;
 uniform sampler2D rpT,rpS;uniform vec4 rpP;uniform mat3 rpSM;uniform vec4 rpMd;uniform vec3 rpMc;
 /* v219 perf: sky probe = atmosphere + 3D/2D clouds + moon halo in the camera's local east/up/north frame (rows = sqrt(elevation)), refreshed a quarter at a time; stars come from the star map along the reflected ray */
 vec3 rpDec(vec3 D){return -.8*log(max(1.-pow(min(D,vec3(.995)),vec3(2.2)),1e-4));}
@@ -2261,7 +2261,7 @@ async function loadNight(n){const b=await dbop("get","nt:"+n);if(!b||S.body!==n)
  del.onclick=async()=>{if(!confirm("Delete the night map? This removes it from the planet and from saved browser data."))return;const nb=S.body;clearNight();P.material.uniforms.hasN.value=0;try{await dbop("delete","nt:"+nb)}catch(_){}};refreshNightChip()})();
 // ---- glare mask layers (up to 10) + small previews
 const GM_MAX=10,GMW=2048;
-let gmLayers=Array(GM_MAX).fill(null),gmCount=1,gmTex=null,gmComp=null,gmTmp=null,gmRq=0;
+let gmLayers=Array(GM_MAX).fill(null),gmCount=1,gmTex=null,gmComp=null,gmTmp=null,gmRq=0,gmK302=null,gmU302=null;
 const gmKey=(n,i)=>i?"gm:"+n+":"+i:"gm:"+n;
 function drawThumb(id,src){const c=$(id);if(!c)return;if(c._src===src&&src)return;c._src=src;const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);if(!src){c.classList.add("empty");return}try{const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;if(!w||!h){c.classList.add("empty");c._src=null;return}x.fillStyle="#000";x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,w,h,0,0,c.width,c.height);c.classList.remove("empty")}catch(e){c.classList.add("empty")}}
 function gmBlockHTML(i){const n=i+1;return `<div class="spec-layer-block" id="gmb${n}"><div class="spec-layer-title">Glare mask ${n}</div><div class="spec-pick-row"><button type="button" class="spec-pick" id="gm${n}pick">Choose image</button><span class="spec-chip" id="gm${n}status" role="status">No image chosen</span><canvas class="thumb empty" id="gm${n}thumb" width="64" height="32"></canvas></div><input type=file id="gm${n}file" accept="image/*" hidden aria-label="Upload glare mask ${n}"><label class=r>Strength<input id="gm${n}op" type=range min=0 max=1 step=.01 value=1></label><label class="fade-switch"><input type=checkbox id="gm${n}inv"><span>Invert (black = fix, white = keep)</span></label><div class="r bt spec-layer-del-row"><button type="button" id="gm${n}del">${i>=1?"Remove":"Delete"} glare mask ${n}</button></div></div>`}
@@ -2276,7 +2276,12 @@ function gmRebuildNow(cap){cap=cap||4096;gmChips();const act=[];for(let i=0;i<GM
  const t=gmTmp||(gmTmp=document.createElement("canvas"));t.width=w;t.height=h;const tx=t.getContext("2d");
  const put=(src,inv,tint,al)=>{tx.globalCompositeOperation="source-over";tx.globalAlpha=1;tx.fillStyle="#000";tx.fillRect(0,0,w,h);tx.drawImage(src,0,0,w,h);if(inv){tx.globalCompositeOperation="difference";tx.fillStyle="#fff";tx.fillRect(0,0,w,h)}tx.globalCompositeOperation="multiply";tx.fillStyle=tint;tx.fillRect(0,0,w,h);x.globalAlpha=al;x.drawImage(t,0,0,w,h)};
  for(const i of act){const op=$("gm"+(i+1)+"op"),iv=$("gm"+(i+1)+"inv");put(gmLayers[i].c,iv&&iv.checked,"#ff0000",op?Math.max(0,Math.min(1,+op.value)):1)}
- for(const i of dk)put(sp(i),false,"#00ff00",Math.max(0,Math.min(1,info[i].opacity)));
+ /* v302: darken layers used to be added up ("lighter"), so two overlapping layers (owner's Earth: layer 2 at 50% and layer 15 at 58% over the Sahara) went past 100% and painted the ground black; the air glow over that black ground showed as salmon/orange deserts. Now each layer shades what the others left (like stacked tinted glass): kept = product of (1 - strength x layer). */
+ if(dk.length){const K=gmK302||(gmK302=document.createElement("canvas"));K.width=w;K.height=h;const kx=K.getContext("2d");kx.globalCompositeOperation="source-over";kx.globalAlpha=1;kx.fillStyle="#fff";kx.fillRect(0,0,w,h);
+  for(const i of dk){const al=Math.max(0,Math.min(1,info[i].opacity));tx.globalCompositeOperation="source-over";tx.globalAlpha=1;tx.fillStyle="#000";tx.fillRect(0,0,w,h);tx.drawImage(sp(i),0,0,w,h);tx.globalCompositeOperation="difference";tx.fillStyle="#fff";tx.fillRect(0,0,w,h);/* t = 1 - layer */
+   const u=gmU302||(gmU302=document.createElement("canvas"));u.width=w;u.height=h;const ux=u.getContext("2d");ux.globalCompositeOperation="source-over";ux.globalAlpha=1;ux.fillStyle="#fff";ux.fillRect(0,0,w,h);ux.globalAlpha=al;ux.drawImage(t,0,0,w,h);/* 1 - al*layer */
+   kx.globalCompositeOperation="multiply";kx.drawImage(u,0,0,w,h)}
+  tx.globalCompositeOperation="source-over";tx.globalAlpha=1;tx.drawImage(K,0,0,w,h);tx.globalCompositeOperation="difference";tx.fillStyle="#fff";tx.fillRect(0,0,w,h);tx.globalCompositeOperation="multiply";tx.fillStyle="#00ff00";tx.fillRect(0,0,w,h);x.globalAlpha=1;x.drawImage(t,0,0,w,h)}
  x.globalAlpha=1;x.globalCompositeOperation="source-over";
  if(gmTex&&gmTex.image===c){gmTex.needsUpdate=true}else{if(gmTex)gmTex.dispose();gmTex=new T.CanvasTexture(c);gmTex.wrapS=T.RepeatWrapping;gmTex.wrapT=T.ClampToEdgeWrapping;gmTex.minFilter=T.LinearMipmapLinearFilter;gmTex.magFilter=T.LinearFilter;gmTex.generateMipmaps=true;gmTex.anisotropy=Math.min(4,mx);gmTex.needsUpdate=true}U.gmask.value=gmTex;U.hasGM.value=act.length?1:0;U.hasDK.value=dk.length?1:0}
 function gmSet(i,bm,file){const mw=Math.min(bm.width,GMW),mh=Math.max(1,Math.round(mw*bm.height/bm.width)),c=document.createElement("canvas");c.width=mw;c.height=mh;c.getContext("2d").drawImage(bm,0,0,mw,mh);gmLayers[i]={c,file};try{bm.close&&bm.close()}catch(e){}gmRebuild()}
@@ -5611,6 +5616,22 @@ window.__pxAuto=1;
 })();
 function frame(t){requestAnimationFrame(frame);if(window.__smeOpen||window.__wpcPause||window.__glbPause)return;/* v220: __glbPause = the GLB export preview covers the screen: the globe is frozen and untouched until it closes */if(fpSkip(t))return;try{frameBody(t)}catch(e){window.__frErr=(window.__frErr||0)+1;try{if(rt){r.setRenderTarget(rt);r.render(sc,cam);r.setRenderTarget(null);r.render(PS,PC)}else{cam.layers.enable(1);r.render(sc,cam)}}catch(_){try{r.setRenderTarget(null)}catch(_2){}}try{cam.layers.disable(1)}catch(_){}if(window.__frErr<4||window.__frErr%120===0){try{console.error(e);const h=document.getElementById('hud');h.style.whiteSpace='pre-wrap';h.style.maxWidth='calc(100vw - 90px)';h.textContent='Render error (send me this):\n'+(e&&e.message||e)+'\n'+String(e&&e.stack||'').split('\n').slice(1,4).join('\n')}catch(_){}}}}
 /* v105: GPU ground probe. The camera hitbox used a CPU copy of the terrain shader; any difference between that copy and what the GPU really draws (bump strength, level of detail, map filtering) made the camera float over low ground and sink into mountains. This renders the SAME hF() height function the tiles use, at the camera point and the hitbox ring, into a tiny float target and reads it back, so the hitbox follows exactly the ground that is drawn. Falls back to the CPU copy if anything is unavailable. */
+/* v302: GPU read-back without stalling. readPixels makes the CPU wait until the GPU has finished every queued draw (on a phone that is most of a frame, every frame).
+   With WebGL2 the pixels are copied into a buffer on the GPU, a fence marks when that copy is done, and the result is picked up 1-2 frames later.
+   arb302(rt,w,h,dst,meta): issues a new read of rt (already rendered) and returns the meta of the newest finished read copied into dst, or undefined while none is ready.
+   WebGL1 / any failure: plain readPixels (old behaviour). window.__arbOff302=1 forces the old path (tests). */
+function arb302(rt,w,h,dst,meta){const gl=r.getContext();const sync=()=>{r.readRenderTargetPixels(rt,0,0,w,h,dst);return meta};
+ if(window.__arbOff302||!r.capabilities.isWebGL2||typeof gl.fenceSync!=='function')return sync();
+ const st=rt.__arb302||(rt.__arb302={q:[],free:[],bad:0});if(st.bad)return sync();
+ const PB=gl.PIXEL_PACK_BUFFER;let got;
+ try{
+  while(st.q.length){const e=st.q[0],s=gl.clientWaitSync(e.f,0,0);if(s===gl.TIMEOUT_EXPIRED)break;st.q.shift();gl.deleteSync(e.f);if(s!==gl.WAIT_FAILED){gl.bindBuffer(PB,e.b);gl.getBufferSubData(PB,0,dst);gl.bindBuffer(PB,null);got=e.m}st.free.push(e.b)}
+  if(st.q.length<3){let b=st.free.pop();if(!b){b=gl.createBuffer();gl.bindBuffer(PB,b);gl.bufferData(PB,dst.byteLength,gl.STREAM_READ)}else gl.bindBuffer(PB,b);
+   const prev=r.getRenderTarget();r.setRenderTarget(rt);gl.readPixels(0,0,w,h,gl.RGBA,dst instanceof Float32Array?gl.FLOAT:gl.UNSIGNED_BYTE,0);gl.bindBuffer(PB,null);r.setRenderTarget(prev);
+   const fe=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();st.q.push({b,f:fe,m:meta})}
+  return got}
+ catch(e){try{gl.bindBuffer(PB,null)}catch(_){}st.bad=1;try{console.warn('async read-back off',e)}catch(_){}return sync()}}
+window.arb302=arb302;
 function gpuGround(a,R){
  if(!hm)return null;
  const mods=[];try{if(a<2000&&typeof MOD!=='undefined'){for(const m of MOD.items){if(m.mode==='surface'&&!m.destroyed&&!m.sunk&&m.sz&&isFinite(m.lat)&&isFinite(m.lon))mods.push(m)}}}catch(_e){}
@@ -5637,7 +5658,10 @@ function gpuGround(a,R){
   const used=[];
   for(const m of mods){const slot=pts+used.length;if(slot>=64)break;let dl=m.lon-st.lon;dl-=6.283185307*Math.round(dl/6.283185307);const ey=(m.lat-st.lat)*R,cp=Math.max(GU.cphi.value-GU.sphi.value*ey/(2*R)-GU.cphi.value*ey*ey/(8*R*R),.12),ex=dl*R*cp;if(!(Math.abs(ex)<400&&Math.abs(ey)<400))continue;E[slot].set(ex,ey);Lv[slot]=lvOf(ex,ey);used.push([m,slot])}
   const prev=r.getRenderTarget();
-  try{r.setRenderTarget(gp.rt);r.render(gp.scene,gp.cam);r.readRenderTargetPixels(gp.rt,0,0,64,1,gp.buf)}finally{r.setRenderTarget(prev)}
+  let got;try{r.setRenderTarget(gp.rt);r.render(gp.scene,gp.cam);got=arb302(gp.rt,64,1,gp.buf,{used,pts})}finally{r.setRenderTarget(prev)}
+  /* v302: no finished read yet (first frames): keep the last good answer, it is not a failure */
+  if(!got)return ringOn?gp.last||null:null;
+  {const u2=got.used;used.length=0;for(const q of u2)used.push(q)}
   const okAt=i=>{const h=gp.buf[i*4],al=gp.buf[i*4+3];return al>.5&&isFinite(h)&&Math.abs(h)<50};
   if(!okAt(0)){gp.fail++;if(gp.fail>=10)gp.ok=false;return null}
   const now=performance.now(),dtp=Math.min(.1,(now-(gp.tm||now))/1000);gp.tm=now;const f=1-Math.exp(-dtp*15);
@@ -5645,8 +5669,9 @@ function gpuGround(a,R){
   gp.fail=0;
   if(!ringOn)return null;
   const out=new Float32Array(pts);
+  if(got.pts!==pts)return gp.last||null;
   for(let i=0;i<pts;i++){if(!okAt(i)){gp.fail++;return null}out[i]=gp.buf[i*4]}
-  return out}
+  gp.last=out;return out}
  catch(e){const gp2=window.__gp;gp2.fail++;if(gp2.fail>=3){gp2.ok=false;try{console.warn('gpu ground probe off',e)}catch(_){}}return null}}
 
 /* v219 perf: CPU twin of the Gerstner sea (same waves, same world lock, same distance fade) so floating models ride exactly the waves you see */
@@ -11371,7 +11396,7 @@ function readBack(dtR){const g=G,N=g.N;
  const keys=[];let k=0;for(const [key,[la,lo]] of PRB){if(k>=128)break;const [ci,cj]=ll2cell(la,lo),ok=ci>1&&cj>1&&ci<N-2&&cj<N-2;g.prData[k*4]=ci;g.prData[k*4+1]=cj;g.prData[k*4+2]=ok?1:0;keys.push(ok?key:null);k++}
  for(;k<128;k++)g.prData[k*4+2]=0;g.prTex.needsUpdate=true;PRB.clear();
  const u=g.m.pr.uniforms;u.sS.value=cur().texture;u.sB.value=g.By.texture;u.sP.value.set(N,RS.dx,RS.dts||.016,gAcc());pass(g.m.pr,g.Pb);
- try{r.readRenderTargetPixels(g.Pb,0,0,128,10,g.rb)}catch(e){return}
+ let kk;try{kk=arb302(g.Pb,128,10,g.rb,keys.slice())}catch(e){return}if(!kk)return;keys.length=0;for(const q of kk)keys.push(q);/* v302: probe keys of the read that just finished (1-2 frames old) */
  {let sh=0,cn=0;for(let x=0;x<128;x++){sh+=g.rb[(9*128+x)*4];cn+=g.rb[(9*128+x)*4+1]}RS.mean=cn>0?sh/cn:0;RS.stats.mean=RS.mean}
  const rb=g.rb;for(let i=0;i<keys.length;i++)if(keys[i])PRV.set(keys[i],[rb[i*4],rb[i*4+1]]);
  /* blocks */
@@ -15289,7 +15314,10 @@ function make(opt){
    else{const ns=Math.max(1,Math.min(64,Math.ceil(turn/(2*Math.PI/96))));
     for(let m=0;m<ns;m++){const l=ls-w*dt*(m+.5)/ns,sx=Math.cos(dec)*Math.cos(l),sz=-Math.cos(dec)*Math.sin(l),sy=Math.sin(dec);
      for(let j=0;j<ny;j++){const sl=Math.sin(lat[j]),c=cl[j];for(let i=0;i<nx;i++){const lo=-Math.PI+(i+.5)*2*Math.PI/nx,mu=c*Math.cos(lo)*sx+sl*sy-c*Math.sin(lo)*sz;if(mu>0)Q[j*nx+i]+=s.F*mu/ns}}}}}
-  for(let k=0;k<N;k++)Q[k]*=1-albedo(k)}
+  /* v302: the air itself scatters sunlight back to space (Rayleigh). Its optical depth grows with the air column (pressure / gravity); Earth's
+     1 bar (~5% reflected) is already inside the calibrated albedos, so the factor is 1 there: thin air lets more sunlight in, thick air sends more back. */
+  const taR=.07*Math.max(0,M.P)*9.81/Math.max(.1,M.g),rR=.75*taR/(1+.75*taR),fR=(1-rR)/(1-.0499);M.rR=rR;
+  for(let k=0;k<N;k++)Q[k]*=(1-albedo(k))*fR}
  M.step=(dt,suns)=>{if(!(dt>0))return;
   const ca=cair();insol(suns||[],dt);
   for(let k=0;k<N;k++){const w=oc[k]*(1-ice[k]*.9);Cap[k]=w*(M.Cw+ca)+(1-w)*(M.Cl+.15*ca)+1e5}/* over land only the soil top and the lowest ~1 km of air warm up each day */

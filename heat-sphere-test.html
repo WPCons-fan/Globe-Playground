@@ -67,7 +67,10 @@ function make(opt){
    else{const ns=Math.max(1,Math.min(64,Math.ceil(turn/(2*Math.PI/96))));
     for(let m=0;m<ns;m++){const l=ls-w*dt*(m+.5)/ns,sx=Math.cos(dec)*Math.cos(l),sz=-Math.cos(dec)*Math.sin(l),sy=Math.sin(dec);
      for(let j=0;j<ny;j++){const sl=Math.sin(lat[j]),c=cl[j];for(let i=0;i<nx;i++){const lo=-Math.PI+(i+.5)*2*Math.PI/nx,mu=c*Math.cos(lo)*sx+sl*sy-c*Math.sin(lo)*sz;if(mu>0)Q[j*nx+i]+=s.F*mu/ns}}}}}
-  for(let k=0;k<N;k++)Q[k]*=1-albedo(k)}
+  /* v302: the air itself scatters sunlight back to space (Rayleigh). Its optical depth grows with the air column (pressure / gravity); Earth's
+     1 bar (~5% reflected) is already inside the calibrated albedos, so the factor is 1 there: thin air lets more sunlight in, thick air sends more back. */
+  const taR=.07*Math.max(0,M.P)*9.81/Math.max(.1,M.g),rR=.75*taR/(1+.75*taR),fR=(1-rR)/(1-.0499);M.rR=rR;
+  for(let k=0;k<N;k++)Q[k]*=(1-albedo(k))*fR}
  M.step=(dt,suns)=>{if(!(dt>0))return;
   const ca=cair();insol(suns||[],dt);
   for(let k=0;k<N;k++){const w=oc[k]*(1-ice[k]*.9);Cap[k]=w*(M.Cw+ca)+(1-w)*(M.Cl+.15*ca)+1e5}/* over land only the soil top and the lowest ~1 km of air warm up each day */
