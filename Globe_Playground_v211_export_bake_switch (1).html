@@ -1689,7 +1689,7 @@ float eVis(vec3 X){if(eN<.5)return 1.;vec3 sd=normalize(sun);float v=1.;for(int 
 void main1(){vec3 col=mbSample();if(hasA<.5){if(uwK>.5){float dpu=texture2D(tD,vU).x;if(dpu<.99999){float vz=min(nr*fr/(fr*(1.-dpu)+dpu*nr),1e6);vec3 dvu=vec3((vU.x*2.-1.)*tH*asp,(vU.y*2.-1.)*tH,-1.);float zm=vz*length(dvu)*1000.;vec3 Tw=exp(-vec3(.34,.065,.04)*zm);col=col*uwA*Tw+uwW*(1.-Tw);}}gl_FragColor=vec4(col,1.);return;}
  vec3 dv=vec3(((tOff.x+vU.x*tOff.z)*2.-1.)*tH*asp,((tOff.y+vU.y*tOff.w)*2.-1.)*tH,-1.),rd=normalize(cr*dv);float Ht=Ra-R,y=rd.y,b=(R+cA)*y,Da=b*b-(cA-Ht)*(2.*R+cA+Ht),Dp0=b*b-cA*(2.*R+cA),wd=max(fwidth(Dp0),1.);if(Da<0.){gl_FragColor=vec4(col,1.);return;}float limbFade=smoothstep(0.,R*Hr*.55,Da);
  float sa=sqrt(Da),t0=max(-b-sa,0.),t1=-b+sa,Dp=b*b-cA*(2.*R+cA);bool hit=false,pl=false;float tplA=0.;if(Dp>0.){float tpl=-b-sqrt(Dp);if(tpl>0.){t1=min(t1,tpl);hit=true;pl=true;tplA=tpl;}}
- float dp=texture2D(tD,vU).x;if(useD>.5&&dp<.99999){float vz=nr*fr/(fr*(1.-dp)+dp*nr),td=vz*length(dv);if(td<t1&&!(!pl&&td>fr*.86)){if(pl){float hp=length(vec3(0.,R+cA,0.)+rd*td)-R,tol=max(R*1.5e-4*smoothstep(40.,95.,cA)+td*(cA+.01)/nr*6e-5+1e-4,R*.03*smoothstep(200.,500.,cA));t1=mix(t1,td,smoothstep(tol,2.*tol,hp));}else t1=td;hit=true;}}
+ float dp=texture2D(tD,vU).x;if(useD>.5&&dp<.99999){float vz=nr*fr/(fr*(1.-dp)+dp*nr),td=vz*length(dv);if(td<t1&&!(!pl&&td>fr*.78)){/* v301: bodies far away are drawn on a sphere at .85 of the far plane (worldOf) minus their radius: they are beyond the air, not inside it (.86 counted a low Moon as an object in the air: eclipse test on its night side = black disc) */if(pl){float hp=length(vec3(0.,R+cA,0.)+rd*td)-R,tol=max(R*1.5e-4*smoothstep(40.,95.,cA)+td*(cA+.01)/nr*6e-5+1e-4,R*.03*smoothstep(200.,500.,cA));t1=mix(t1,td,smoothstep(tol,2.*tol,hp));}else t1=td;hit=true;}}
  if(t1<=t0){gl_FragColor=vec4(col,1.);return;}
  col=mirage(col,rd);vec3 atm=shade(col,rd,b,y,t0,t1,hit);if(useD<.5&&b<0.){float e=smoothstep(-2.5*wd,2.5*wd,Dp0);if(e>0.&&e<1.){float tA=-b+sa,tHt=clamp(Dp0>0.?-b-sqrt(Dp0):-b,t0,tA);atm=mix(shade(col,rd,b,y,t0,tA,false),shade(col,rd,b,y,t0,tHt,true),e);}}float kD=1.;if(pl&&sDkH.x+sDkH.y>.5)kD=sDkA(normalize(vec3(0.,R+cA,0.)+rd*t1));if(eN>.5)kD*=eVis(vec3(0.,R+cA,0.)+rd*(hit?t1:.5*(t0+t1)));gl_FragColor=vec4(mix(col,atm,limbFade*kD),1.);}
 float rgH(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -1954,7 +1954,15 @@ function setImg(bm){const o=bt.img;bt.t.forEach(x=>x&&x.dispose());if(bt.bt)bt.b
 // ---- compute screen: big images (up to 22k) are decoded/resized in one guarded pass; touches blocked; X cancels
 let job=0;const nf=()=>new Promise(res=>{let d=0;const go=()=>{if(!d){d=1;setTimeout(res,16)}};try{requestAnimationFrame(go)}catch(e){}setTimeout(go,120)}),done=async()=>{await nf();$('cp').classList.remove('on')};
 async function dims(b){try{const u=new Uint8Array(await b.slice(0,1<<19).arrayBuffer()),dv=new DataView(u.buffer);if(u[0]===0x89&&u[1]===0x50)return{w:dv.getUint32(16),h:dv.getUint32(20)};if(u[0]===0xFF&&u[1]===0xD8){let i=2;while(i<u.length-9){if(u[i]!==0xFF){i++;continue}const m=u[i+1];if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC)return{h:dv.getUint16(i+5),w:dv.getUint16(i+7)};i+=2+dv.getUint16(i+2)}}if(u[8]===0x57&&u[9]===0x45&&u[12]===0x56&&u[15]===0x58)return{w:1+(u[24]|u[25]<<8|u[26]<<16),h:1+(u[27]|u[28]<<8|u[29]<<16)}}catch(e){}return null}
-async function ingest(blob,label,maxW,quiet){const my=++job,cp=$('cp'),P2=quiet?()=>{}:(p,a,b)=>{$('cb').style.width=p+'%';$('ct').textContent=a;$('cs').textContent=b||''};if(!quiet){cp.classList.add('on');$('cx').onclick=()=>{job++;cp.classList.remove('on')}}
+/* v301: once the planet's own picture is on screen, the rest of the start-up (specular, seabed, bump, night map, cloud layers)
+   loads behind a small pill instead of bringing the full-screen cover back again and again (on a phone that looked like Earth
+   rebuilding itself in a loop) */
+const BQ301={t:0,n:0};function bq301(lb){let e=document.getElementById('bq301');if(!e){e=document.createElement('div');e.id='bq301';e.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 132px);transform:translateX(-50%);z-index:60;background:rgba(15,23,42,.82);color:#cbd5e1;font:12px system-ui,sans-serif;padding:5px 12px;border-radius:14px;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis';document.body.appendChild(e)}
+ clearTimeout(BQ301.t);BQ301.n++;e.textContent='Loading details: '+String(lb).replace(/^saved /,'')+'…';e.style.display=''}
+function bq301end(){if(--BQ301.n>0)return;BQ301.n=0;clearTimeout(BQ301.t);BQ301.t=setTimeout(()=>{const e=document.getElementById('bq301');if(e)e.style.display='none'},1500)}
+async function ingest(blob,label,maxW,quiet){let bq=0;if(!quiet&&window.__bq301&&label!=='saved planet texture'&&/^(saved |merged )/.test(String(label))){quiet=1;bq=1;bq301(label)}
+ try{const bm=await ingest0(blob,label,maxW,quiet);if(bm&&label==='saved planet texture')window.__bq301=1;return bm}finally{if(bq)bq301end()}}
+async function ingest0(blob,label,maxW,quiet){const my=++job,cp=$('cp'),P2=quiet?()=>{}:(p,a,b)=>{$('cb').style.width=p+'%';$('ct').textContent=a;$('cs').textContent=b||''};if(!quiet){cp.classList.add('on');$('cx').onclick=()=>{job++;cp.classList.remove('on')}}
  const run=async()=>{P2(6,'Reading '+label,(blob.size/1048576).toFixed(1)+' MB');await nf();if(job!==my)return null;const d=await dims(blob);let tw=Math.min(d?d.w:8192,MT,maxW||8192),bm=null;if(navigator.deviceMemory&&navigator.deviceMemory<=4)tw=Math.min(tw,4096);
   for(let first=1;!bm&&(tw>=1024||first);tw=tw>>1,first=0){/* v244: an image smaller than 1024 px is tried at its own size (it used to be rejected as "too large") */const th=d?Math.round(tw*d.h/d.w):0;P2(20+(8192-tw)/150,'Computing '+(d?d.w+'×'+d.h+' → ':'')+tw+(th?'×'+th:''),'Keep this tab open — touches are paused');await nf();if(job!==my)return null;try{bm=th?await createImageBitmap(blob,{resizeWidth:tw,resizeHeight:th,resizeQuality:'high'}):await createImageBitmap(blob)}catch(e){bm=null}}
   if(!bm){P2(100,'This image is too large for this device','Try a smaller or JPEG version');await new Promise(res=>setTimeout(res,2600));return null}
@@ -2598,17 +2606,32 @@ async function e300Boot(){let tx=null;try{tx=localStorage.getItem('gp_txn')}catc
  /* v300b: the pack also holds the owner's Moon, Venus, Jupiter, Saturn and Titan (pictures + orbit records, group g = body id).
     They are added on a fresh browser or to a system that has only the Sun and Earth (the default); a body already in the system
     whose pictures were lost gets them back; a body the user removed from a customised system is never added again. */
- const has=async k=>{try{return(await dbopRaw('get',k))instanceof Blob}catch(e){return false}};
+ /* v301: true = stored, false = really missing, null = storage did not answer (slow phone at start-up, full, blocked).
+    The old check used dbopRaw, which turns a 4 s timeout or a failed write into "missing" / an in-memory copy, so a busy or
+    full phone storage reinstalled Earth and reloaded the page forever. Now only a real "missing" installs anything. */
+ const has1=k=>new Promise(async res=>{let d=null;try{d=await getDB()}catch(e){}if(!d)return res(null);const to=setTimeout(()=>res(null),25000);
+  try{const q=d.transaction('t','readonly').objectStore('t').get(k);q.onsuccess=()=>{clearTimeout(to);res(q.result!=null)};q.onerror=()=>{clearTimeout(to);res(null)}}catch(e){clearTimeout(to);res(null)}});
+ const has=async k=>{for(let i=0;i<8;i++){const r=await has1(k);if(r!==null)return r;await new Promise(r2=>setTimeout(r2,4000+i*2000))}return null};
+ const TRY='gp_e300try';let tr={n:0,t:0};try{tr=JSON.parse(localStorage.getItem(TRY)||'null')||tr}catch(e){}
  let sys=null;try{sys=JSON.parse(localStorage.getItem('ls3d_sol2_earth')||'null')}catch(e){}const sb=sys&&Array.isArray(sys.bodies)?sys.bodies:[];
  const base0=!sb.length||sb.every(b=>b&&(b.id==='sun'||b.id==='home')),fresh=localStorage.getItem('gp_e300f')==='1';
- let needE=!(await has('earth'));if(!needE&&(fresh||base0)){/* checked below once the pack is known */}
+ const hE=await has('earth');if(hE===null)return;let needE=!hE;
+ /* v301: loop guard: two installs in the last hour that did not stick = storage refuses them; stop and say so */
+ if(tr.n>=2&&Date.now()-tr.t<3600e3){try{toast('Your browser storage would not keep the built-in worlds (it may be full). Free some space or sign in to Google Drive; the game will try again later.',9000)}catch(e){}return}
  const cp=$('cp'),gp=(p,a,b)=>{$('cb').style.width=p+'%';$('ct').textContent=a;$('cs').textContent=b||''};
  const baseU=new URL('earth300/',location.href).href;let pk=null;
- if(!needE&&!base0){/* customised system: only bodies it still lists, and only when their globe picture is gone */let miss=0;for(const b of sb){if(/^(bmxkrco017zc|bmxksirgoxe4|bmxkutx0bdqm|bmxl8fxfwbqw|bmxl8xainpb9)$/.test(b.id)&&!(await has('x_'+b.id)))miss=1}if(!miss)return}
+ /* v301: Mercury, Mars, Phobos, Io and Enceladus joined the pack. A player who installed an older pack (gp_e300 lists its keys)
+    gets the worlds that pack did not have yet; a body that was in their pack and is gone now was removed by them and stays away. */
+ const E300IDS=['bmxkrco017zc','bmxksirgoxe4','bmxkutx0bdqm','bmxl8fxfwbqw','bmxl8xainpb9','bmxktav99m6r','bmxktn7vohn3','bmxkubybcg8p','bmxkvqtm7t22','bmxljmswawdh'];
+ let prevK=null;try{const g=JSON.parse(localStorage.getItem('gp_e300')||'null');if(g&&Array.isArray(g.k))prevK=new Set(g.k)}catch(e){}
+ const newer=!!prevK&&E300IDS.some(i=>!prevK.has('x_'+i));
+ if(!needE&&!base0&&!newer){/* customised system: only bodies it still lists, and only when their globe picture is gone */let miss=0;for(const b of sb){if(E300IDS.indexOf(b.id)>=0&&(await has('x_'+b.id))===false)miss=1}if(!miss)return}
  try{const r0=await fetch(baseU+'pack.json',{cache:'no-cache'});if(!r0.ok)throw new Error('pack '+r0.status);pk=await r0.json()}catch(e){if(needE)try{toast('The built-in Earth could not be loaded right now ('+(e&&e.message||e)+'). It will try again next time.',7000)}catch(e2){}return}
  const PB=pk.bodies||[],ids=new Set(sb.map(b=>b.id)),addAll=fresh||base0;const want=new Set();if(needE)want.add('earth');
- for(const b of PB){if(addAll||ids.has(b.id)){if(!(await has('x_'+b.id))||(addAll&&!ids.has(b.id)))want.add(b.id)}}
- if(!want.size)return;
+ const psys=(()=>{try{return typeof pk.sys==='string'?JSON.parse(pk.sys):pk.sys}catch(e){return null}})(),precOf=id=>psys&&psys.bodies.find(q=>q.id===id);
+ for(const b of PB){if(addAll||ids.has(b.id)){const hx=await has('x_'+b.id);if(hx===false||(addAll&&!ids.has(b.id)))want.add(b.id)}
+  else if(prevK&&!prevK.has(b.x)&&sb.length){const rc=precOf(b.id),pa=rc&&rc.parent;if(rc&&(ids.has(pa)||want.has(pa)))want.add(b.id)}}
+ if(!want.size){if(tr.n)try{localStorage.removeItem(TRY)}catch(e){}return}
  try{window.__imp=1;cp.classList.add('on');$('cx').onclick=()=>{};const lbl=want.has('earth')?'Loading the built-in Earth':'Loading the built-in Moon and planets';gp(2,lbl,'');await nf();
   const sel=pk.blobs.filter(b=>want.has(b.g||'earth'));
   const files={},tot=sel.reduce((a,b)=>files[b.f]?a:(files[b.f]=1,a+b.z),0);let got=0;const F={};
@@ -2616,6 +2639,9 @@ async function e300Boot(){let tx=null;try{tx=localStorage.getItem('gp_txn')}catc
    const rd=r.body&&r.body.getReader?r.body.getReader():null;let blob;if(rd){const parts=[];for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;gp(3+85*got/tot,lbl,(got/1048576).toFixed(0)+' of '+(tot/1048576).toFixed(0)+' MB')}blob=new Blob(parts)}else{blob=await r.blob();got+=blob.size}F[f]=blob}
   gp(90,'Putting them in place','');const main=b=>b.k==='earth'||/^x_/.test(b.k),ord=sel.filter(b=>!main(b)).concat(sel.filter(main));
   for(const b of ord){let v;try{v=new File([F[b.f]],b.n||b.k,{type:b.t})}catch(e){v=new Blob([F[b.f]],{type:b.t})}await dbop('put',b.k,v)}
+  /* v301: a failed write falls back to memory without an error, so read the main pictures back before reloading */
+  for(const b of sel.filter(main))if((await has(b.k))!==true)throw new Error('your browser storage did not keep them, it may be full');
+  try{localStorage.setItem(TRY,JSON.stringify({n:(Date.now()-tr.t<3600e3?tr.n:0)+1,t:Date.now()}))}catch(e){}
   const M={},LS=k=>k in M?M[k]:localStorage.getItem(k),J=(k,d)=>{try{return JSON.parse(LS(k)||'null')||d}catch(e){return d}};
   if(want.has('earth')){
    if(fresh){Object.keys(pk.ls).forEach(k=>M[k]=pk.ls[k]);try{if(LOWMEM284&&pk.dev&&!localStorage.getItem('gp_gfx288')){M.gp_gfx288=JSON.stringify(pk.dev);const o=JSON.parse(M.ls3d);Object.assign(o,pk.dev);M.ls3d=JSON.stringify(o)}}catch(e){}}
@@ -2624,7 +2650,10 @@ async function e300Boot(){let tx=null;try{tx=localStorage.getItem('gp_txn')}catc
    const a=J('ls3d_atm246',{});a.earth=pk.atm;M.ls3d_atm246=JSON.stringify(a)}
   const nb=PB.filter(b=>want.has(b.id));
   if(nb.length&&pk.sys){
-   if(addAll&&nb.some(b=>!ids.has(b.id))){/* the orbit records only fit together with the same Sun and Earth, so the default system is replaced by the owner's */
+   if(!addAll&&nb.some(b=>!ids.has(b.id))&&psys){/* v301: new pack worlds joined to the player's own system, placed around their parent as in the pack */
+    const sy=J('ls3d_sol2_earth',null);if(sy&&Array.isArray(sy.bodies)){for(const b of nb){if(sy.bodies.some(q=>q.id===b.id))continue;const rc=JSON.parse(JSON.stringify(precOf(b.id)||null));if(!rc)continue;
+     const op=precOf(rc.parent),up=sy.bodies.find(q=>q.id===rc.parent);if(!op||!up)continue;for(const f of ['pos','vel'])if(Array.isArray(rc[f])&&Array.isArray(op[f])&&Array.isArray(up[f]))rc[f]=rc[f].map((v,i)=>v-op[f][i]+up[f][i]);sy.bodies.push(rc)}M.ls3d_sol2_earth=JSON.stringify(sy)}}
+   else if(addAll&&nb.some(b=>!ids.has(b.id))){/* the orbit records only fit together with the same Sun and Earth, so the default system is replaced by the owner's */
     const sy=JSON.parse(JSON.stringify(pk.sys));if(!fresh&&sb.length){const h0=sb.find(b=>b.id==='home'),h1=sy.bodies.find(b=>b.id==='home');if(h0&&h1&&!want.has('earth')){['settings','cam','look256','air'].forEach(k=>{if(h0[k]!=null)h1[k]=h0[k]})}}M.ls3d_sol2_earth=JSON.stringify(sy)}
    const sx=J('ls3d_sol2x',{}),at=J('ls3d_atm246',{}),o=J('ls3d',{});o.names=o.names||{};
    for(const b of nb){if(b.sx)sx[b.x]=b.sx;if(b.atm)at[b.x]=b.atm;if(!o.names[b.x])o.names[b.x]=b.name;Object.keys(b.ls||{}).forEach(k=>M[k]=b.ls[k])}
@@ -5635,7 +5664,11 @@ OWG.dmAt=function(la,lo){try{if(!hm||!hm.dm)return null;const x=Math.min(hm.W-1,
 OWG.enOf=function(la,lo,o){const R=B[S.body][0],ok=st._pb===S.body&&st._pl!=null,cla=ok?st._pl:st.lat,clo=ok?st._po:st.lon;let dl=lo-clo;dl-=6.283185307*Math.round(dl/6.283185307);const ey=(la-cla)*R-(o?o[2]:0);return[dl*R*cpEN(ey,R)+(o?o[0]:0),ey]};
 /* v262: orbit lines and trails are a map overlay: they fade out as the camera comes down into the sky (gone below ~0.15 R, full from ~0.4 R up) */
 function olFade261(){const R=B[S.body][0],c=MN.cam;let k;if(window.__pic264||document.body.classList.contains('uioff229'))k=0;/* v264: no trails in pictures */else if(c)k=1;else{const x=clamp((st.alt-R*.15)/(R*.25),0,1);k=x*x*(3-2*x)}
- for(const o of sc.children){if(!o.userData||!o.userData.ol261)continue;const mt=o.material;if(o.userData.op0===undefined)o.userData.op0=mt.opacity;if(k>=1){mt.opacity=o.userData.op0}else mt.opacity=o.userData.op0*k}}
+ for(const o of sc.children){if(!o.userData||!o.userData.ol261)continue;const mt=o.material;
+  /* v301: the v298 ribbons draw with their own uniform op (shared material), so the fade never reached them and orbit lines stayed
+     across the daytime sky on the ground */
+  if(mt&&mt.uniforms&&mt.uniforms.op){if(mt.userData.op0===undefined)mt.userData.op0=mt.uniforms.op.value;mt.uniforms.op.value=mt.userData.op0*Math.min(1,k);o.visible=k>0;continue}
+  if(o.userData.op0===undefined)o.userData.op0=mt.opacity;if(k>=1){mt.opacity=o.userData.op0}else mt.opacity=o.userData.op0*k}}
 let RB259=0,SD259=null;function frameBody(t){if(busy)return;const R=B[S.body][0],dt=Math.min(.05,(t-(st.lt||t))/1000);st.lt=t;try{const _k=Math.min(1,Math.max(0,(st.alt-R*.02)/(R*.28)));U.uDk.value=.5+.5*_k*_k*(3-2*_k)}catch(e){}/* v229: day of year advances with simulated time in TIME_V229.step (seasons follow time of year + axial tilt) */
  SG('fall',()=>FALL.step(dt));try{if(MN.cam&&MN.cam.mode!=='back'&&MN.cam.k>=1&&(hl.fw||hl.bk||hl.sl||hl.sr))mnBack();mnCam(dt)}catch(e){if(!window.__mnerr){window.__mnerr=1;console.warn('moon cam',e)}}if(hl.zi&&!FALL.on&&!MN.cam&&!(window.UWX&&UWX.by(Math.exp(-dt*1.8))))st.zt=Math.max(.0018,st.zt*Math.exp(-dt*1.8));if(hl.zo&&!FALL.on&&!MN.cam&&!(window.UWX&&UWX.on()&&UWX.by(Math.exp(dt*1.8))))st.zt=Math.min(ZMAX232,st.zt*Math.exp(dt*(st.zt>1e6?5.4:1.8)));const tq=dt*1.1*S.tsp;if(hl.tl&&!MN.cam)st.hd-=tq;if(hl.tr&&!MN.cam)st.hd+=tq;
  if((hl.fw||hl.bk)&&!FALL.on&&!MN.cam){const v=Math.min(Math.max(st.alt,.004)*.9,R*.3)*dt*S.msp*(hl.fw?1:-1);if(!(window.UWX&&UWX.swim(dt,hl.fw?1:-1,0)))mv(v*Math.sin(st.hd),v*Math.cos(st.hd))}
@@ -13855,27 +13888,36 @@ function olParent(b){let best=null,bh=Infinity;
 const RIB298={mat:new Map(),res:new THREE.Vector2(1,1)};
 function rib298Mat(col,op){const k=col+'|'+op;let m=RIB298.mat.get(k);if(m)return m;
  m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{res:{value:RIB298.res},wpx:{value:1.6},col:{value:new THREE.Color(col)},op:{value:op}},
- vertexShader:'attribute vec3 pv,nx;attribute float sd;uniform vec2 res;uniform float wpx;varying float vS;vec2 scr(vec4 c){return c.xy/c.w*res*.5;}'+
- 'void main(){mat4 pm=projectionMatrix*modelViewMatrix;vec4 c=pm*vec4(position,1.),a=pm*vec4(pv,1.),b=pm*vec4(nx,1.);if(c.w<=0.){gl_Position=c;vS=0.;return;}'+
+ vertexShader:'attribute vec3 pv,nx;attribute float sd,vis;uniform vec2 res;uniform float wpx;varying float vS,vV;vec2 scr(vec4 c){return c.xy/c.w*res*.5;}'+
+ 'void main(){vV=vis;mat4 pm=projectionMatrix*modelViewMatrix;vec4 c=pm*vec4(position,1.),a=pm*vec4(pv,1.),b=pm*vec4(nx,1.);'+
+ /* v301: a point behind the camera used to stay there un-widened (vS 0 = full alpha), and the GPU clip turned its two triangles
+    into a wide wedge across the screen (the thick blue band over Earth). Now it slides along its segment to just in front of the
+    camera, toward the neighbour that is in front; with no neighbour in front the piece is dropped. */
+ 'if(c.w<=0.){vec4 o=a.w>0.?a:b;if(o.w<=0.){gl_Position=vec4(0.,0.,2.,1.);vS=1e4;return;}float tw=o.w*1e-3;c=mix(c,o,(tw-c.w)/(o.w-c.w));}'+
  'vec2 s=scr(c),sa=a.w>0.?scr(a):s,sb=b.w>0.?scr(b):s,d=sb-sa;if(dot(d,d)<1e-10)d=vec2(1.,0.);d=normalize(d);float hw=wpx*.5+1.;'+
  'c.xy+=vec2(-d.y,d.x)*sd*hw/res*2.*c.w;vS=sd*hw;gl_Position=c;}',
- fragmentShader:'uniform vec3 col;uniform float op,wpx;varying float vS;void main(){float a=clamp(wpx*.5+.5-abs(vS),0.,1.);if(a<=0.)discard;gl_FragColor=vec4(col,op*a);}'});
+ fragmentShader:'uniform vec3 col;uniform float op,wpx;varying float vS,vV;void main(){float a=clamp(wpx*.5+.5-abs(vS),0.,1.)*clamp(vV*2.-.5,0.,1.);if(a<=0.)discard;gl_FragColor=vec4(col,op*a);}'});
  RIB298.mat.set(k,m);return m}
 function rib298(N,col,op){const g=new THREE.BufferGeometry(),V=(N+1)*2;['position','pv','nx'].forEach(n=>g.setAttribute(n,new THREE.BufferAttribute(new Float32Array(V*3),3)));
- const sd=new Float32Array(V);for(let i=0;i<V;i++)sd[i]=i&1?-1:1;g.setAttribute('sd',new THREE.BufferAttribute(sd,1));
+ const sd=new Float32Array(V);for(let i=0;i<V;i++)sd[i]=i&1?-1:1;g.setAttribute('sd',new THREE.BufferAttribute(sd,1));g.setAttribute('vis',new THREE.BufferAttribute(new Float32Array(V).fill(1),1));
  const ix=new Uint16Array(N*6);for(let i=0;i<N;i++){const o=i*2;ix.set([o,o+1,o+2,o+1,o+3,o+2],i*6)}g.setIndex(new THREE.BufferAttribute(ix,1));
  const m=new THREE.Mesh(g,rib298Mat(col,op));m.frustumCulled=false;m.userData.rib298=1;m.userData.ol261=1;m.renderOrder=20;
- m.userData.pts=new Float32Array((N+1)*3);return m}
+ m.userData.pts=new Float32Array((N+1)*3);m.userData.vis=new Float32Array(N+1).fill(1);return m}
 /* fills the ribbon from userData.pts (n points); closed = first and last point are the same spot */
 function rib298Set(m,n,closed){const P_=m.userData.pts,g=m.geometry,A=g.attributes.position.array,B_=g.attributes.pv.array,C_=g.attributes.nx.array;
  try{r.getDrawingBufferSize(RIB298.res);m.material.uniforms.wpx.value=1.6*Math.max(1,r.getPixelRatio())}catch(e){}
  for(let i=0;i<n;i++){const ip=i>0?i-1:(closed&&n>2?n-2:0),inx=i<n-1?i+1:(closed&&n>2?1:n-1);
   for(let s_=0;s_<2;s_++){const v=(i*2+s_)*3;for(let k=0;k<3;k++){A[v+k]=P_[i*3+k];B_[v+k]=P_[ip*3+k];C_[v+k]=P_[inx*3+k]}}}
+ const VI=m.userData.vis,VA=g.attributes.vis;if(VI&&VA){for(let i=0;i<n;i++)VA.array[i*2]=VA.array[i*2+1]=VI[i];VA.needsUpdate=true}
  g.attributes.position.needsUpdate=g.attributes.pv.needsUpdate=g.attributes.nx.needsUpdate=true;g.setDrawRange(0,Math.max(0,n-1)*6);m.visible=n>1}
 function olColor(b){return b.type==='star'?0xffd890:b.type==='moon'?0x9fb4c8:b.type==='asteroid'?0x8a8f96:0x6fb4ff}
 function olTick(){try{
  const bc=document.body.classList,show=OL.on&&!bc.contains('uioff229')&&!bc.contains('cinp')&&!(typeof FALL!=='undefined'&&FALL.on);const seen=new Set();
  if(show&&SYS.bodies.length&&focusB()){xf();const a=Math.min(st.alt,3e9),R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85,w=new V3(),N=512;
+  /* v301: far orbit points are pulled in to a sphere around the camera (worldOf) so depth can't hide them behind planets drawn
+     at their true place; instead each point is tested against every body's real sphere along the line of sight from the camera */
+  const occ=[],wt=new V3();for(const q of SYS.bodies){if(!q.alive)continue;const rq=q===focusB()?R:+q.radius;if(!(rq>0))continue;const c=wposOf(q.pos,new V3());occ.push([c.x-camP.x,c.y-camP.y,c.z-camP.z,rq*rq])}
+  const hidAt=(x,y,z)=>{const L2=x*x+y*y+z*z;for(const o of occ){const t=o[0]*x+o[1]*y+o[2]*z;if(t<=0)continue;const c2=o[0]*o[0]+o[1]*o[1]+o[2]*o[2];if(c2<o[3])continue;/* camera inside it (below its mean radius) */if(c2-t*t/L2<o[3]&&c2-o[3]<L2)return 1}return 0};
   for(const b of SYS.bodies){if(!b.alive)continue;const p=olParent(b);if(!p)continue;
    const r=sub3(b.pos,p.pos),v=sub3(b.vel,p.vel),m_=G*(p.mass+b.mass),rr=len3(r);if(!(rr>0)||!(m_>0))continue;
    const h=[r[1]*v[2]-r[2]*v[1],r[2]*v[0]-r[0]*v[2],r[0]*v[1]-r[1]*v[0]],hh=len3(h);if(!(hh>0))continue;
@@ -13885,7 +13927,8 @@ function olTick(){try{
    let L=OL.lines.get(b.id);if(!L){L=rib298(N,olColor(b),.6);sc.add(L);OL.lines.set(b.id,L)}
    const A=L.userData.pts,lmax=e<1?Math.PI:Math.acos(-1/e)-.04;let n=0;
    for(let i=0;i<=N;i++){const nu=e<1?-Math.PI+TAU*i/N:-lmax+2*lmax*i/N,th=e<1?nu:nu+om,rad=pp/(1+e*Math.cos(e<1?nu-om:nu));if(!(rad>0)||rad>1e13)continue;const cx=Math.cos(th)*rad,sy=Math.sin(th)*rad;
-    worldOf([p.pos[0]+P1[0]*cx+Q1[0]*sy,p.pos[1]+P1[1]*cx+Q1[1]*sy,p.pos[2]+P1[2]*cx+Q1[2]*sy],camP,lim,w);A[n*3]=w.x;A[n*3+1]=w.y;A[n*3+2]=w.z;n++}
+    const ip_=[p.pos[0]+P1[0]*cx+Q1[0]*sy,p.pos[1]+P1[1]*cx+Q1[1]*sy,p.pos[2]+P1[2]*cx+Q1[2]*sy];wposOf(ip_,wt);L.userData.vis[n]=hidAt(wt.x-camP.x,wt.y-camP.y,wt.z-camP.z)?0:1;
+    worldOf(ip_,camP,lim,w);A[n*3]=w.x;A[n*3+1]=w.y;A[n*3+2]=w.z;n++}
    rib298Set(L,n,e<1&&n===N+1);seen.add(b.id)}}
  for(const [id,L] of OL.lines)if(!seen.has(id)){sc.remove(L);L.geometry.dispose();OL.lines.delete(id)}/* v298: ribbon materials are shared */
 }catch(e){err('orbits',e)}}
