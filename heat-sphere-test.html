@@ -39,26 +39,27 @@ function make(opt){
  const lat=new Float64Array(ny),cl=new Float64Array(ny),clh=new Float64Array(ny+1);
  for(let j=0;j<ny;j++){lat[j]=-Math.PI/2+(j+.5)*Math.PI/ny;cl[j]=Math.cos(lat[j])}
  for(let j=0;j<=ny;j++)clh[j]=Math.cos(-Math.PI/2+j*Math.PI/ny);
- const vg=new Float32Array(N),Ts=new Float64Array(N),T=new Float64Array(N),snow=new Float64Array(N),grn=new Float64Array(N),ice=new Float64Array(N),dry=new Float32Array(N),oc=new Float32Array(N),a0=new Float32Array(N),hk=new Float32Array(N),Q=new Float64Array(N);
+ const vg=new Float32Array(N),Ts=new Float64Array(N),T=new Float64Array(N),snow=new Float64Array(N),grn=new Float64Array(N),ice=new Float64Array(N),dry=new Float32Array(N),oro=new Float32Array(N).fill(1),Wr=new Float64Array(N),ext=new Float32Array(N),oc=new Float32Array(N),a0=new Float32Array(N),hk=new Float32Array(N),Q=new Float64Array(N);
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,lo=-Math.PI+(i+.5)*2*Math.PI/nx;oc[k]=opt.oc?opt.oc(lat[j],lo):0;a0[k]=opt.alb?opt.alb(lat[j],lo):.25;hk[k]=opt.h?Math.max(0,opt.h(lat[j],lo)):0;vg[k]=opt.veg?opt.veg(lat[j],lo):.5}
  /* water vapour comes from the sea: each cell inland keeps 80% of its neighbours' moisture (~2,000 km to drop to a third) */
  const hum=new Float32Array(N),src=new Float32Array(N);for(let k=0;k<N;k++){src[k]=Math.max(oc[k],.6*vg[k]);hum[k]=src[k]}/* v299d: plants give water back (transpiration), so a rainforest stays humid far inland */
  for(let it=0;it<60;it++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;if(src[k]>=1)continue;
   const a=hum[j*nx+(i+1)%nx],b=hum[j*nx+(i+nx-1)%nx],c=j>0?hum[k-nx]:hum[k],d=j<ny-1?hum[k+nx]:hum[k];hum[k]=src[k]+(1-src[k])*.94*(a+b+c+d)/4}
- const M={nx,ny,N,lat,T,snow,grn,ice,dry,Tb:373.15,oc,a0,hk,Q,hum,t:0,
-  P:1,g:9.81,tau:.836,wet:1,Tf:273.15,life:1,spin:OME,K0:1.1e6,KY0:1.9e6,/* v299c: north-south K from Earth's measured poleward heat flow (~5.5 PW at 35 deg with ~0.7 K per degree) */Cw:4.18e6*60,Cl:1.2e6};
+ const M={nx,ny,N,lat,T,snow,grn,ice,dry,ext,Tb:373.15,oc,a0,hk,Q,hum,t:0,
+  P:1,g:9.81,tau:.836,wet:1,Tf:273.15,life:1,spin:OME,UW:8,UE:4,KO:8e4,AB:.2,snK:1,mtK:1,/* the lowest ~2 km of air (the part that touches the ground) is what the surface wind carries */K0:.4e6,KY0:1.9e6,/* v299c: north-south K from Earth's measured poleward heat flow (~5.5 PW at 35 deg with ~0.7 K per degree) */Cw:4.18e6*60,Cl:1.2e6};
  const sc=new Float64Array(Math.max(nx,ny)*4),A=new Float64Array(Math.max(nx,ny)),B=new Float64Array(Math.max(nx,ny)),Cc=new Float64Array(Math.max(nx,ny)),D=new Float64Array(Math.max(nx,ny)),X=new Float64Array(Math.max(nx,ny)),Cap=new Float64Array(N);
  M.init=T0=>{T.fill(T0||288);Ts.fill(T0||288);snow.fill(0);grn.fill(.5);ice.fill(0);dry.fill(0)};
  /* v303: sea that has boiled away (dry = metres of water lost, the mean ocean is ~3.7 km deep) acts as land: no water heat store, seabed albedo */
  const ocE=k=>oc[k]*(1-Math.min(1,dry[k]/DEP));M.ocE=ocE;
  const cair=()=>M.P*101325/M.g*1004;
- let GHK=.86;const gh=(Tk,k)=>1+GHK*M.tau*Math.pow(Math.exp(-hk[k]/8.5),1.08)*(M.wet>0?Math.min(1.3,.55+.45*Math.exp(.05*(Tk-288)))*(.85+.15*Math.min(1,hum[k]*1.5)):1);/* v299c: water vapour follows temperature (Clausius-Clapeyron: exponential, so cold winter air holds little and lets heat out; winds mix it far inland), only a little less over dry ground; less air above high ground = less greenhouse */
+ const cld=k=>M.P>.05&&M.wet>0?.1+.55*Math.pow(hum[k],1.5):0;M.GHK=.5;M.CG=.15;M.CA=.32;/* v304 retuned with winds, ocean currents and cloud greenhouse (real-city check: Minneapolis Jan -10 / Jul 21, Winnipeg -14, Yakutsk -28) *//* v304: clouds also hold heat in (their own greenhouse) */
+ const gh=(Tk,k)=>(1+M.CG*cld(k))*(1+M.GHK*M.tau*Math.pow(Math.exp(-hk[k]/8.5),1.08)*(M.wet>0?Math.min(1.3,.55+.45*Math.exp(.05*(Tk-288)))*(.85+.15*Math.min(1,hum[k]*1.5)):1));/* v299c: water vapour follows temperature (Clausius-Clapeyron: exponential, so cold winter air holds little and lets heat out; winds mix it far inland), only a little less over dry ground; less air above high ground = less greenhouse */
  /* near-ground air (what a thermometer at 2 m reads): between the air column and the ground skin; with no air it is the ground itself */
  const t2of=k=>{const l=1-oc[k];return l<.05?T[k]:T[k]+l*(M.P>0?.6:1)*(Ts[k]-T[k])};M.t2=t2of;M.Ts=Ts;
- function albedo(k){const ik=ice[k],sk=Math.min(1,snow[k]/.05),o=ocE(k),land=1-o,as=.75-.4*grn[k];/* trees stick out of snow: snowy forest reflects ~.35, snowy bare ground ~.75 */
+ function albedo(k){const ik=ice[k],sk=Math.min(1,snow[k]/.02),o=ocE(k),land=1-o,as=.75-.4*grn[k];/* trees stick out of snow: snowy forest reflects ~.35, snowy bare ground ~.75 */
   let a=o*(.07*(1-ik)+.6*ik)+land*(a0[k]*(1-sk)+as*sk);
   const c=M.P>.05&&M.wet>0?.1+.55*Math.pow(hum[k],1.5):0;/* clouds need water vapour (from the sea): ~.65 over oceans, ~.25 over deserts far inland; they reflect .45 and hide the ground */
-  return c*.45+(1-c)*a}
+  return c*M.CA+(1-c)*a}
  /* sunlight absorbed, averaged over the step: suns = [{x,y,z (unit, planet frame), F (W/m2)}], the sun turns by -spin*dt around the axis (y) */
  function insol(suns,dt){Q.fill(0);const w=M.spin,turn=Math.abs(w)*dt;
   for(const s of suns){const dec=Math.asin(Math.max(-1,Math.min(1,s.y))),ls=Math.atan2(-s.z,s.x);
@@ -72,19 +73,35 @@ function make(opt){
   /* v302: the air itself scatters sunlight back to space (Rayleigh). Its optical depth grows with the air column (pressure / gravity); Earth's
      1 bar (~5% reflected) is already inside the calibrated albedos, so the factor is 1 there: thin air lets more sunlight in, thick air sends more back. */
   const taR=.07*Math.max(0,M.P)*9.81/Math.max(.1,M.g),rR=.75*taR/(1+.75*taR),fR=(1-rR)/(1-.0499);M.rR=rR;
-  for(let k=0;k<N;k++)Q[k]*=(1-albedo(k))*fR}
+  for(let k=0;k<N;k++)Q[k]=Q[k]*(1-albedo(k))*fR+ext[k]}/* v304: ext = heat laser (W/m2, + heats, - cools), absorbed where it hits */
+ /* v304: prevailing surface winds carry the air's heat downwind. A spinning planet's air sorts itself into three cells per hemisphere
+    (Coriolis): trade winds blowing west near the equator, westerlies at 30-60 deg, polar easterlies; slow spinners lose the westerlies.
+    That is why western Europe and the US west coast get ocean air in winter while the east coasts and inland plains get cold continental air. */
+ const uOf=j=>{const rs=Math.abs(M.spin)/OME;if(rs<.05)return 0;const a=Math.abs(lat[j]),v=-Math.sin(6*a),f=Math.min(1.5,Math.sqrt(rs))*Math.min(1,(rs-.05)/.25);return f*(v>0?M.UW*v:M.UE*v)};M.uOf=uOf;
  M.step=(dt,suns)=>{if(!(dt>0))return;
   const ca=cair();insol(suns||[],dt);
   for(let k=0;k<N;k++){const w=ocE(k)*(1-ice[k]*.9);Cap[k]=w*(M.Cw+ca)+(1-w)*(M.Cl+.15*ca)+1e5}/* over land only the soil top and the lowest ~1 km of air warm up each day */
   /* 1) sunlight in, heat radiated out (implicit, linearised sigma T^4) */
-  for(let k=0;k<N;k++){const t=T[k],g=gh(t,k),out=SIG*t*t*t*t/g,d=4*SIG*t*t*t/g;T[k]=t+dt*(Q[k]+.087-out)/(Cap[k]+dt*d)}
+  for(let k=0;k<N;k++){const t=T[k],g=gh(t,k),out=SIG*t*t*t*t/g,d=4*SIG*t*t*t/g;Wr[k]=1+dt*d/Cap[k];T[k]=t+dt*(Q[k]+.087-out)/(Cap[k]+dt*d)}
+  /* v304: the radiation's implicit weight Wr also sits on the diagonal of every heat-flow solve below (approximately factored backward Euler):
+     solving radiation first and the air's heat flow after it made long steps (fast time, 5 days) ~4-6 K too warm inland in winter; now the
+     result hardly depends on the step size */
   /* 2) the air moves heat: east-west (strong with a fast spin) and north-south (weaker with a fast spin) */
   if(ca>0){const rs=Math.max(1e-3,Math.abs(M.spin)/OME),Kx=M.K0*(1+2*Math.min(4,Math.sqrt(rs))),Ky=M.KY0*Math.min(4,Math.max(.25,1/Math.sqrt(rs))),dy=Math.PI*R/ny;
    for(let j=0;j<ny;j++){const dx=2*Math.PI*R*Math.max(cl[j],1e-3)/nx,ax=ca*Kx/(dx*dx);
-    for(let i=0;i<nx;i++){const k=j*nx+i,r=ax*dt/Cap[k];A[i]=-r;Cc[i]=-r;B[i]=1+2*r;D[i]=T[k]}
+    const u=uOf(j);for(let i=0;i<nx;i++){const k=j*nx+i,r=ax*dt/Cap[k],c=M.AB*ca*Math.abs(u)*dt/(Cap[k]*dx);A[i]=-r;Cc[i]=-r;B[i]=Wr[k]+2*r+c;if(u>0)A[i]-=c;else Cc[i]-=c;D[i]=Wr[k]*T[k]}/* v304: + carried downwind (implicit upwind, energy conserved) */
     cyc(A,B,Cc,D,X,nx,sc);for(let i=0;i<nx;i++)T[j*nx+i]=X[i]}
-   for(let i=0;i<nx;i++){for(let j=0;j<ny;j++){const k=j*nx+i,f=ca*Ky*dt/(dy*dy*cl[j]*Cap[k]),rm=j>0?f*clh[j]:0,rp=j<ny-1?f*clh[j+1]:0;A[j]=-rm;Cc[j]=-rp;B[j]=1+rm+rp;D[j]=T[k]}
+   for(let i=0;i<nx;i++){for(let j=0;j<ny;j++){const k=j*nx+i,f=ca*Ky*dt/(dy*dy*cl[j]*Cap[k]),rm=j>0?f*clh[j]:0,rp=j<ny-1?f*clh[j+1]:0;A[j]=-rm;Cc[j]=-rp;B[j]=Wr[k]+rm+rp;D[j]=Wr[k]*T[k]}
     tri(A,B,Cc,D,X,ny,sc);for(let j=0;j<ny;j++)T[j*nx+i]=X[j]}}
+  /* v304: the oceans carry heat too (gyres and currents such as the Gulf Stream move ~1.5 PW toward the poles on Earth): implicit exchange of
+     the sea's mixed-layer heat between neighbouring sea cells, only through the water they share (energy conserved) */
+  if(M.KO>0){const dy=Math.PI*R/ny,cw=M.Cw*M.KO*dt,oe=k=>ocE(k)*(1-ice[k]*.9);
+   for(let j=0;j<ny;j++){const dx=2*Math.PI*R*Math.max(cl[j],1e-3)/nx,q=cw/(dx*dx);let any=0;
+    for(let i=0;i<nx;i++){const k=j*nx+i,kl=j*nx+(i+nx-1)%nx,kr=j*nx+(i+1)%nx,rl=q*Math.min(oe(k),oe(kl)),rr=q*Math.min(oe(k),oe(kr));if(rl+rr>0)any=1;A[i]=-rl/Cap[k];Cc[i]=-rr/Cap[k];B[i]=Wr[k]+(rl+rr)/Cap[k];D[i]=Wr[k]*T[k]}
+    if(any){cyc(A,B,Cc,D,X,nx,sc);for(let i=0;i<nx;i++)T[j*nx+i]=X[i]}}
+   for(let i=0;i<nx;i++){for(let j=0;j<ny;j++){const k=j*nx+i,f=cw/(dy*dy*cl[j]),rm=j>0?f*clh[j]*Math.min(oe(k),oe(k-nx)):0,rp=j<ny-1?f*clh[j+1]*Math.min(oe(k),oe(k+nx)):0;A[j]=-rm/Cap[k];Cc[j]=-rp/Cap[k];B[j]=Wr[k]+(rm+rp)/Cap[k];D[j]=Wr[k]*T[k]}
+    tri(A,B,Cc,D,X,ny,sc);for(let j=0;j<ny;j++)T[j*nx+i]=X[j]}}
+  for(let k=0;k<N;k++)if(T[k]<3)T[k]=3;
   /* 2b) v299d: the ground skin under the air (land only). Sunlight that reaches the ground + downward heat glow of the air (grey air: emissivity 2-2/greenhouse)
      - the ground's own glow + mixing with the air (stronger in thicker air, ~3x weaker when the ground is colder than the air above it: a stable night / winter inversion)
      - evaporation takes part of the surplus on wet or green ground. Thin air (Mars) = weak mixing = big day / night swings; no air = the bare ground. */
@@ -92,12 +109,14 @@ function make(opt){
    for(let k=0;k<N;k++){const land=1-oc[k],ta=T[k];if(land<.05){Ts[k]=ta;continue}
     const g=gh(ta,k),ea=M.P>0?Math.min(1,Math.max(0,2-2/g)):0,ts=Ts[k],H=hP*(ts<ta?.3:1),be=M.wet>0?Math.min(.75,.2*Math.min(1,hum[k]*2)+.6*vg[k]*Math.max(grn[k],.4)):0;/* soil water: forests and grassland evaporate (roots reach water even in a heat wave), deserts hardly */
     let net=Q[k]*.8+ea*SIG*ta*ta*ta*ta-SIG*ts*ts*ts*ts;if(net>0)net*=1-be;
-    Ts[k]=ts+dt*(net+H*(ta-ts))/(M.Cl+dt*(4*SIG*ts*ts*ts+H))}}
+    Ts[k]=Math.max(3,ts+dt*(net+H*(ta-ts))/(M.Cl+dt*(4*SIG*ts*ts*ts+H)))}}
+  /* v304: wind pushed up a mountainside cools and drops its water (orographic snow): uplift w = wind x slope; +100% per 1 cm/s of uplift, up to 4x */
+  for(let j=0;j<ny;j++){const u=uOf(j),dx=2*Math.PI*R*Math.max(cl[j],1e-3)/nx;for(let i=0;i<nx;i++){const k=j*nx+i,ku=j*nx+(u>=0?(i+nx-1)%nx:(i+1)%nx),w=Math.abs(u)*(hk[k]-hk[ku])*1e3/dx;oro[k]=1+Math.min(3,Math.max(0,w)/.01)}}
   /* 3) water: snow, melt (latent heat), sea ice, plants: they follow the near-ground air (t2) */
-  const pr=M.P>.02?M.wet*.6/3.156e7:0,yr=dt/86400;
+  const pr=M.P>.02?M.wet*.9/3.156e7:0,yr=dt/86400;
   for(let k=0;k<N;k++){const land=1-oc[k];let t=T[k];const t2=t2of(k);
-   if(land>.05){if(t2<M.Tf)snow[k]+=pr*hum[k]*dt*Math.exp(.07*(t-M.Tf-15));/* cold air holds less water (Clausius-Clapeyron, ~7% per K): 1 m/yr of water at 15 C, ~0.3 m at 0 C, ~0.07 at -20 C */
-    else if(snow[k]>0){const m=Math.min(snow[k],(t2-M.Tf)*Cap[k]/(LF*RHOW));snow[k]-=m;t-=m*LF*RHOW/Cap[k]}
+   if(land>.05){if(t2<M.Tf)snow[k]+=M.snK*pr*hum[k]*dt*Math.exp(.05*(t-M.Tf-15))*oro[k];/* cold air holds less water (Clausius-Clapeyron, ~7% per K): 1 m/yr of water at 15 C, ~0.3 m at 0 C, ~0.07 at -20 C */
+    else if(snow[k]>0){const m=Math.min(snow[k],M.mtK*(t2-M.Tf)*Cap[k]/(LF*RHOW));snow[k]-=m;t-=m*LF*RHOW/Cap[k]}
     if(snow[k]>3)snow[k]=3}
    else snow[k]=0;
    /* v303: a sea above its boiling point (set by the air pressure) stays at it; the extra heat boils water away (latent heat 2.26 MJ/kg).
@@ -115,8 +134,8 @@ function make(opt){
  M.mean=()=>{let s=0,w=0;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){s+=t2of(j*nx+i)*cl[j];w+=cl[j]}return s/w};
  M.at=(la,lo)=>{const j=Math.min(ny-1,Math.max(0,Math.floor((la+Math.PI/2)/Math.PI*ny))),i=((Math.floor((lo+Math.PI)/(2*Math.PI)*nx)%nx)+nx)%nx;return j*nx+i};
  /* RGBA bytes for the shader: R = sea-level temperature (T + 6.5 K/km x ground height) as 100 K below .. 100 K above freezing,
-    G = plants, B = snow pack (0..5 cm water), A = sea ice. Row 0 = south pole (flipY off). */
- M.tex=(out)=>{out=out||new Uint8Array(N*4);for(let k=0;k<N;k++){const tsl=t2of(k)+6.5*hk[k]-M.Tf,x=tsl<50?(tsl+100)/150*.6:.6+(tsl-50)/1000*.4;out[k*4]=Math.max(0,Math.min(255,Math.round(x*255)));/* v303: -100..+50 C over 60% (1 K steps), +50..+1050 C above (hot day sides) */out[k*4+1]=Math.round(grn[k]*255);out[k*4+2]=Math.round(Math.min(1,snow[k]/.05)*255);const dr=oc[k]>.02?Math.min(1,dry[k]/DEP):0;out[k*4+3]=Math.round((dr>.003&&dr>=ice[k]?.52+.48*dr:.48*ice[k])*255)}return out};/* v303: A = sea ice 0...48, boiled-away sea .52..1 */
+    G = plants, B = snow pack (0..2 cm water: v304, ~20 cm of snow hides the ground), A = sea ice. Row 0 = south pole (flipY off). */
+ M.tex=(out)=>{out=out||new Uint8Array(N*4);for(let k=0;k<N;k++){const tsl=t2of(k)+6.5*hk[k]-M.Tf,x=tsl<50?(tsl+100)/150*.6:.6+(tsl-50)/1000*.4;out[k*4]=Math.max(0,Math.min(255,Math.round(x*255)));/* v303: -100..+50 C over 60% (1 K steps), +50..+1050 C above (hot day sides) */out[k*4+1]=Math.round(grn[k]*255);out[k*4+2]=Math.round(Math.min(1,snow[k]/.02)*255);const dr=oc[k]>.02?Math.min(1,dry[k]/DEP):0;out[k*4+3]=Math.round((dr>.003&&dr>=ice[k]?.52+.48*dr:.48*ice[k])*255)}return out};/* v303: A = sea ice 0...48, boiled-away sea .52..1 */
  return M}
 G.CLIM299={make,SIG,OME};
 })(typeof window!=='undefined'?window:globalThis);

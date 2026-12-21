@@ -390,7 +390,7 @@ canvas{touch-action:none!important}
 <details><summary>Volcanoes 🌋</summary><p class=hint>Huge impacts in the sea raise molten land that grows volcanoes. They are solid ground (rocks, models and the camera collide with them), erupt lava fountains and ash, send lava flows downhill that cool and crack, and explode into steam where lava reaches the sea, building new black land.</p><label class="fade-switch"><input type=checkbox id=volon><span>Volcanoes form from huge impacts</span></label><label class=r>Volcano height<input type=range id=volh min=.3 max=3 step=.05></label><label class=r>Lava activity<input type=range id=vola min=.2 max=2 step=.05></label><div class="r bt"><button id=volnow>🌋 Erupt a volcano here</button><button id=volclr>🧹 Clear volcanoes</button></div><p class=hint id=volinfo></p></details>
 <details><summary>Time of day</summary>
 <label class=r>Auto rotate<input type=checkbox id=ar></label><label class=r><span id=spsL>Time speed</span><input type=range id=sps min=0 max=1 step=.001></label><label class=r>Day length (hours)<input type=number id=dayH min=.5 max=10000 step=.5 inputmode=decimal></label><label class=r>Planet spin<input type=range id=spin min=0 max=1 step=.01></label><p class=hint>0 = the sun and stars move around a still planet. 1 = the planet itself turns (with its layers, clouds and night map) under a steady sun. Spin applies from orbit; near the ground the sun moves instead.</p><p class=hint id=seasonnote></p><label class=r>Axial tilt (°)<input type=range id=tilt min=0 max=45 step=.1></label><label class="fade-switch"><input type=checkbox id=seaOn><span>Real seasons: snow, melt and seasonal ground (Earth-like worlds)</span></label><label class="fade-switch"><input type=checkbox id=seaV><span>Seasons 2.0: regional greenery wave (green-up and browning follow local temperature, altitude and tropical wet/dry seasons). Untick for the classic 1.0 seasons.</span></label><label class=r>Green-up patchiness (2.0)<input type=range id=seaPt min=0 max=1 step=.01></label><label class=r>Snow cover<input type=range id=seaSn min=0 max=1 step=.01></label><label class=r>Sea ice &amp; cap melt<input type=range id=seaIc min=0 max=1 step=.01></label><p class=hint>Snow line, sea ice and caps follow a simple climate: air temperature from latitude, season, axial tilt and (with a height map) altitude. Tilt 0 means no seasons; a bigger tilt means bigger swings. Close to the ground the surface swaps through 13 real photo tiles through the year: snow, thaw, blossom, dandelions, clover, pale grass, dry grass, straw. The southern hemisphere runs half a year behind. Seasons 2.0 no longer flips the whole hemisphere on the same day: each place greens up when its own air temperature (latitude, altitude, tilt) crosses the thaw line and browns when it falls again, so spring climbs from the south and up the mountains and autumn comes down from the north. Tropics follow a moving rain belt instead (Sahel, India and the Amazon fringe go green in their wet season and straw-brown in the dry one; rainforest stays green). Tile changes spread as patches instead of one flat cross-fade. Not included in image exports.</p></details>
-<details><summary>Graphics</summary><label class=r>Version<select id=gpv287><option value=0>🖥 PC (full detail)<option value=1>📱 Mobile (smooth)</select></label><p class=hint>Mobile draws the same planet pictures, heights and physics in a lighter way so phones run smoother: fewer screen pixels, the light ground and ocean look (Performance mode), simpler cloud shading and lighter 3D clouds. PC keeps every effect at full detail. Graphics below still sets how sharp the planet pictures are.</p><label class=r>Graphics<select id=gfx><option value=0>Low<option value=1>Medium<option value=2>High<option value=3>Very high<option value=4>Ultra High 8k</select></label><label class="fade-switch"><input type=checkbox id=perf><span>⚡ Performance mode (higher fps)</span></label><label class="fade-switch"><input type=checkbox id=veg298 checked><span>🌳 3D trees, grass &amp; rocks near the ground</span></label><label class="fade-switch"><input type=checkbox id=clim299 checked><span>🌡 Real heat &amp; seasons (sunlight, heat flow, snow, plants)</span></label><label class="fade-switch"><input type=checkbox id=clv299><span>🗺 Show heat map</span></label><p class=hint>Works with any Graphics setting, so you can keep High or Very high sharpness and still get more fps. The ground near you uses a light, game-style look (rolling ground with grass detail and a calm ocean with fine moving ripples, sky reflection and a sharp sun glint) instead of the full effects shader. Heights, collisions and physics are exactly the same. 3D clouds are capped at Balanced, and god rays and cloud shadows on the ground are off. Off = full detail (rain puddles, wave physics, terrain shadows, lava and impact effects on the ground).</p>
+<details><summary>Graphics</summary><label class=r>Version<select id=gpv287><option value=0>🖥 PC (full detail)<option value=1>📱 Mobile (smooth)</select></label><p class=hint>Mobile draws the same planet pictures, heights and physics in a lighter way so phones run smoother: fewer screen pixels, the light ground and ocean look (Performance mode), simpler cloud shading and lighter 3D clouds. PC keeps every effect at full detail. Graphics below still sets how sharp the planet pictures are.</p><label class=r>Graphics<select id=gfx><option value=0>Low<option value=1>Medium<option value=2>High<option value=3>Very high<option value=4>Ultra High 8k</select></label><label class="fade-switch"><input type=checkbox id=perf><span>⚡ Performance mode (higher fps)</span></label><label class="fade-switch"><input type=checkbox id=veg298 checked><span>🌳 3D trees, grass &amp; rocks near the ground</span></label><label class="fade-switch"><input type=checkbox id=clim299 checked><span>🌡 Dynamic heating</span></label><label class="fade-switch"><input type=checkbox id=clv299><span>🗺 Show heat map</span></label><p class=hint>Works with any Graphics setting, so you can keep High or Very high sharpness and still get more fps. The ground near you uses a light, game-style look (rolling ground with grass detail and a calm ocean with fine moving ripples, sky reflection and a sharp sun glint) instead of the full effects shader. Heights, collisions and physics are exactly the same. 3D clouds are capped at Balanced, and god rays and cloud shadows on the ground are off. Off = full detail (rain puddles, wave physics, terrain shadows, lava and impact effects on the ground).</p>
 <label class=r>Resolution<select id=res><option value=0>Low<option value=1>High<option value=2>Ultra high</select></label></details>
 <details><summary>Colour &amp; desert</summary><label class=r>Colour saturation<input type=range id=usat min=0 max=2 step=.01></label><label class=r>Desert glare control<input type=range id=ddim min=0 max=1 step=.01></label><p class=hint>Saturation: 1 = the original colours, lower = calmer, higher = richer. Desert glare control dims bright sandy deserts so they stop glaring from orbit; 0 = off.</p><div class="cpk-head"><span>Glare masks (black and white, up to 10)</span></div><div id="gmLayers" class="spec-layers"></div><div class="r s"><button type="button" id="gmadd"></button></div><p class="hint">Each mask is a flat world-map picture. White = fix the glare there, black = leave alone (use Invert for the opposite). Strength sets how much each mask counts; masks add together. With no masks, deserts are found automatically. Use the same map layout as your planet texture.</p></details>
 <details><summary>Textures</summary><label class="r s">Planet texture<input type=file id=up accept="image/*"></label><small class="map-upload-status" id=upstatus>No planet texture uploaded</small><label class="fade-switch"><input type=checkbox id=seam><span>Blend map edges (hides the left/right UV seam, also in exports)</span></label><label class="r s">Bump / height map<input type=file id=upb accept="image/*"></label><small class="map-upload-status" id=upbstatus>No height map uploaded</small><label class="r s">Ocean floor / seabed texture<input type=file id=upsb accept="image/*"></label><small class="map-upload-status" id=upsbstatus>No seabed texture uploaded</small><div class="r bt"><button type=button id=rmsb>Remove seabed texture</button></div><label class=r>Deepest ocean (km)<input type=range id=sbmax min=.5 max=11 step=.1></label><label class="fade-switch"><input type=checkbox id=sbfar><span>Water layer from space (hides the planet texture ocean)</span></label><div class="r bt"><button type=button id=drnBtn>🌀 Open whirlpool drain under camera</button><button type=button id=drnStop>Refill</button></div><label class=r>Whirlpool size (km)<input type=range id=drnR min=1 max=150 step=1 value=20></label><label class=r>Drain the oceans<input type=range id=drnLv min=0 max=1 step=.01 value=0></label><p class=hint>Seabed rule: pure white = not seabed (land, ice). Every other colour is seabed, and its brightness is its own underground relief, separate from the main bump map. The whirlpool spins the water into a spiral and drains it to the floor, then the sea flows back. The slider lowers the whole ocean from the coasts outward.</p><p class=hint>Third map. The ocean becomes its own liquid sitting on this seabed: shallow water shows the floor, dark floor means deep water, and the colour of the water comes from the seabed instead of the planet picture. The planet texture still decides where the coast is. Big impacts push the water aside and can expose the seabed, then the water rushes back, rings outward and bounces off shores. Turn the switch on to keep that water layer visible from space.</p><label class=r>Bump map strength<input type=range id=bmm min=0 max=4 step=.05></label><label class=r>Terrain realism (0 = original look)<input type=range id=trn min=0 max=1 step=.05></label><p class=hint>Per-pixel mountain normals, steep rock, snow sliding off cliffs, crevice shading, and clouds that only block direct sun, so relief flattens under cloud shadow. Lower = faster on phones.</p><p class=hint>How tall the uploaded bump / height map makes the land. Land is auto-levelled so the lowest land sits at sea level and never floods.</p>
@@ -1044,7 +1044,7 @@ vec3 seaS(vec3 s0,vec2 uv,vec3 d,vec2 W,float fw){
   if(ice0>.02){float m=smoothstep(.35,.65,smoothstep(-1.5,1.5,Tl+(fb-.5)*4.+fine*2.)*seaQ.x);s=mix(s,vec3(.33,.31,.22)*(.75+.5*fb2),m*ice0);}/* map ice melts only where the grid is above freezing */
   if(wm>.02){float crack=1.-abs(2.*sF3L(d*60.+5.,pw*60.)-1.),lead=smoothstep(.9,.97,crack)*(1.-smoothstep(.03,.12,pw*60.))*(1.-smoothstep(.6,.95,ia));
    float ik=smoothstep(.3,.7,ia+(fb-.5)*.35+fine*.15)*seaQ.x*(1.-lead);s=mix(s,vec3(.9,.94,.97)*(.93+.07*fb2),ik*wm);}
-  float sp=smoothstep(.08,.6,cg.b+(fb2-.5)*.25+fine*.1),sm=clP299.z*smoothstep(.3,.8,hk)*(1.-smoothstep(-4.,0.,Tl)),sk=max(sp,sm)*land*seaP.w;
+  float sp=smoothstep(.08,.6,cg.b*(1.+1.5*min(hk,2.))+(fb2-.5)*.25+fine*.1)/* v304: mountain bumps catch more of the cell's snow (orographic lift, colder) */,sm=clP299.z*smoothstep(.3,.8,hk)*(1.-smoothstep(-4.,0.,Tl)),sk=max(sp,sm)*land*seaP.w;
   seaSnow=sk;s=mix(s,vec3(.94,.955,.98)*(.94+.06*fb2),sk);
   float vg=smoothstep(-.07,.01,s0.g-max(s0.r,s0.b))*(1.-smoothstep(.5,.7,dot(s0,vec3(.3,.6,.1))))*land;
   float gp=cg.g,lu=dot(s0,vec3(.3,.6,.1));vec3 dorm=mix(vec3(lu*1.45+.02)*vec3(1.3,.98,.58),s0,.12);/* v303: the leaf cover is the grid's (it changes over weeks); no instant browning from the live temperature. Dead leaves / dry grass are paler than green canopy */
@@ -12649,17 +12649,19 @@ if(!S.names||typeof S.names!=='object'||Array.isArray(S.names))S.names={};
 // ---------- simulated time (frameBody calls TIME_V229.step while time runs)
 const MAXROT=1;   // near the ground the day-night cycle never turns faster than once per real second (no strobing sky); faster time speeds still move the calendar and the moons
 /* v259: out in space the planet spins at its real rate (the globe is motion-blurred instead); the cap fades out from half a radius to two radii up */
+/* v304: in space too the picture never turns faster than 2 times a real second: at 1 month/s the real 30 turns/s moved the ground 120-170 degrees between frames, so continents and clouds jumped to random places (the owner's "camera goes crazy"). The calendar, seasons, moons and the heat grid keep the real speed (the excess goes to MN.extra, as near the ground). */
+const SPACEROT304=2;
 const capK259=()=>{try{const R=B[S.body][0];if(MN.cam&&MN.cam.mode!=='back')return 1;const k=Math.min(1,Math.max(0,(st.alt-R*.5)/(R*1.5)));return k}catch(e){return 0}};
 const TM={
  rate:()=>S.trate>=0?S.trate:BASE_RATE,
  dayH:()=>S.dayH>0?S.dayH:24,
- step(dtr){if(!(dtr>0))return 0;const tr=TM.rate(),dH=TM.dayH(),days=tr*dtr/86400;let spin=days*24/dH*TAU;const k259=capK259(),cap=k259>=.999?Infinity:TAU*MAXROT*dtr/Math.pow(1-k259,2);
+ step(dtr){if(!(dtr>0))return 0;const tr=TM.rate(),dH=TM.dayH(),days=tr*dtr/86400;let spin=days*24/dH*TAU;const k259=capK259(),cap=TAU*dtr*Math.min(SPACEROT304,k259>=.999?Infinity:MAXROT/Math.pow(1-k259,2));
   if(spin>cap){try{MN.extra=(MN.extra||0)+(spin-cap)/TAU*dH/24}catch(e){}spin=cap}
   if(days>0){S.doy=((S.doy+days)%365+365)%365;try{seaUni()}catch(e){}}
   return spin},
  cloudK:()=>Math.min(30,TM.rate()/BASE_RATE),
  daysPerSec:()=>TM.rate()/86400,
- capped:()=>capK259()<.999&&TM.rate()/86400*24/TM.dayH()>MAXROT/Math.pow(1-capK259(),2)+1e-6
+ capped:()=>TM.rate()/86400*24/TM.dayH()>Math.min(SPACEROT304,capK259()>=.999?Infinity:MAXROT/Math.pow(1-capK259(),2))+1e-6
 };
 window.TIME_V229=TM;
 
@@ -13808,12 +13810,12 @@ function sbRender(){const b=get(SB9.id);if(!b){closeSet();return}const air=b.mai
  h+=row('tilt',IC9.tilt,'Axis tilt',tiltOf(b).toFixed(1)+'°');
  const stp=(k,v,u,lbl)=>'<div class="st9"><button type="button" data-a9="-" data-s9="'+k+'" aria-label="Less">‹</button><label><input class="v9" data-s9="'+k+'" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="'+v+'" aria-label="'+lbl+'"><span>'+u+'</span></label><button type="button" data-a9="+" data-s9="'+k+'" aria-label="More">›</button></div>';
  if(SB9.open==='tilt')h+='<div class="s9">'+stp('tilt',tiltOf(b).toFixed(1),'°','Axis tilt in degrees')+'<small>Tap the number to type it · 0° upright · 23.4° Earth · 98° Uranus · over 90° spins backwards</small></div>';
- const d=dayOf9(b);h+=row('rot',IC9.rot,'Rotation',fmtDay(d));
+ const d=dayOf9(b);h+=row('rot',IC9.rot,'Rotation',fmtDay(d));try{if(window.DH304)h+=DH304.row(b)/* v304: Dynamic heating panel (only the planet the heat grid runs on) */}catch(e){}
  if(SB9.open==='rot'){const ud=d>=48;h+='<div class="s9">'+stp('rot',d>0?(ud?+(d/24).toFixed(d/24<100?1:0):+d.toFixed(d<10?1:0)):'locked',d>0?(ud?' days':' h'):'','Rotation period')+'<small>One turn, from 1 hour to 400 days'+(b.tidal&&!b.main?' · now locked to its parent (same face); change it to spin freely':'')+'</small></div>'}
  h+='<div class="sp9"></div>'+row('load',IC9.load,'Load saved planet','<span class="lv9">From file</span>');
  sbx.innerHTML=h;const ah=sbx.querySelector('.atm270');if(ah){if(AT.id!==SB9.id)atmBind(SB9.id);ah.appendChild(airBox);syncAir()}else if(AT.id&&atp.hidden)atmUnbind()}
 function sbSave(b){if(b.main){try{sv()}catch(e){}if(b.settings&&typeof b.settings==='object'){b.settings.tilt=+S.tilt;b.settings.dayH=+S.dayH}}SYS.dirty=1;clearTimeout(SB9.t);SB9.t=setTimeout(()=>{try{saveNow()}catch(e){}},250)}
-sbx.addEventListener('click',e=>{if(e.target.closest('[data-a9]')||e.target.closest('.st9 label'))return;const r=e.target.closest('[data-k9]');if(!r)return;e.stopPropagation();const k=r.dataset.k9;
+sbx.addEventListener('click',e=>{if(e.target.closest('[data-a9]')||e.target.closest('.st9 label'))return;const r=e.target.closest('[data-k9]');if(!r)return;e.stopPropagation();const k=r.dataset.k9;if(k==='heat304'){try{closeSet();DH304.openP()}catch(_){}return}
  if(k==='x'){closeSet();return}if(k==='atmundo'){atmUndo();sbRender();return}if(k==='load'){loadSaved260(SB9.id);return}SB9.open=SB9.open===k?null:k;sbRender()});
 /* v260: Load saved planet: put a saved globe file back on THIS body only. On the main planet the file's planet (textures, layers, clouds, settings)
    is restored and the rest of the system is kept; on any other body the file's surface becomes that body's surface. */
@@ -15287,26 +15289,27 @@ function make(opt){
  const lat=new Float64Array(ny),cl=new Float64Array(ny),clh=new Float64Array(ny+1);
  for(let j=0;j<ny;j++){lat[j]=-Math.PI/2+(j+.5)*Math.PI/ny;cl[j]=Math.cos(lat[j])}
  for(let j=0;j<=ny;j++)clh[j]=Math.cos(-Math.PI/2+j*Math.PI/ny);
- const vg=new Float32Array(N),Ts=new Float64Array(N),T=new Float64Array(N),snow=new Float64Array(N),grn=new Float64Array(N),ice=new Float64Array(N),dry=new Float32Array(N),oc=new Float32Array(N),a0=new Float32Array(N),hk=new Float32Array(N),Q=new Float64Array(N);
+ const vg=new Float32Array(N),Ts=new Float64Array(N),T=new Float64Array(N),snow=new Float64Array(N),grn=new Float64Array(N),ice=new Float64Array(N),dry=new Float32Array(N),oro=new Float32Array(N).fill(1),Wr=new Float64Array(N),ext=new Float32Array(N),oc=new Float32Array(N),a0=new Float32Array(N),hk=new Float32Array(N),Q=new Float64Array(N);
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,lo=-Math.PI+(i+.5)*2*Math.PI/nx;oc[k]=opt.oc?opt.oc(lat[j],lo):0;a0[k]=opt.alb?opt.alb(lat[j],lo):.25;hk[k]=opt.h?Math.max(0,opt.h(lat[j],lo)):0;vg[k]=opt.veg?opt.veg(lat[j],lo):.5}
  /* water vapour comes from the sea: each cell inland keeps 80% of its neighbours' moisture (~2,000 km to drop to a third) */
  const hum=new Float32Array(N),src=new Float32Array(N);for(let k=0;k<N;k++){src[k]=Math.max(oc[k],.6*vg[k]);hum[k]=src[k]}/* v299d: plants give water back (transpiration), so a rainforest stays humid far inland */
  for(let it=0;it<60;it++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;if(src[k]>=1)continue;
   const a=hum[j*nx+(i+1)%nx],b=hum[j*nx+(i+nx-1)%nx],c=j>0?hum[k-nx]:hum[k],d=j<ny-1?hum[k+nx]:hum[k];hum[k]=src[k]+(1-src[k])*.94*(a+b+c+d)/4}
- const M={nx,ny,N,lat,T,snow,grn,ice,dry,Tb:373.15,oc,a0,hk,Q,hum,t:0,
-  P:1,g:9.81,tau:.836,wet:1,Tf:273.15,life:1,spin:OME,K0:1.1e6,KY0:1.9e6,/* v299c: north-south K from Earth's measured poleward heat flow (~5.5 PW at 35 deg with ~0.7 K per degree) */Cw:4.18e6*60,Cl:1.2e6};
+ const M={nx,ny,N,lat,T,snow,grn,ice,dry,ext,Tb:373.15,oc,a0,hk,Q,hum,t:0,
+  P:1,g:9.81,tau:.836,wet:1,Tf:273.15,life:1,spin:OME,UW:8,UE:4,KO:8e4,AB:.2,snK:1,mtK:1,/* the lowest ~2 km of air (the part that touches the ground) is what the surface wind carries */K0:.4e6,KY0:1.9e6,/* v299c: north-south K from Earth's measured poleward heat flow (~5.5 PW at 35 deg with ~0.7 K per degree) */Cw:4.18e6*60,Cl:1.2e6};
  const sc=new Float64Array(Math.max(nx,ny)*4),A=new Float64Array(Math.max(nx,ny)),B=new Float64Array(Math.max(nx,ny)),Cc=new Float64Array(Math.max(nx,ny)),D=new Float64Array(Math.max(nx,ny)),X=new Float64Array(Math.max(nx,ny)),Cap=new Float64Array(N);
  M.init=T0=>{T.fill(T0||288);Ts.fill(T0||288);snow.fill(0);grn.fill(.5);ice.fill(0);dry.fill(0)};
  /* v303: sea that has boiled away (dry = metres of water lost, the mean ocean is ~3.7 km deep) acts as land: no water heat store, seabed albedo */
  const ocE=k=>oc[k]*(1-Math.min(1,dry[k]/DEP));M.ocE=ocE;
  const cair=()=>M.P*101325/M.g*1004;
- let GHK=.86;const gh=(Tk,k)=>1+GHK*M.tau*Math.pow(Math.exp(-hk[k]/8.5),1.08)*(M.wet>0?Math.min(1.3,.55+.45*Math.exp(.05*(Tk-288)))*(.85+.15*Math.min(1,hum[k]*1.5)):1);/* v299c: water vapour follows temperature (Clausius-Clapeyron: exponential, so cold winter air holds little and lets heat out; winds mix it far inland), only a little less over dry ground; less air above high ground = less greenhouse */
+ const cld=k=>M.P>.05&&M.wet>0?.1+.55*Math.pow(hum[k],1.5):0;M.GHK=.5;M.CG=.15;M.CA=.32;/* v304 retuned with winds, ocean currents and cloud greenhouse (real-city check: Minneapolis Jan -10 / Jul 21, Winnipeg -14, Yakutsk -28) *//* v304: clouds also hold heat in (their own greenhouse) */
+ const gh=(Tk,k)=>(1+M.CG*cld(k))*(1+M.GHK*M.tau*Math.pow(Math.exp(-hk[k]/8.5),1.08)*(M.wet>0?Math.min(1.3,.55+.45*Math.exp(.05*(Tk-288)))*(.85+.15*Math.min(1,hum[k]*1.5)):1));/* v299c: water vapour follows temperature (Clausius-Clapeyron: exponential, so cold winter air holds little and lets heat out; winds mix it far inland), only a little less over dry ground; less air above high ground = less greenhouse */
  /* near-ground air (what a thermometer at 2 m reads): between the air column and the ground skin; with no air it is the ground itself */
  const t2of=k=>{const l=1-oc[k];return l<.05?T[k]:T[k]+l*(M.P>0?.6:1)*(Ts[k]-T[k])};M.t2=t2of;M.Ts=Ts;
- function albedo(k){const ik=ice[k],sk=Math.min(1,snow[k]/.05),o=ocE(k),land=1-o,as=.75-.4*grn[k];/* trees stick out of snow: snowy forest reflects ~.35, snowy bare ground ~.75 */
+ function albedo(k){const ik=ice[k],sk=Math.min(1,snow[k]/.02),o=ocE(k),land=1-o,as=.75-.4*grn[k];/* trees stick out of snow: snowy forest reflects ~.35, snowy bare ground ~.75 */
   let a=o*(.07*(1-ik)+.6*ik)+land*(a0[k]*(1-sk)+as*sk);
   const c=M.P>.05&&M.wet>0?.1+.55*Math.pow(hum[k],1.5):0;/* clouds need water vapour (from the sea): ~.65 over oceans, ~.25 over deserts far inland; they reflect .45 and hide the ground */
-  return c*.45+(1-c)*a}
+  return c*M.CA+(1-c)*a}
  /* sunlight absorbed, averaged over the step: suns = [{x,y,z (unit, planet frame), F (W/m2)}], the sun turns by -spin*dt around the axis (y) */
  function insol(suns,dt){Q.fill(0);const w=M.spin,turn=Math.abs(w)*dt;
   for(const s of suns){const dec=Math.asin(Math.max(-1,Math.min(1,s.y))),ls=Math.atan2(-s.z,s.x);
@@ -15320,19 +15323,35 @@ function make(opt){
   /* v302: the air itself scatters sunlight back to space (Rayleigh). Its optical depth grows with the air column (pressure / gravity); Earth's
      1 bar (~5% reflected) is already inside the calibrated albedos, so the factor is 1 there: thin air lets more sunlight in, thick air sends more back. */
   const taR=.07*Math.max(0,M.P)*9.81/Math.max(.1,M.g),rR=.75*taR/(1+.75*taR),fR=(1-rR)/(1-.0499);M.rR=rR;
-  for(let k=0;k<N;k++)Q[k]*=(1-albedo(k))*fR}
+  for(let k=0;k<N;k++)Q[k]=Q[k]*(1-albedo(k))*fR+ext[k]}/* v304: ext = heat laser (W/m2, + heats, - cools), absorbed where it hits */
+ /* v304: prevailing surface winds carry the air's heat downwind. A spinning planet's air sorts itself into three cells per hemisphere
+    (Coriolis): trade winds blowing west near the equator, westerlies at 30-60 deg, polar easterlies; slow spinners lose the westerlies.
+    That is why western Europe and the US west coast get ocean air in winter while the east coasts and inland plains get cold continental air. */
+ const uOf=j=>{const rs=Math.abs(M.spin)/OME;if(rs<.05)return 0;const a=Math.abs(lat[j]),v=-Math.sin(6*a),f=Math.min(1.5,Math.sqrt(rs))*Math.min(1,(rs-.05)/.25);return f*(v>0?M.UW*v:M.UE*v)};M.uOf=uOf;
  M.step=(dt,suns)=>{if(!(dt>0))return;
   const ca=cair();insol(suns||[],dt);
   for(let k=0;k<N;k++){const w=ocE(k)*(1-ice[k]*.9);Cap[k]=w*(M.Cw+ca)+(1-w)*(M.Cl+.15*ca)+1e5}/* over land only the soil top and the lowest ~1 km of air warm up each day */
   /* 1) sunlight in, heat radiated out (implicit, linearised sigma T^4) */
-  for(let k=0;k<N;k++){const t=T[k],g=gh(t,k),out=SIG*t*t*t*t/g,d=4*SIG*t*t*t/g;T[k]=t+dt*(Q[k]+.087-out)/(Cap[k]+dt*d)}
+  for(let k=0;k<N;k++){const t=T[k],g=gh(t,k),out=SIG*t*t*t*t/g,d=4*SIG*t*t*t/g;Wr[k]=1+dt*d/Cap[k];T[k]=t+dt*(Q[k]+.087-out)/(Cap[k]+dt*d)}
+  /* v304: the radiation's implicit weight Wr also sits on the diagonal of every heat-flow solve below (approximately factored backward Euler):
+     solving radiation first and the air's heat flow after it made long steps (fast time, 5 days) ~4-6 K too warm inland in winter; now the
+     result hardly depends on the step size */
   /* 2) the air moves heat: east-west (strong with a fast spin) and north-south (weaker with a fast spin) */
   if(ca>0){const rs=Math.max(1e-3,Math.abs(M.spin)/OME),Kx=M.K0*(1+2*Math.min(4,Math.sqrt(rs))),Ky=M.KY0*Math.min(4,Math.max(.25,1/Math.sqrt(rs))),dy=Math.PI*R/ny;
    for(let j=0;j<ny;j++){const dx=2*Math.PI*R*Math.max(cl[j],1e-3)/nx,ax=ca*Kx/(dx*dx);
-    for(let i=0;i<nx;i++){const k=j*nx+i,r=ax*dt/Cap[k];A[i]=-r;Cc[i]=-r;B[i]=1+2*r;D[i]=T[k]}
+    const u=uOf(j);for(let i=0;i<nx;i++){const k=j*nx+i,r=ax*dt/Cap[k],c=M.AB*ca*Math.abs(u)*dt/(Cap[k]*dx);A[i]=-r;Cc[i]=-r;B[i]=Wr[k]+2*r+c;if(u>0)A[i]-=c;else Cc[i]-=c;D[i]=Wr[k]*T[k]}/* v304: + carried downwind (implicit upwind, energy conserved) */
     cyc(A,B,Cc,D,X,nx,sc);for(let i=0;i<nx;i++)T[j*nx+i]=X[i]}
-   for(let i=0;i<nx;i++){for(let j=0;j<ny;j++){const k=j*nx+i,f=ca*Ky*dt/(dy*dy*cl[j]*Cap[k]),rm=j>0?f*clh[j]:0,rp=j<ny-1?f*clh[j+1]:0;A[j]=-rm;Cc[j]=-rp;B[j]=1+rm+rp;D[j]=T[k]}
+   for(let i=0;i<nx;i++){for(let j=0;j<ny;j++){const k=j*nx+i,f=ca*Ky*dt/(dy*dy*cl[j]*Cap[k]),rm=j>0?f*clh[j]:0,rp=j<ny-1?f*clh[j+1]:0;A[j]=-rm;Cc[j]=-rp;B[j]=Wr[k]+rm+rp;D[j]=Wr[k]*T[k]}
     tri(A,B,Cc,D,X,ny,sc);for(let j=0;j<ny;j++)T[j*nx+i]=X[j]}}
+  /* v304: the oceans carry heat too (gyres and currents such as the Gulf Stream move ~1.5 PW toward the poles on Earth): implicit exchange of
+     the sea's mixed-layer heat between neighbouring sea cells, only through the water they share (energy conserved) */
+  if(M.KO>0){const dy=Math.PI*R/ny,cw=M.Cw*M.KO*dt,oe=k=>ocE(k)*(1-ice[k]*.9);
+   for(let j=0;j<ny;j++){const dx=2*Math.PI*R*Math.max(cl[j],1e-3)/nx,q=cw/(dx*dx);let any=0;
+    for(let i=0;i<nx;i++){const k=j*nx+i,kl=j*nx+(i+nx-1)%nx,kr=j*nx+(i+1)%nx,rl=q*Math.min(oe(k),oe(kl)),rr=q*Math.min(oe(k),oe(kr));if(rl+rr>0)any=1;A[i]=-rl/Cap[k];Cc[i]=-rr/Cap[k];B[i]=Wr[k]+(rl+rr)/Cap[k];D[i]=Wr[k]*T[k]}
+    if(any){cyc(A,B,Cc,D,X,nx,sc);for(let i=0;i<nx;i++)T[j*nx+i]=X[i]}}
+   for(let i=0;i<nx;i++){for(let j=0;j<ny;j++){const k=j*nx+i,f=cw/(dy*dy*cl[j]),rm=j>0?f*clh[j]*Math.min(oe(k),oe(k-nx)):0,rp=j<ny-1?f*clh[j+1]*Math.min(oe(k),oe(k+nx)):0;A[j]=-rm/Cap[k];Cc[j]=-rp/Cap[k];B[j]=Wr[k]+(rm+rp)/Cap[k];D[j]=Wr[k]*T[k]}
+    tri(A,B,Cc,D,X,ny,sc);for(let j=0;j<ny;j++)T[j*nx+i]=X[j]}}
+  for(let k=0;k<N;k++)if(T[k]<3)T[k]=3;
   /* 2b) v299d: the ground skin under the air (land only). Sunlight that reaches the ground + downward heat glow of the air (grey air: emissivity 2-2/greenhouse)
      - the ground's own glow + mixing with the air (stronger in thicker air, ~3x weaker when the ground is colder than the air above it: a stable night / winter inversion)
      - evaporation takes part of the surplus on wet or green ground. Thin air (Mars) = weak mixing = big day / night swings; no air = the bare ground. */
@@ -15340,12 +15359,14 @@ function make(opt){
    for(let k=0;k<N;k++){const land=1-oc[k],ta=T[k];if(land<.05){Ts[k]=ta;continue}
     const g=gh(ta,k),ea=M.P>0?Math.min(1,Math.max(0,2-2/g)):0,ts=Ts[k],H=hP*(ts<ta?.3:1),be=M.wet>0?Math.min(.75,.2*Math.min(1,hum[k]*2)+.6*vg[k]*Math.max(grn[k],.4)):0;/* soil water: forests and grassland evaporate (roots reach water even in a heat wave), deserts hardly */
     let net=Q[k]*.8+ea*SIG*ta*ta*ta*ta-SIG*ts*ts*ts*ts;if(net>0)net*=1-be;
-    Ts[k]=ts+dt*(net+H*(ta-ts))/(M.Cl+dt*(4*SIG*ts*ts*ts+H))}}
+    Ts[k]=Math.max(3,ts+dt*(net+H*(ta-ts))/(M.Cl+dt*(4*SIG*ts*ts*ts+H)))}}
+  /* v304: wind pushed up a mountainside cools and drops its water (orographic snow): uplift w = wind x slope; +100% per 1 cm/s of uplift, up to 4x */
+  for(let j=0;j<ny;j++){const u=uOf(j),dx=2*Math.PI*R*Math.max(cl[j],1e-3)/nx;for(let i=0;i<nx;i++){const k=j*nx+i,ku=j*nx+(u>=0?(i+nx-1)%nx:(i+1)%nx),w=Math.abs(u)*(hk[k]-hk[ku])*1e3/dx;oro[k]=1+Math.min(3,Math.max(0,w)/.01)}}
   /* 3) water: snow, melt (latent heat), sea ice, plants: they follow the near-ground air (t2) */
-  const pr=M.P>.02?M.wet*.6/3.156e7:0,yr=dt/86400;
+  const pr=M.P>.02?M.wet*.9/3.156e7:0,yr=dt/86400;
   for(let k=0;k<N;k++){const land=1-oc[k];let t=T[k];const t2=t2of(k);
-   if(land>.05){if(t2<M.Tf)snow[k]+=pr*hum[k]*dt*Math.exp(.07*(t-M.Tf-15));/* cold air holds less water (Clausius-Clapeyron, ~7% per K): 1 m/yr of water at 15 C, ~0.3 m at 0 C, ~0.07 at -20 C */
-    else if(snow[k]>0){const m=Math.min(snow[k],(t2-M.Tf)*Cap[k]/(LF*RHOW));snow[k]-=m;t-=m*LF*RHOW/Cap[k]}
+   if(land>.05){if(t2<M.Tf)snow[k]+=M.snK*pr*hum[k]*dt*Math.exp(.05*(t-M.Tf-15))*oro[k];/* cold air holds less water (Clausius-Clapeyron, ~7% per K): 1 m/yr of water at 15 C, ~0.3 m at 0 C, ~0.07 at -20 C */
+    else if(snow[k]>0){const m=Math.min(snow[k],M.mtK*(t2-M.Tf)*Cap[k]/(LF*RHOW));snow[k]-=m;t-=m*LF*RHOW/Cap[k]}
     if(snow[k]>3)snow[k]=3}
    else snow[k]=0;
    /* v303: a sea above its boiling point (set by the air pressure) stays at it; the extra heat boils water away (latent heat 2.26 MJ/kg).
@@ -15363,8 +15384,8 @@ function make(opt){
  M.mean=()=>{let s=0,w=0;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){s+=t2of(j*nx+i)*cl[j];w+=cl[j]}return s/w};
  M.at=(la,lo)=>{const j=Math.min(ny-1,Math.max(0,Math.floor((la+Math.PI/2)/Math.PI*ny))),i=((Math.floor((lo+Math.PI)/(2*Math.PI)*nx)%nx)+nx)%nx;return j*nx+i};
  /* RGBA bytes for the shader: R = sea-level temperature (T + 6.5 K/km x ground height) as 100 K below .. 100 K above freezing,
-    G = plants, B = snow pack (0..5 cm water), A = sea ice. Row 0 = south pole (flipY off). */
- M.tex=(out)=>{out=out||new Uint8Array(N*4);for(let k=0;k<N;k++){const tsl=t2of(k)+6.5*hk[k]-M.Tf,x=tsl<50?(tsl+100)/150*.6:.6+(tsl-50)/1000*.4;out[k*4]=Math.max(0,Math.min(255,Math.round(x*255)));/* v303: -100..+50 C over 60% (1 K steps), +50..+1050 C above (hot day sides) */out[k*4+1]=Math.round(grn[k]*255);out[k*4+2]=Math.round(Math.min(1,snow[k]/.05)*255);const dr=oc[k]>.02?Math.min(1,dry[k]/DEP):0;out[k*4+3]=Math.round((dr>.003&&dr>=ice[k]?.52+.48*dr:.48*ice[k])*255)}return out};/* v303: A = sea ice 0...48, boiled-away sea .52..1 */
+    G = plants, B = snow pack (0..2 cm water: v304, ~20 cm of snow hides the ground), A = sea ice. Row 0 = south pole (flipY off). */
+ M.tex=(out)=>{out=out||new Uint8Array(N*4);for(let k=0;k<N;k++){const tsl=t2of(k)+6.5*hk[k]-M.Tf,x=tsl<50?(tsl+100)/150*.6:.6+(tsl-50)/1000*.4;out[k*4]=Math.max(0,Math.min(255,Math.round(x*255)));/* v303: -100..+50 C over 60% (1 K steps), +50..+1050 C above (hot day sides) */out[k*4+1]=Math.round(grn[k]*255);out[k*4+2]=Math.round(Math.min(1,snow[k]/.02)*255);const dr=oc[k]>.02?Math.min(1,dry[k]/DEP):0;out[k*4+3]=Math.round((dr>.003&&dr>=ice[k]?.52+.48*dr:.48*ice[k])*255)}return out};/* v303: A = sea ice 0...48, boiled-away sea .52..1 */
  return M}
 G.CLIM299={make,SIG,OME};
 })(typeof window!=='undefined'?window:globalThis);
@@ -15380,7 +15401,7 @@ G.CLIM299={make,SIG,OME};
  const ok=()=>{try{return S.clim299!==0&&U.isE&&U.isE.value>.5&&window.SOL2&&SOL2.focused&&SOL2.focused()}catch(e){return false}};
  function suns(){const out=[];try{const L=SOL2.list();for(const b of L){if(b.type!=='star'||b.alive===false)continue;const d=SOL2.relPf(b.id);if(!d)continue;const r=d.length();if(!(r>0))continue;
   const lum=+b.lum>0?+b.lum:1;out.push({x:d.x/r,y:d.y/r,z:d.z/r,F:1361*lum/Math.pow(r/AU,2)})}}catch(e){}return out}
- function params(M){const F=SOL2.focused();let P=0;try{const a=ATM246.get(S.body);P=a&&a.on?Math.max(0,+a.p||0):0}catch(e){}
+ function params(M){const F=SOL2.focused();M.snK=S.snK304>0?+S.snK304:1;M.mtK=S.mtK304>0?+S.mtK304:1;/* v304: Dynamic heating panel knobs */let P=0;try{const a=ATM246.get(S.body);P=a&&a.on?Math.max(0,+a.p||0):0}catch(e){}
   M.P=P;M.tau=P>0?.836*Math.pow(P,1.08):0;try{const g=6.674e-11*F.mass/Math.pow(F.radius*1e3,2);if(g>0&&isFinite(g))M.g=Math.min(100,Math.max(.1,g))}catch(e){}
   let meth=false;try{meth=!!(window.__liqM297&&__liqM297())}catch(e){}M.Tf=meth?90.7:273.15;M.life=meth?0:1;try{const tb=window.__tbL297(Math.max(P,.01),meth);if(isFinite(tb)&&tb>0)M.Tb=tb}catch(e){}
   let oc=0;for(let k=0;k<M.N;k++)oc+=M.oc[k];M.wet=oc/M.N>.01?1:0}
@@ -15443,6 +15464,102 @@ G.CLIM299={make,SIG,OME};
  try{const cv=document.getElementById('clv299');if(cv){cv.checked=!!S.clv299;cv.onchange=()=>{S.clv299=cv.checked?1:0;try{sv()}catch(e){}tick();hmSync()}}}catch(e){}
 }catch(e){console.warn('clim299 init',e)}})();
 
+</script>
+<script id="dh304-js">
+/* v304 Dynamic heating panel (planet sliders box -> "Dynamic heating"): a flat map of the heat grid with the real day / night line moving
+   across it, a heat / cool "laser" (extra W/m2 on the cells under the finger while held, on the grid's game clock, so it acts in physical
+   time: paused = nothing, fast time = more energy), the time controls, and two snow knobs (snowfall amount, melting speed: x0.2 .. x5).
+   Only available while Settings -> Dynamic heating is on. */
+(function(){try{
+ const $=id=>document.getElementById(id),D=Math.PI/180,W=192,H=96;
+ const DH=window.DH304={open:false,view:'temp',tool:'look',P:13610,r:900,lat:null,lon:null,held:false};
+ if(!(S.snK304>0))S.snK304=1;if(!(S.mtK304>0))S.mtK304=1;
+ const st=document.createElement('style');st.textContent=`#dh304{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);width:min(420px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;z-index:70;
+ background:rgba(18,22,30,.94);color:#e8eef8;border:1px solid rgba(160,200,255,.22);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5);font:13px system-ui,sans-serif;backdrop-filter:blur(8px)}
+ #dh304[hidden]{display:none}#dh304 .hd{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 6px;font-weight:700;font-size:15px}
+ #dh304 .hd button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(160,200,255,.3);background:rgba(255,255,255,.06);color:inherit;font-size:15px}
+ #dh304 .mp{position:relative;margin:0 10px;border-radius:10px;overflow:hidden;touch-action:none;background:#000;aspect-ratio:2/1}
+ #dh304 canvas{width:100%;height:100%;display:block;image-rendering:auto}#dh304 .ring{position:absolute;border:2px solid #fff;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);display:none;box-shadow:0 0 12px currentColor}
+ #dh304 .rd{padding:6px 12px 2px;min-height:34px;font-size:12px;opacity:.9;line-height:1.35}
+ #dh304 .rw{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px}#dh304 .rw button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(160,200,255,.28);background:rgba(255,255,255,.05);color:inherit;font:600 13px system-ui,sans-serif}
+ #dh304 .rw button.on{background:#2f6fe4;border-color:#5b93ff}#dh304 .rw .tm{flex:1;text-align:center;align-self:center;font-size:12px;opacity:.85}
+ #dh304 label.sl{display:block;padding:4px 12px}#dh304 label.sl span{display:flex;justify-content:space-between;font-size:12px;opacity:.9}#dh304 label.sl input{width:100%}
+ #dh304 .ht{font-size:11.5px;opacity:.65;padding:2px 12px 10px;line-height:1.4}`;document.head.appendChild(st);
+ const el=document.createElement('div');el.id='dh304';el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-label','Dynamic heating');
+ el.innerHTML=`<div class="hd"><span>🌡 Dynamic heating</span><button type="button" data-d="x" aria-label="Close">✕</button></div>
+ <div class="mp"><canvas width="${W}" height="${H}"></canvas><div class="ring"></div></div>
+ <div class="rd"></div>
+ <div class="rw"><button type="button" data-v="temp">Temperature</button><button type="button" data-v="surf">Surface</button></div>
+ <div class="rw"><button type="button" data-t="look">👆 Look</button><button type="button" data-t="heat">🔥 Heat laser</button><button type="button" data-t="cool">❄ Cool laser</button></div>
+ <label class="sl"><span><b>Laser power</b><em class="pw"></em></span><input type="range" data-s="P" min="0" max="1" step=".001"></label>
+ <label class="sl"><span><b>Beam size</b><em class="bs"></em></span><input type="range" data-s="r" min="150" max="4000" step="10"></label>
+ <div class="rw"><button type="button" data-m="-">‹ Slower</button><button type="button" data-m="p">❚❚ Pause</button><span class="tm"></span><button type="button" data-m="+">Faster ›</button></div>
+ <label class="sl"><span><b>Snowfall</b><em class="sk"></em></span><input type="range" data-s="sn" min="-1" max="1" step=".01"></label>
+ <label class="sl"><span><b>Melting speed</b><em class="mk"></em></span><input type="range" data-s="mt" min="-1" max="1" step=".01"></label>
+ <div class="ht">Hold a finger on the map to aim the laser; it adds (or takes away) that much power per square metre while you hold, on the game clock, so heat builds up slowly at real time — speed time up to watch it spread. Day and night sweep across the map with the real sun. Snowfall and Melting speed scale how much snow falls when it is below freezing and how quickly warm air melts it (the heat used for melting is still taken from the air).</div>`;
+ document.body.appendChild(el);
+ const cv=el.querySelector('canvas'),cx=cv.getContext('2d'),img=cx.createImageData(W,H),ring=el.querySelector('.ring'),rd=el.querySelector('.rd');
+ let base=null,baseSrc=null;
+ function baseMap(){try{const im=bt&&bt.img;if(!im)return null;if(base&&baseSrc===im)return base;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);base=x.getImageData(0,0,W,H).data;baseSrc=im;return base}catch(e){return null}}
+ const lg=(v,a,b)=>a*Math.pow(b/a,v),ilg=(x,a,b)=>Math.log(x/a)/Math.log(b/a);
+ const fT=k=>{const c=(k-273.15);return Math.round(c*9/5+32)+'°F ('+Math.round(c)+'°C)'};
+ const pal=x=>{x=Math.min(1,Math.max(0,x));return[Math.min(1,Math.max(0,1.5-Math.abs(4*x-3))),Math.min(1,Math.max(0,1.5-Math.abs(4*x-2))),Math.min(1,Math.max(0,1.5-Math.abs(4*x-1)))]};
+ function sync(){el.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===DH.view));el.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===DH.tool));
+  const pS=DH.P/1361;el.querySelector('.pw').textContent=(DH.P>=1e4?Math.round(DH.P/1000)+' kW/m²':Math.round(DH.P)+' W/m²')+' · '+(pS<10?pS.toFixed(1):Math.round(pS))+'× sunlight';
+  el.querySelector('[data-s=P]').value=ilg(DH.P,136.1,1.361e6);el.querySelector('[data-s=r]').value=DH.r;el.querySelector('.bs').textContent=Math.round(DH.r)+' km';
+  el.querySelector('[data-s=sn]').value=Math.log(S.snK304)/Math.log(5);el.querySelector('[data-s=mt]').value=Math.log(S.mtK304)/Math.log(5);
+  el.querySelector('.sk').textContent='×'+(+S.snK304).toFixed(2);el.querySelector('.mk').textContent='×'+(+S.mtK304).toFixed(2);tsync()}
+ function tsync(){try{const T=UI229.time;el.querySelector('[data-m=p]').textContent=T.running()?'❚❚ Pause':'▶ Play';el.querySelector('.tm').textContent=T.rate()+' · '+T.when()}catch(e){}}
+ function apply(){const M=window.CL299&&CL299.M;if(!M)return;M.snK=S.snK304;M.mtK=S.mtK304}
+ /* the laser: cells within ~2 beam radii get P * exp(-(d/r)^2) (d = distance along the ground) */
+ function beam(){const M=window.CL299&&CL299.M;if(!M||!M.ext)return;M.ext.fill(0);if(!DH.held||DH.tool==='look'||DH.lat==null)return;
+  const R=(SOL2.focused()&&SOL2.focused().radius)||6371,sg=DH.tool==='heat'?1:-1,c0=Math.cos(DH.lat),s0=Math.sin(DH.lat);
+  for(let j=0;j<M.ny;j++){const la=M.lat[j],cl=Math.cos(la),sl=Math.sin(la);for(let i=0;i<M.nx;i++){const lo=-Math.PI+(i+.5)*2*Math.PI/M.nx,cd=Math.min(1,s0*sl+c0*cl*Math.cos(lo-DH.lon)),d=Math.acos(cd)*R;
+   if(d<2.5*DH.r)M.ext[j*M.nx+i]=sg*DH.P*Math.exp(-(d/DH.r)*(d/DH.r))}}}
+ function at(e){const r=cv.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;return{u:Math.min(1,Math.max(0,u)),v:Math.min(1,Math.max(0,v)),lat:(.5-v)*Math.PI,lon:(u-.5)*2*Math.PI}}
+ const mp=el.querySelector('.mp');
+ mp.addEventListener('pointerdown',e=>{e.preventDefault();try{mp.setPointerCapture(e.pointerId)}catch(_){}const p=at(e);DH.lat=p.lat;DH.lon=p.lon;DH.held=true;beam();ring.style.display=DH.tool==='look'?'none':'block';place(p)});
+ mp.addEventListener('pointermove',e=>{if(!DH.held)return;const p=at(e);DH.lat=p.lat;DH.lon=p.lon;beam();place(p)});
+ const up=()=>{DH.held=false;ring.style.display='none';beam()};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>mp.addEventListener(ev,up));
+ function place(p){const R=(SOL2.focused()&&SOL2.focused().radius)||6371,r=mp.getBoundingClientRect(),dv=DH.r/(Math.PI*R)*r.height,du=dv/Math.max(.15,Math.cos(DH.lat));
+  ring.style.left=p.u*100+'%';ring.style.top=p.v*100+'%';ring.style.width=2*du+'px';ring.style.height=2*dv+'px';ring.style.color=DH.tool==='heat'?'#ff6a3a':'#6ac8ff';ring.style.borderColor=ring.style.color}
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+  if(b.dataset.d==='x'){close();return}if(b.dataset.v){DH.view=b.dataset.v;draw()}if(b.dataset.t)DH.tool=b.dataset.t;
+  if(b.dataset.m){try{if(b.dataset.m==='p')UI229.time.toggle();else UI229.time.step(b.dataset.m==='+'?1:-1)}catch(_){}}sync()});
+ el.addEventListener('input',e=>{const s=e.target.dataset.s;if(!s)return;const v=+e.target.value;
+  if(s==='P')DH.P=lg(v,136.1,1.361e6);else if(s==='r')DH.r=v;else if(s==='sn')S.snK304=+Math.pow(5,v).toFixed(3);else if(s==='mt')S.mtK304=+Math.pow(5,v).toFixed(3);apply();beam();sync()});
+ el.addEventListener('change',()=>{try{sv()}catch(_){}});
+ /* the map: grid values bilinear per pixel, day / night from the real sun direction in the planet's frame */
+ function draw(){const M=window.CL299&&CL299.M;if(!M){rd.textContent='Starting the heat grid…';return}const b=baseMap(),o=img.data,nx=M.nx,ny=M.ny;
+  let s=null;try{s=SOL2.lightPf()}catch(_){}const sx=s?s.x:1,sy=s?s.y:0,sz=s?s.z:0;
+  const g=(arr,fx,fy)=>{const x0=Math.floor(fx),y0=Math.max(0,Math.min(ny-1,Math.floor(fy))),y1=Math.min(ny-1,y0+1),tx=fx-x0,ty=Math.max(0,Math.min(1,fy-y0)),a=((x0%nx)+nx)%nx,c=(a+1)%nx;
+   return(arr(y0*nx+a)*(1-tx)+arr(y0*nx+c)*tx)*(1-ty)+(arr(y1*nx+a)*(1-tx)+arr(y1*nx+c)*tx)*ty};
+  const tA=k=>M.t2(k),sA=k=>Math.min(1,M.snow[k]/.02),gA=k=>M.grn[k],iA=k=>M.ice[k],dA=k=>M.oc[k]>.02?Math.min(1,M.dry[k]/3700):0;
+  for(let y=0;y<H;y++){const la=(.5-(y+.5)/H)*Math.PI,fy=(la+Math.PI/2)/Math.PI*ny-.5,cl=Math.cos(la),sl=Math.sin(la);
+   for(let x=0;x<W;x++){const lo=((x+.5)/W-.5)*2*Math.PI,fx=(lo+Math.PI)/(2*Math.PI)*nx-.5,q=(y*W+x)*4;
+    const mu=cl*Math.cos(lo)*sx+sl*sy-cl*Math.sin(lo)*sz,day=.45+.55*Math.min(1,Math.max(0,(mu+.06)/.12));
+    let r,gg,bb;const br=b?b[q]/255:.3,bg=b?b[q+1]/255:.3,bbb=b?b[q+2]/255:.3,lu=.3*br+.6*bg+.1*bbb;
+    if(DH.view==='temp'){const T=g(tA,fx,fy)-273.15,c=pal((T+40)/85),k=.72+.45*lu;r=c[0]*k;gg=c[1]*k;bb=c[2]*k;if(T>45){const m=Math.min(1,(T-45)/400);r+=(1.2-r)*m;gg+=(1.05-gg)*m;bb+=(.8-bb)*m}/* hotter than the scale: toward white-hot */}
+    else{r=br;gg=bg;bb=bbb;const dr=g(dA,fx,fy);if(dr>0){r+=(.36-r)*dr;gg+=(.3-gg)*dr;bb+=(.24-bb)*dr}
+     const v=Math.max(0,Math.min(1,(bg-Math.max(br,bbb)+.02)*12))*(1-Math.min(1,Math.max(0,(lu-.5)/.2))),gr=g(gA,fx,fy);if(v>0){const dl=lu*1.45+.02,m=v*.85*(1-gr);r+=(dl*1.3-r)*m;gg+=(dl*.98-gg)*m;bb+=(dl*.58-bb)*m}
+     const sn=Math.max(g(sA,fx,fy),g(iA,fx,fy));if(sn>.05){const m=Math.min(1,(sn-.05)/.6);r+=(.95-r)*m;gg+=(.96-gg)*m;bb+=(.98-bb)*m}
+     const T=g(tA,fx,fy);if(T>318){const m=Math.min(1,(T-318)/72)*.8;r*=1-m*.6;gg*=1-m*.7;bb*=1-m*.75}if(T>1100){const m=Math.min(1,(T-1100)/400);r+=(1-r)*m;gg+=(.5-gg)*m;bb*=1-m}}
+    o[q]=Math.min(255,r*day*255);o[q+1]=Math.min(255,gg*day*255);o[q+2]=Math.min(255,bb*day*255);o[q+3]=255}}
+  cx.putImageData(img,0,0);
+  /* readout */
+  let t='Planet average '+fT(M.mean());if(DH.lat!=null){const k=M.at(DH.lat,DH.lon),la=DH.lat/D,lo=DH.lon/D;
+   t+='<br>'+Math.abs(la).toFixed(0)+'°'+(la>=0?'N':'S')+' '+Math.abs(lo).toFixed(0)+'°'+(lo>=0?'E':'W')+': '+fT(M.t2(k))+(M.snow[k]>.0005?' · snow '+(M.snow[k]*1000).toFixed(0)+' mm water':'')+(1-M.oc[k]>.3?' · leaves '+Math.round(M.grn[k]*100)+'%':'')+(M.ice[k]>.05?' · sea ice':'')+(M.dry[k]>1?' · '+Math.round(M.dry[k])+' m of sea boiled away':'')}
+  if(DH.held&&DH.tool!=='look')t+='<br><b style="color:'+(DH.tool==='heat'?'#ff9a6b':'#8fd3ff')+'">'+(DH.tool==='heat'?'Heating':'Cooling')+'</b>'+((()=>{try{return UI229.time.running()?'':' · time is paused, press ▶'}catch(_){return''}})());
+  rd.innerHTML=t}
+ let raf=0,lt=0;function loop(ts){if(!DH.open){raf=0;return}raf=requestAnimationFrame(loop);if(ts-lt<90)return;lt=ts;try{draw();tsync()}catch(e){}}
+ function open(){if(S.clim299===0){try{toast('Turn on Settings → Dynamic heating first',4000)}catch(_){}return}DH.open=true;el.hidden=false;apply();sync();draw();if(!raf)raf=requestAnimationFrame(loop)}
+ function close(){DH.open=false;DH.held=false;beam();el.hidden=true}
+ DH.openP=open;DH.close=close;DH.apply=apply;
+ try{const cb=document.getElementById('clim299');if(cb)cb.addEventListener('change',()=>{if(!cb.checked)close()})}catch(e){}
+ /* the row in the planet's sliders box (SOL2 sbRender asks for it), only for the planet the grid runs on */
+ DH.row=b=>{if(!b||!b.main)return'';const on=S.clim299!==0,M=window.CL299&&CL299.M;
+  return'<button type="button" class="r9'+(on?'':' off304')+'" data-k9="heat304"'+(on?'':' aria-disabled="true"')+' style="'+(on?'':'opacity:.45')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M14 14.8V4a2 2 0 1 0-4 0v10.8a4 4 0 1 0 4 0z"/><path d="M12 9v8"/><path d="M18 5h3M18 9h2"/></svg><b>Dynamic heating</b><i>'+(on?(M&&CL299.ready?fT(M.mean()).replace(/ \(.*\)/,''):'On'):'Off')+'</i></button>'};
+}catch(e){console.warn('dh304',e)}})();
 </script>
 <script id="back-v263">
 /* v263: the phone's Back button works inside the app: each press closes the top panel (or ends follow / playback / UI-off);
